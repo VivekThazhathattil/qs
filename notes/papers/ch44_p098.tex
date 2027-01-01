@@ -1,0 +1,28 @@
+\section{An Introduction to Transfer Entropy, Bossomaier et al. (2016)}
+\begin{qa}[Bossomaier 2016]{What does the book "An Introduction to Transfer Entropy" cover, and who is its intended reader?}\label{ch44:p98-q1}
+It is a textbook introduction to the information-theoretic background (entropy, mutual information, conditional quantities), the definition of the transfer entropy and its estimation, with chapters on the relation to Granger causality, on practical computation and on applications in neuroscience, finance and other complex systems. It is aimed at researchers from different fields who want to apply the measure. (From memory of the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{What is the relation between transfer entropy and mutual information in the sense of a chain rule?}\label{ch44:p98-q2}
+By the chain rule of mutual information, $I(y_{t+1};y_t^{(k)},x_t^{(l)})=I(y_{t+1};y_t^{(k)})+I(y_{t+1};x_t^{(l)}\mid y_t^{(k)})$: the total information that the joint past gives about the next value of the target is the sum of the active information storage (target's own past) and the transfer entropy from the source. This decomposition separates storage and transfer. (Standard identity; used in the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{Give a numerical example of the decomposition for the linear model $y_{t+1}=0.5y_t+0.6x_t+w_t$ with $x_t$ and $w_t$ independent white noises of variances $1$ and $0.25$.}\label{ch44:p98-q3}
+All variables are Gaussian. $\mathrm{Var}(y)=\frac{0.36+0.25}{1-0.25}=0.8133$. The variance of $y_{t+1}$ given $y_t$ only is $0.61$ (the variance of $0.6x_t+w_t$); given both $y_t,x_t$ it is $0.25$. Then the active storage is $\frac12\ln(0.8133/0.61)=0.1438$ nats and the transfer entropy is $\frac12\ln(0.61/0.25)=0.4457$ nats, the sum $\frac12\ln(0.8133/0.25)=0.5895$ nats being the total information. (Computed here.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{Why is the choice of the history length $k$ of the target critical, and how can it be chosen in practice?}\label{ch44:p98-q4}
+If $k$ is smaller than the true memory of the target, part of the target's own predictable past is not conditioned on and can be wrongly attributed to the source; if it is too large the estimation suffers from the curse of dimensionality. A practical choice is the $k$ at which the active information storage stops increasing, or a criterion such as the Akaike or Bayesian information criterion for linear models. (Standard guidance, in line with the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{Write the transfer entropy and show that it is a conditional mutual information.}\label{ch44:p98-q5}
+For a source $X$ and a target $Y$ with the target history $Y^{(k)}_t$ of length $k$ and the source history $X^{(l)}_t$ of length $l$, $T_{X\to Y}=I(Y_{t+1};X^{(l)}_t\mid Y^{(k)}_t)=H(Y_{t+1}\mid Y^{(k)}_t)-H(Y_{t+1}\mid Y^{(k)}_t,X^{(l)}_t)$. It is the reduction of the uncertainty about the next target value from knowing the source history, beyond the target's own history. It is non-negative and not symmetric. (Standard; from the book as I recall it.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{How do active information storage and transfer entropy together decompose the information in the next value of a target?}\label{ch44:p98-q6}
+The entropy of the next target value splits as $H(Y_{t+1})=I(Y_{t+1};Y^{(k)}_t)+T_{X\to Y}+H(Y_{t+1}\mid Y^{(k)}_t,X_t)$ for a single source, when the information about the target from its own past (active information storage) and from the source (transfer) are non-overlapping in the sense of a chain rule; the last term is the intrinsic unpredicted part. The book discusses this ``information dynamics'' of storage, transfer and modification. (Decomposition by chain rule holds when the source is independent of the past; from memory of the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{What does the book say about statistical significance and bias of transfer-entropy estimates?}\label{ch44:p98-q7}
+Estimators from finite data are biased upward. The book recommends comparing with surrogate data, obtained by shuffling or time-shifting the source, to build a null distribution and a $p$-value, and using bias-corrected estimators such as the Kraskov--St\"ogbauer--Grassberger nearest-neighbour method for continuous data. (From memory of the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{What is the local (pointwise) transfer entropy and what is its use?}\label{ch44:p98-q8}
+The local transfer entropy is the value at a specific time $t$, $\log\frac{p(y_{t+1}\mid y^{(k)}_t,x_t)}{p(y_{t+1}\mid y^{(k)}_t)}$, whose average over time is $T_{X\to Y}$. It can be negative, meaning that the source is misinformative for that instant, and highlights when and where the information transfer happens, e.g. at the passage of moving structures such as gliders in cellular automata. (From memory of the book.)
+\end{qa}
+\begin{qa}[Bossomaier 2016]{Which application areas are covered in the book?}\label{ch44:p98-q9}
+The book covers applications in neuroscience (information flow between brain regions), cellular automata and swarm dynamics, financial time series, and other complex systems, and discusses software (e.g. the JIDT toolkit by Lizier, associated with the authors' community). (From memory of the book.)
+\end{qa}

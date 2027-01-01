@@ -1,0 +1,25 @@
+\section{Directionality of coupling from bivariate time series: how to avoid false causalities and missed connections, Palu\v{s} and Vejmelka (2007)}
+\begin{qa}[Palus 2007]{What is the difference between the transfer entropy and the conditional mutual information with a time shift used by Palu\v{s} and Vejmelka to detect the direction of coupling?}\label{ch44:p91-q1}
+Transfer entropy conditions on the target's own past and the source's present or past, $I(y_{t+\tau};x_t\mid y_t)$ with embedding vectors; Palu\v{s} and Vejmelka use the conditional mutual information of the future of one series and the past of the other conditioned on the past of the first, with an appropriately chosen embedding and with the lag $\tau$ reaching over the interaction delay. The two are the same quantity in general; the paper's contribution is how to choose the embedding and the lag to avoid errors. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Palus 2007]{What are false causalities and missed connections in the detection of coupling direction from two series?}\label{ch44:p91-q2}
+A false causality is an apparent influence in a direction where no coupling exists, which may be produced by an inadequate embedding of the target (its own past is not represented well enough), by a common driver, by strong autocorrelation or by synchronisation; a missed connection is a real coupling that is not detected, for instance because the conditioning on a too long history removes information or because the sampling and the delay are inappropriate. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Palus 2007]{What recommendation does the paper give for the choice of the embedding and of the prediction horizon?}\label{ch44:p91-q3}
+To use the embedding of the target that is sufficient to represent the dynamics (large enough dimension and a delay chosen so that the components are not redundant), to consider the lag of the interaction explicitly (scanning the prediction horizon and the coupling delay), and to test the significance with surrogates that preserve the autocorrelation of each series. (From memory of the paper; recommendations as I recall.)
+\end{qa}
+\begin{qa}[Palus 2007]{How does the approach relate to the phase dynamics (coupled oscillators) and the use of phases?}\label{ch44:p91-q4}
+For oscillatory signals the authors (in related work) compute the conditional mutual information of the instantaneous phases, which captures the coupling in the phase dynamics even when the amplitudes are not coupled and the signals are noisy, and propose it as a more robust measure in such cases (as in the analysis of climate or brain data). (From memory of the paper and related work.)
+\end{qa}
+\begin{qa}[Palus 2007]{Why is the conditional mutual information $I(y_{t+\tau};x_t\mid y_t)$ with a prediction horizon $\tau$ useful?}\label{ch44:p91-q5}
+For a coupling with a delay or with slow variables, the information transfer from $x$ to $y$ appears at a horizon $\tau$ equal to the delay, and not at one step. Evaluating the conditional mutual information $I(y_{t+\tau};x_t\mid y_t)$ as a function of $\tau$ (together with the embedding of the past) gives a profile whose maximum shows the delay of the coupling, and whose asymmetry between the two directions shows the direction. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Palus 2007]{What is the problem with using the one-step transfer entropy for oscillatory signals?}\label{ch44:p91-q6}
+For a smooth oscillation, the value at the next time step is almost determined by the present value and its derivative, i.e. by the own embedding vector, so the extra information from the other variable is tiny compared with the estimation error and is hidden. Taking a larger step, of the order of a part of the oscillation period, makes the coupling effect more visible. Also the conditional history must include enough own-past (several lags) to cover the dynamics. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Palus 2007]{What tests with model systems did the authors use?}\label{ch44:p91-q7}
+They tested on coupled model systems with known direction, for example unidirectionally coupled chaotic oscillators (R\"ossler and Lorenz-type systems) and coupled maps, and showed how the naive use of transfer entropy leads to false directions in some cases and to missed connections in others, and how the choice of the embedding and the horizon corrects these. (From memory of the paper; specific systems as I recall.)
+\end{qa}
+\begin{qa}[Palus 2007]{What is the practical message for applications to flow measurements?}\label{ch44:p91-q8}
+When applying transfer entropy to signals from two probes (e.g. two velocity records in a wake), do not rely on a single choice of lag: scan the prediction horizon over the range of physical delays (convection time between probes), embed each signal with enough lags to represent its own dynamics, test against surrogates, and consider the net direction only where it is significant for a range of parameters. (My recommendation consistent with the paper's message.)
+\end{qa}

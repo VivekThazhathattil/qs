@@ -1,0 +1,19 @@
+\section{Detecting the onset of an impending thermoacoustic instability using complex networks, Murugesan and Sujith (2016)}
+\begin{qa}[Murugesan 2016]{What is the aim of the paper?}\label{ch45:p77-q1}
+(From memory of the paper.) To construct a measure, derived from the visibility graph of pressure fluctuations, that gives a reliable early warning of thermoacoustic instability in combustors, before the amplitude of oscillations rises. The measure is tested on data from experiments (laboratory turbulent combustors) as the control parameter is varied. Remember: network-based precursor of instability.
+\end{qa}
+\begin{qa}[Murugesan 2016]{How are the visibility graph and its measures used to build the precursor?}\label{ch45:p77-q2}
+A sliding window of the pressure signal is converted to a visibility graph and network measures (e.g. the clustering coefficient, the characteristic path length, the degree distribution exponent or an entropy of the degree distribution) are computed in each window; their trend with the control parameter is used as the indicator. Specific definitions in the paper (a normalised measure that goes from 1 to 0 or similar) are not reliably recalled. Remember: windows give a time-resolved measure.
+\end{qa}
+\begin{qa}[Murugesan 2016]{Why do the measures behave monotonically with the approach to instability?}\label{ch45:p77-q3}
+As the system moves from noise through intermittency to periodic oscillations, the fraction of the signal that is periodic grows continuously, so the visibility graph gradually changes from scale-free to regular; any measure that quantifies regularity (such as the decrease of the degree-variance or the increase of the clustering) varies monotonically with the periodic fraction. Remember: continuous change in the periodic fraction.
+\end{qa}
+\begin{qa}[Murugesan 2016]{What is the advantage over a threshold on pressure amplitude?}\label{ch45:p77-q4}
+The root-mean-square amplitude $p'_{\rm rms}$ remains small and nearly constant at low values until close to the instability, then rises abruptly, so threshold-based warnings come too late. Network measures, which depend on the structure rather than the amplitude, begin to change well before the amplitude increases. Remember: structure changes first.
+\end{qa}
+\begin{qa}[Murugesan 2016]{What is the role of the intermittency regime in the precursor?}\label{ch45:p77-q5}
+In the intermittent state, bursts of periodic oscillation appear within noise; the visibility graph of a window containing bursts has a mix of scale-free and regular features, and the network measure reflects the fraction of bursts, which grows with the control parameter. Remember: bursts give a gradual change.
+\end{qa}
+\begin{qa}[Murugesan 2016]{What are the limitations or points of caution?}\label{ch45:p77-q6}
+The window length (must contain enough cycles), noise in the sensors, sampling rate and dependence on the combustor, so thresholds need calibration for each system; and the measure is not predictive about the type of instability (a different hardware may show subcritical bifurcation with no warning). Remember: calibrate for each device.
+\end{qa}

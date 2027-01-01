@@ -1,0 +1,22 @@
+# Corrections, chapter 03
+- [20250211#94] notes said changing higher-order terms of f (keeping f(1)=0, convex) leaves D_f invariant -> false; only affine terms c(t-1) are harmless; adding c(t-1)^2 adds c*chi^2 (figure ch03_fgen).
+- [20250211#95] f(t)=(t^{alpha-1}-1)/(alpha(alpha-1)) is not convex for all alpha -> correct generator is (t^alpha-1-alpha(t-1))/(alpha(alpha-1)), f''=t^{alpha-2}>0 for every real alpha; alpha->1 limit only exists with the -alpha(t-1) term.
+- [20250211#95] "flip the sign of ln_alpha to make it concave" -> ln_alpha is already concave and increasing for alpha>0; flipping would make it convex.
+- [20250211#97] Wald limit written as 1/D(P1||P0) for both i -> must be 1/D(P_i||P_{1-i}); statement is a true limit (liminf from converse, limsup from SPRT).
+- [20250208#92] Chain "Pe<=2^{-TD} => 2^{-TD}<=delta => T>=log(1/delta)/D" is logically invalid (upper bound on error gives sufficiency, not necessity; fixed-n exponent is Chernoff C<D, not D) -> necessary condition comes from the DPI: T*D >= (1-2delta)log((1-delta)/delta).
+- [20250211#98] SPRT bound E0[T]<=log(1/eps)/D omitted the overshoot -> E0[T]<=(log(1/eps)+M)/D, M=max|log P1/P0|. Converse constants c1,c2,c3 merged into clean bound D >= (1-eps)log(1/eps)-1. Wald's identity (not "optimal stopping theorem") is what is used; chain-rule step: conditional term vanishes since Y is a function of X^T.
+- [20250213#100] C(P0,P1)=min_lambda log sum P0^{1-lambda}P1^lambda has wrong sign -> C=-min_lambda log Z(lambda) (Z<=1 so notes' value was <=0).
+- [20250218#108,#109] C=min_{0<=lambda<=1} D(P_lambda||P0) -> wrong (min is 0 at lambda=0); C=D(P_{lambda*}||P0) at the balancing lambda* (equivalently -log Z(lambda*)).
+- [20250213#103,#104] type-class bounds stated as 2^{-nD} <= P(T) <= (n+1)^{|A|}2^{-nD} -> correct: (n+1)^{-|A|}2^{-nD} <= P(T) <= 2^{-nD}.
+- [20250213#102] pointwise inequality (1_D-1_D*)(P1-P0)>=0 "by Neyman-Pearson" -> sign is <=0 and it is elementary; gives alpha+beta>=alpha*+beta*.
+- [20250213#103] alpha+beta>=min(alpha*,beta*) (weak) -> alpha+beta>=alpha*+beta*>=max; claim lim (1/n)log alpha* = lim (1/n)log (alpha*)^2 is false (second is twice the first).
+- [20250218#106] continuity of D(.||P0) needs only P0 full support (notes also required P1); without it D is only lower semicontinuous.
+- [20250218#107] "types are dense so P(n) in T_n cap E exists" glossed over the boundary issue -> approach P* from the interior of E (P_t=(1-t)P*+tP1) before rounding to types.
+- [20250218#109] "Chernoff information gives a universal lower bound e^{-nC}" -> it is the exact exponent of the optimal Bayes error.
+- [20250222#112] "information radius = Jensen-Shannon divergence" conflated: JSD = min_Q sum_i Pi_i D(P_i||Q) (weights given) = I(X;Y); information radius = min_Q max_i D(P_i||Q) = max_Pi I(X;Y).
+- [20250222#114,#115] sub-normalisation of tilde-Q (Kraft, integer lengths) was linked to redundancy I(X;Y) -> unrelated; the mixture Q itself is a proper pmf, non-i.i.d.; I(X;Y) is the minimum, not a consequence of a bad choice of Q.
+- [20250208#93] pixels are not i.i.d.; i.i.d. T bound is optimistic; adaptive pixel choice gives log(1/delta)/D_max (chain rule).
+- [20250218#110] roles in Stein lemma for independence test made explicit: exponent of alpha_n (false dependence) is D(P_XY||P_XP_Y) with beta_n bounded.
+- Out-of-slice remark for ch04 (#117): notes claim "min max <= max min"; the general inequality is max min <= min max (equality by the minimax theorem).
+
+- Verify pass: text compared KT regret 3.65 bit with "minimax 3.72" at n=100 while quoting the asymptotic minimax formula; clarified that 3.72 is the exact Shtarkov value (asymptotic formula gives 3.65).

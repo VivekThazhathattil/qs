@@ -1,0 +1,38 @@
+\section{Connectivity of growing random networks, Krapivsky, Redner and Leyvraz (2000)}
+\begin{qa}[Krapivsky 2000]{Define the growing random network model and write the rate equation for the connectivity distribution.}\label{ch45:p86-q1}
+At each step a new site is added with one directed link to an earlier site (a directed tree; in citation language, a paper citing one earlier paper). The earlier site, which already has $k$ links ($k-1$ incoming and 1 outgoing), is chosen with probability proportional to a connection kernel $A_k$. Let $N_k(t)$ be the average number of sites with $k$ links. Then
+\begin{equation}
+\frac{\mathrm dN_k}{\mathrm dt}=\frac1M\big[A_{k-1}N_{k-1}-A_kN_k\big]+\delta_{k1},\qquad M(t)=\sum_jA_jN_j .
+\end{equation}
+The first term is the gain from sites with $k-1$ links being chosen, the second the corresponding loss, and the last term the continual introduction of new sites. The rate-equation approach is simpler than earlier probabilistic or generating-function methods and extends to site deletion or link rearrangement. (Verified from the arXiv version, cond-mat/0005139; the paper writes the kernel with $\mu$ for the exponent.)
+\end{qa}
+\begin{qa}[Krapivsky 2000]{Solve the linear kernel $A_k=k$ and show that the exponent is 3.}\label{ch45:p86-q2}
+For $A_k=k$ the first moment is $M=\sum_kkN_k=2t$ (each site added brings two link ends). Writing $N_k=t\,n_k$ gives the recursion $n_k=n_{k-1}\dfrac{k-1}{k+2}$, with $n_1=2/3$, whose solution is
+\begin{equation}
+n_k=\frac{4}{k(k+1)(k+2)}\sim 4k^{-3}.
+\end{equation}
+So $\nu=3$, the Barab\'asi--Albert value. Check: $n_1=4/6=2/3$ and $n_2=4/24=1/6$, matching $N_1=2t/3$, $N_2=t/6$ found by solving the first rate equations directly. Sanity: $\sum_k n_k=1$ (one site is added per unit time) and $\sum_k kn_k=2$. For a purely random choice ($A_k=1$, no preference) the same method gives $n_k=2^{-k}$, an exponential, as the paper notes.
+\end{qa}
+\begin{qa}[Krapivsky 2000]{What is the connectivity distribution for a sub-linear kernel $A_k\sim k^{\mu}$ with $0<\mu<1$?}\label{ch45:p86-q3}
+Because $M_0\le M\le M_1$ the denominator again grows linearly, $M=\bar\mu t$ with an amplitude $1\le\bar\mu\le2$ that depends on $\mu$ (numerically it rises smoothly from 1 at $\mu=0$ to 2 at $\mu=1$). The product solution is $n_k=\dfrac{\bar\mu}{k^\mu}\prod_{j=1}^{k}\left(1+\dfrac{\bar\mu}{j^\mu}\right)^{-1}$, whose asymptotics is a stretched exponential, $n_k\sim k^{-\mu}\exp\!\big[-\tfrac{\bar\mu}{1-\mu}k^{1-\mu}\big]$ for $\tfrac12<\mu<1$, with further correction terms in the exponent each time $\mu$ drops below $1/m$ ($m$ a positive integer). A practical remark in the paper: for $0.8\lesssim\mu\le1$ the distribution depends only weakly on $\mu$ for $1\le k\le1000$, so empirical data (the citation distribution is the example) cannot easily distinguish a power law from a stretched exponential.
+\end{qa}
+\begin{qa}[Krapivsky 2000]{What happens for a super-linear kernel $\mu>1$ ("winner take all")?}\label{ch45:p86-q4}
+A single ``gel'' site (the analogue of a gelation transition) becomes linked to nearly all other sites. Here $M\simeq t$, and $N_k\sim t^{\,k-\mu(k-1)}$ for $k<\mu/(\mu-1)$, whereas $N_k$ tends to a finite limit for larger $k$; the remaining $t$ link ends belong to one site. The network undergoes an infinite sequence of transitions as $\mu$ increases: for $3/2<\mu<2$ the number of sites with two links grows as $t^{2-\mu}$ while those with more links stay finite; for $4/3<\mu<3/2$ it is the number of sites with three links that grows as $t^{3-2\mu}$; and in general, for $\frac{m+1}{m}<\mu<\frac m{m-1}$ the number of sites with more than $m$ links is finite while $N_k\sim t^{k-\mu(k-1)}$ for $k\le m$. For $\mu>2$ the initial site connects to all other sites with probability $P=\prod_{N\ge1}\big[1+N^{1-\mu}\big]^{-1}>0$ (the product converges only for $\mu>2$), so the winner takes all with finite probability. This is the same winner-take-all idea as in condensation in the fitness model.
+\end{qa}
+\begin{qa}[Krapivsky 2000]{How can the exponent be tuned by an asymptotically linear kernel?}\label{ch45:p86-q5}
+Take $A_k\to ak$ as $k\to\infty$ with arbitrary values for small $k$. Repeating the steps for $n_k$ gives $n_k\sim k^{-\nu}$ with $\nu=1+\bar\mu/a$, where $\bar\mu=M/t$ is fixed self-consistently by requiring $\sum_kA_kn_k=\bar\mu$ (an explicit infinite-product sum in the paper). For the explicit example $A_1=1$, $A_k=ak$ ($k\ge2$) the condition reduces to a quadratic and
+\begin{equation}
+\nu=\frac{3+\sqrt{1+8/a}}{2}.
+\end{equation}
+Check: $a=1$ gives $\nu=3$ (BA), and $a\to\infty$ gives $\nu\to2$, while small $a$ gives arbitrarily large $\nu$, so any $\nu>2$ is reachable. The relevance is that observed exponents between 2 and 3 (the web graph, movie-actor collaboration network) can be produced by a kernel that is only asymptotically linear.
+\end{qa}
+\begin{qa}[Krapivsky 2000]{How does the largest connectivity scale, and what does it say about citation data?}\label{ch45:p86-q6}
+The largest connectivity $k_{\max}$ is defined by $\sum_{k>k_{\max}}N_k\simeq1$ and scales as $(\ln t)^{1/(1-\mu)}$ for $0<\mu<1$, as $t^{1/(\nu-1)}$ for asymptotically linear kernels, and as $t$ for $\mu>1$. For the linear case $\nu=3$ this gives $k_{\max}\sim t^{1/2}$. The paper compares with citation data from the Institute for Scientific Information: 783,339 papers with 6,716,198 citations in total, the most cited having 8904 citations. This accords with the sub-linear formula for $\mu\approx0.86$ and with the asymptotically linear one for $\nu\approx2.5$; indeed $783339^{1/1.5}\approx8.5\times10^3$ (my check). So a single measurement of the maximum cannot discriminate the kernels either.
+\end{qa}
+\begin{qa}[Krapivsky 2000]{What does the model say about the age of a site?}\label{ch45:p86-q7}
+Let $c_k(t,a)$ be the average number of sites of age $a$ (introduced at time $t-a$) with $k-1$ incoming links. For the linear kernel the model has a self-similar solution depending only on $a/t$:
+\begin{equation}
+c_k(t,a)=\Big(1-\frac at\Big)^{1/2}\Big[1-\Big(1-\frac at\Big)^{1/2}\Big]^{k-1},
+\end{equation}
+which integrates over age to the $N_k$ of the linear-kernel question (check: with $u=\sqrt{1-a/t}$ one gets $2\int_0^1u^2(1-u)^{k-1}\mathrm du=4/[k(k+1)(k+2)]$). Young sites ($a/t\to0$) have few links; old sites have a broad distribution of connectivities up to a characteristic value that scales as $k\sim(1-a/t)^{-1/2}$ in the large-$k$ limit. Older nodes are more connected, purely from the growth process, with no explicit ageing of the kernel (which is treated in other work).
+\end{qa}

@@ -1,0 +1,28 @@
+\section{Nonnegative decomposition of multivariate information, Williams and Beer (2010)}
+\begin{qa}[Williams 2010]{What problem does the partial information decomposition (PID) solve for two sources $X_1,X_2$ and a target $Y$?}\label{ch44:p99-q1}
+The total information $I(Y;X_1,X_2)$ cannot be written as a sum of $I(Y;X_1)$ and $I(Y;X_2)$ since the sources can carry the same information (redundancy) or information only available jointly (synergy). Williams and Beer decompose it into four non-negative parts: the redundancy $R$ (information about $Y$ that both sources provide), the unique information of $X_1$ ($U_1$), the unique information of $X_2$ ($U_2$) and the synergy $S$ (information provided only by both together). (From the paper.)
+\end{qa}
+\begin{qa}[Williams 2010]{Write the equations that relate the decomposition to the classical mutual informations.}\label{ch44:p99-q2}
+$I(Y;X_1)=R+U_1$, $I(Y;X_2)=R+U_2$, $I(Y;X_1,X_2)=R+U_1+U_2+S$. Three equations for four unknowns, so one more ingredient is needed: a definition of redundancy. Williams and Beer propose a measure $I_{\min}$ of redundancy defined through the specific information of each source about each target value, $I_{\min}=\sum_yp(y)\min_iI(Y{=}y;X_i)$. (From the paper; $I_{\min}$ from memory.)
+\end{qa}
+\begin{qa}[Williams 2010]{Evaluate the decomposition for the exclusive-or target $Y=X_1\oplus X_2$ of two independent fair bits and for the copy target $Y=(X_1,X_2)$.}\label{ch44:p99-q3}
+For XOR, $I(Y;X_1)=I(Y;X_2)=0$ and $I(Y;X_1,X_2)=1$ bit, so $R=U_1=U_2=0$ and $S=1$ bit: pure synergy. For the copy $Y=(X_1,X_2)$ with independent fair bits, $I(Y;X_1)=I(Y;X_2)=1$ bit and $I(Y;X_1,X_2)=2$ bits; with $R=0$ the unique informations are $1$ bit each and $S=0$. (Computed here from the equations.)
+\end{qa}
+\begin{qa}[Williams 2010]{Why do Williams and Beer introduce a lattice of redundancies for more than two sources?}\label{ch44:p99-q4}
+With $n$ sources the redundancy can be defined for any collection of subsets of sources (for example the information provided by $X_1$ alone or by the pair $(X_2,X_3)$, whichever is smaller). These collections are partially ordered by inclusion of information, forming a lattice; the partial information atoms are obtained by a Moebius inversion over the lattice, in analogy with inclusion--exclusion. For two sources the lattice has four elements and gives the four terms above; for three sources it has $18$ elements. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Williams 2010]{What is the main criticism of the $I_{\min}$ redundancy measure and what followed?}\label{ch44:p99-q5}
+$I_{\min}$ compares the specific information of the sources value by value, so it can assign redundancy to sources that carry different information about the same target value (it says how much information the sources could share, not whether it is the same). Later proposals (Bertschinger et al., Griffith and Koch, and others) gave alternative redundancy or unique-information definitions, and there is no agreed unique measure; the decomposition values depend on the chosen definition except in simple cases. (From the literature, from memory.)
+\end{qa}
+\begin{qa}[Williams 2010]{Why can interaction information be negative, and what do Williams and Beer say about it?}\label{ch44:p99-q6}
+Interaction information, the usual multivariate extension of mutual information, can be negative. The abstract states that its negativity comes from conflating redundancy with synergy: a positive contribution from redundancy and a negative one from synergy are added in one number, so the sign says only which dominates. The new decomposition keeps them as separate non-negative terms. (Verified from the arXiv abstract.)
+\end{qa}
+\begin{qa}[Williams 2010]{How is the redundancy measure $I_{\min}$ defined?}\label{ch44:p99-q7}
+The abstract defines redundancy as the minimum information that any source provides about each outcome of the target, averaged over outcomes. With the specific information $I(Y{=}y;A)$ that source $A$ gives about the outcome $y$, the redundancy of sources $A_1,\dots,A_n$ is $I_{\min}=\sum_yp(y)\min_iI(Y{=}y;A_i)$. (Verbal definition verified from abstract; formula is the standard form of the measure.)
+\end{qa}
+\begin{qa}[Williams 2010]{What is the lattice of sources and how does it define the partial information atoms?}\label{ch44:p99-q8}
+The abstract states that the redundancy induces a lattice over sets of sources, and that the lattice is used to define partial information atoms. Each atom is the information in a collection of sources that is not included by any lower node of the lattice, obtained by a M\"obius inversion of the redundancy function. For two sources the atoms are redundancy, two unique informations and synergy. (Lattice and atoms verified from the abstract; the inversion statement is standard.)
+\end{qa}
+\begin{qa}[Williams 2010]{Which claims does the abstract make for the atoms?}\label{ch44:p99-q9}
+That the atoms decompose the Shannon information in a multivariate system into redundancy and synergy terms, that unlike interaction information they are never negative, and that they have clear interpretations. (Verified from the arXiv abstract.)
+\end{qa}

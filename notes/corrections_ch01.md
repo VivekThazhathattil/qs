@@ -1,0 +1,30 @@
+# Corrections, chapter 01 (source coding, entropy, typicality)
+- [20250102#3] fine in principle, but "2^r >= |A|^n" is only needed on sequences of positive probability -> stated explicitly; r = ceil(n log|A|).
+- [20250102#4] error event written with "=" -> must be "!=" (decoded output differs from the source sequence).
+- [20250102#8] "log(1/t) convex => entropy concave" -> concavity of H follows from concavity of -t log t (not convexity of log 1/t).
+- [20250102#9] phi''(t) = -1/t -> -1/(t ln 2) for base-2 logs.
+- [20250102#12] strict vs non-strict inequalities inconsistent with the definition (<= delta) -> made consistent; lower bound on |A| (1-eta)2^{n(H-delta)} was missing; Chebyshev bound added.
+- [20250102#13] converse "by Kraft's inequality and standard converse arguments ... Pr(error) >= Pr(X^n in A) -> 1" is a non-sequitur (Kraft irrelevant; typical set having prob ->1 does not imply error ->1) -> replaced by the counting argument |C| <= 2^r, P(x) <= 2^{-n(H-delta)} and a proper strong converse.
+- [20250102#13] achievability: "r(n,eps)/n <= H+delta" needs the +1/n from the ceiling; error probability written with "=".
+- [20250107#14] rate bound lacked division by n (r(n,eps)/n <= H+delta+1/n); converse needs eps+eta<1 (choose eta=(1-eps)/2) -> stated.
+- [20250107#15] AEP convergence is a.s. (SLLN) not only in probability; "relative entropy measures inefficiency of assuming Q when true is P" kept (redundancy), proof given in #36.
+- [20250107#16] the theorem needs P << Q (else D=infinity); added full proof; added consistency check Q=uniform recovering Shannon's theorem. "Information spectrum" name replaced by Stein's lemma.
+- [20250107#18] variable-length scheme: expected length bound limsup <= H+delta requires eps_n -> 0 (AEP), not a fixed eps; atypical length n(log|A|+1) unnecessarily large (ceil(n log|A|) suffices).
+- [20250107#19] D(P||Q) defined as a sum over the typical set only -> sum must be over supp(P); "geometric interpretation of squared distance" is only local (chi-square quadratic form), D is not symmetric and has no triangle inequality; "equality iff P=Q a.e." clarified.
+- [20250107#20] tangent inequality applied with t=P/Q and "ln(P/Q) = -ln t" (wrong sign) -> must use t=Q/P; final line "1 - Q(supp P) - 1 >= 0" -> sum_{supp P}(P-Q) = 1 - Q(supp P) >= 0.
+- [20250109#21] part 1 argument "(1/n) log|A^n| <= log|A| + 1/n" is not what proves H <= log|A|; needs the trivial zero-error code ceil(n log|A|) bits, hence r(n,eps)/n <= log|A| + 1/n.
+- [20250109#23] P(k)=C/(k (log k)^2): use ln for the convergence argument (integral test) and show explicitly why H diverges (terms >= C/(ln2 k ln k)).
+- [20250109#28] proof used "conditioning reduces entropy" before it was proved (done in #29 via D>=0) -> reordered; proof of H(X|Y)<=H(X) given independently.
+- [20250109#30] claimed code {0,01,011} is ambiguous on "011" -> it is uniquely decodable (just not instantaneous); ambiguous example is {0,01,10}.
+- [20250109#31] non-singular defined as "x = y => C(x) = C(y)" (vacuous) -> must be x != y => C(x) != C(y).
+- [20250116#34] Huffman example: codewords b:000, c:001 and E[L]=2.6 are wrong (b,c merge to a node at depth 2; the listed code has Kraft sum 3/4, not even complete) -> b=00,c=01,a=10,d=110,e=111, E[L]=2.2 bits (H=2.122). Tie-breaking alternatives also have E[L]=2.2 (variance 0.16 vs 1.36).
+- [20250116#35] Kraft necessity proof contained the meaningless identity sum_{i=1}^{Lmax} 2^{-Lmax}=1 and sufficiency ("leftmost available leaves") was asserted without proof -> cumulative-sum construction with dyadic intervals; McMillan extension to UD codes added.
+- [20250116#37] "Shannon-Fano-Elias" stated with l=ceil(log 1/p) and sorted p -> that is the Shannon code; SFE (midpoint of cumulative interval) needs l=ceil(log 1/p)+1 and gives E[L]<H+2; also "<=" should be "<" (E L < H+1).
+- [20250116#38] showed only that Shannon lengths satisfy Kraft (the sufficiency half), not that Kraft "comes out of SFE" -> reworded accordingly.
+- [20250116#39] "l(a) >= log 1/P(a) for every code" is false symbol by symbol (e.g. (1/3,1/3,1/3) has optimal lengths 1,2,2); true only for the Shannon code and on average (E L >= H).
+- [20250116#43] example 2 ("2^n other strings", total 2^n+1 > 2^n possible strings; not consistent across n, hence not a stochastic process) -> consistent mixture P(x^n)=1/2 1{x=0^n}+1/2 2^{-n}. Example 1: AEP does hold there (kept, with comment that ergodicity is sufficient, not necessary).
+- [20250116#44] H(X^n)=(n+2)/2 is only approximate; exact value for the consistent law derived (error O(n 2^{-n})); added that r(n,eps)/n -> 1 or 0 depending on eps<1/2 or >1/2 (strong converse fails).
+- [20250116#47] attribution: a.s. convergence is Breiman (1957); McMillan (1953) proved L^1 convergence; Shannon (1948) Markov case.
+- [20250116#42] AEP for dependent sources: entropy rate H must be a limit (lim (1/n)H(X^n)), conditions: stationary AND ergodic (needed for the first bullet; not for the algebra of the other two).
+
+- [more5-dice] sum n log2 n for the maximum was printed as 114.5 and the subtraction as 3.181 (which would give H(M)=1.99); correct: 102.6 and 102.6/36=2.850, H(M)=2.3200 (the final values were already right).

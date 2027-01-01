@@ -1,0 +1,19 @@
+\section{A hierarchy of low-dimensional models for the transient and post-transient cylinder wake, Noack et al. (2003)}
+\begin{qa}[Noack 2003]{Why is a standard Galerkin model built from POD modes of the post-transient (limit-cycle) cylinder wake unable to describe the transient from the steady solution to the limit cycle, and how do Noack et al. fix it?}\label{ch42:p22-q1}
+(From memory of the paper.) Proper-orthogonal-decomposition (POD) modes computed from the limit-cycle data describe the oscillating state well, but the unstable steady solution (the starting point of the transient) is not in the span of these modes, so a Galerkin model has a poor description of the transient. Noack et al. add a \emph{shift mode}, the normalised difference between the mean flow and the steady solution, to the basis. With it, the model captures the transient dynamics: the amplitude of the shift mode changes with the growth of the fluctuations through the change of the mean flow.
+
+Remember: the mean-flow distortion is a dynamically active degree of freedom.
+\end{qa}
+\begin{qa}[Noack 2003]{What is the structure of the low-dimensional model with a shift mode for the cylinder wake, and what does it say about the saturation of the instability?}\label{ch42:p22-q1b}
+(From memory of the paper.) The minimal model has three variables: the amplitudes $a_1,a_2$ of the two POD modes of the oscillation and the amplitude $a_3$ of the shift mode. The oscillation grows with a growth rate that depends on $a_3$: as $a_3$ grows, the mean flow changes and the growth rate falls, until it vanishes and the limit cycle is reached. This gives a physical mechanism for saturation through the mean-flow change, in the form of a paraboloid in phase space (the limit cycle lying on a parabolic manifold $a_3\propto a_1^2+a_2^2$).
+
+Remember: saturation is mediated by the mean-flow correction, as in the classical Stuart-Landau theory.
+\end{qa}
+\begin{qa}[Noack 2003]{Who are the authors of this hierarchy-of-models paper, and what is the hierarchy it proposes for the cylinder wake?}\label{ch42:p22-q3}
+The paper is by Noack, Afanasiev, Morzynski, Tadmor and Thiele (J. Fluid Mech. 497, 2003). It proposes a hierarchy of low-dimensional Galerkin models, i.e. ordinary differential equations for the amplitudes $a_i(t)$ of a few spatial modes, for viscous incompressible flow around a circular cylinder. It builds on the classical Landau/Stuart weakly nonlinear description of vortex shedding and on earlier POD Galerkin work (Deane et al., Ma and Karniadakis). Models range from analytical mean-field models to an empirical model with an eight-dimensional Karhunen-Loeve (POD) basis, and a variant that adds stability eigenmodes. The point of the hierarchy is to decide which ingredients are essential for the transient from steady flow to the limit cycle.
+\end{qa}
+\begin{qa}[Noack 2003]{What improvement does the shift mode bring to the Galerkin model of the cylinder wake, and does the model capture Reynolds-number dependence?}\label{ch42:p22-q4}
+The empirical model uses an eight-dimensional POD basis from a numerical simulation and adds a new shift mode: a mode proportional to the difference between the unstable steady solution and the time-averaged flow, representing the mean-flow correction. According to the abstract, including the shift mode significantly improves the description of the transient from the onset of vortex shedding to the periodic von Karman street, which POD modes of the post-transient state alone cannot capture. The abstract also states that the Reynolds-number dependence of the flow is described with good accuracy and that adding stability eigenmodes to the basis further improves the dynamics of the fluctuations.
+
+Remember: the mean flow differs strongly from the steady solution (the recirculation bubble is much shorter on average), and the shift mode carries that slow change.
+\end{qa}

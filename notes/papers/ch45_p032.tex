@@ -1,0 +1,22 @@
+\section{Master stability functions for synchronized coupled systems, Pecora and Carroll (1998)}
+\begin{qa}[Pecora 1998]{What question does the paper answer, and what is its main idea?}\label{ch45:p32-q1}
+(From memory of the paper.) Given $N$ identical chaotic or periodic oscillators coupled through an arbitrary network, when is the fully synchronised state stable? The idea: linearise about the synchronised trajectory, diagonalise the coupling matrix, and reduce the $dN$-dimensional problem to a single $d$-dimensional parametrised equation, whose largest Lyapunov exponent as a function of a scalar coupling parameter is the master stability function (MSF). It separates the dynamics (the MSF) from the topology (the eigenvalues). Remember: the MSF depends only on the oscillator and the coupling function, not on the network.
+\end{qa}
+\begin{qa}[Pecora 1998]{Write the equations of the coupled system.}\label{ch45:p32-q2}
+$\dot{\mathbf x}_i=\mathbf F(\mathbf x_i)+\sigma\sum_jG_{ij}\mathbf H(\mathbf x_j)$, where $G$ is a zero-row-sum coupling matrix (a negative Laplacian for diffusive coupling), $\sigma$ the coupling strength, $\mathbf H$ the coupling function of the state. Zero row-sum implies that the identical state $\mathbf x_i=\mathbf s(t)$ is a solution. Remember: identical oscillators and zero-row-sum coupling are the assumptions.
+\end{qa}
+\begin{qa}[Pecora 1998]{Derive the master stability equation.}\label{ch45:p32-q3}
+Perturb $\mathbf x_i=\mathbf s+\boldsymbol\xi_i$ and linearise: $\dot{\boldsymbol\xi}_i=D\mathbf F\,\boldsymbol\xi_i+\sigma\sum_jG_{ij}D\mathbf H\,\boldsymbol\xi_j$. Expand $\boldsymbol\xi_i=\sum_k v_{ik}\boldsymbol\eta_k$ in eigenvectors of $G$ with eigenvalues $\gamma_k$ (diagonalisable case), which gives for each $k$: $\dot{\boldsymbol\eta}_k=[D\mathbf F+\sigma\gamma_kD\mathbf H]\boldsymbol\eta_k$. Replace $\sigma\gamma_k$ by a generic parameter $\nu$ (complex in general): $\dot{\boldsymbol\eta}=[D\mathbf F+\nu D\mathbf H]\boldsymbol\eta$. The largest Lyapunov exponent $\Lambda(\nu)$ of this system along $\mathbf s(t)$ is the MSF; the sync state is stable if $\Lambda(\sigma\gamma_k)<0$ for all transverse modes. Remember: the $k=1$ mode ($\gamma=0$) is the motion along the sync manifold.
+\end{qa}
+\begin{qa}[Pecora 1998]{What shapes of the MSF were found for example systems?}\label{ch45:p32-q4}
+(From memory of the paper; the specific oscillators studied and their numerical windows were not verified.) The MSF $\Lambda(\nu)$ can have qualitatively different shapes depending on the oscillator and on the coupling function $\mathbf H$. (i) It may be positive for all $\nu$, so that no coupling strength synchronises the network. (ii) It may be negative for all $\nu$ above a threshold $\alpha_1$, so that stronger coupling always helps. (iii) It may be negative only in a bounded window $\alpha_1<\nu<\alpha_2$: too weak coupling cannot synchronise, and too strong coupling desynchronises again. Which shape occurs depends on which state variable is used for coupling. The consequence is that synchronisability of a given network is not a property of the network alone.
+\end{qa}
+\begin{qa}[Pecora 1998]{What is the criterion for networks with real Laplacian spectrum in Class III?}\label{ch45:p32-q5}
+Stability requires that all $\sigma\lambda_k$ ($k=2..N$) lie in $(\alpha_1,\alpha_2)$, which is possible for some $\sigma$ iff $\lambda_N/\lambda_2<\alpha_2/\alpha_1$. Example: if the MSF window is $(0.2,4)$ the eigenratio must be below 20. A ring of 50 nodes has $\lambda_N/\lambda_2\approx 4/0.0158\approx250$ and fails to synchronise. Remember: size of the stable window sets the tolerable eigenratio.
+\end{qa}
+\begin{qa}[Pecora 1998]{Why is this result useful for network design?}\label{ch45:p32-q6}
+Once the MSF of the node is known (computed once), one can test any network structure only by finding its Laplacian spectrum, without simulating the full coupled system, and design topologies with a small eigenratio. Remember: separation of dynamics and structure.
+\end{qa}
+\begin{qa}[Pecora 1998]{What are the limitations of the MSF method?}\label{ch45:p32-q7}
+It applies to identical units and to linear stability (local), it needs a diagonalisable coupling matrix (otherwise, e.g. in directed networks, complex or defective spectra require extensions), it assumes a common coupling function, and it gives no information on the basin of attraction or on non-identical or delayed systems. Remember: local stability of the identical state only.
+\end{qa}

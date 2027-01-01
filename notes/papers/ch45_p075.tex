@@ -1,0 +1,19 @@
+\section{The application of complex network time series analysis in turbulent heated jets, Charakopoulos et al.\ (2014)}
+\begin{qa}[Charakopoulos 2014]{What is the experiment and what is analysed?}\label{ch45:p75-q1}
+(From memory of the paper.) Temperature (and/or velocity) time series measured in a turbulent heated jet at several positions (axial and radial) are analysed. Two network constructions are used: the visibility graph and the horizontal visibility graph (and possibly a phase-space method), and the network measures are compared with classical statistics such as the Hurst exponent and spectra. Remember: heated-jet signals as test case.
+\end{qa}
+\begin{qa}[Charakopoulos 2014]{Which network measures are used?}\label{ch45:p75-q2}
+Mean degree, clustering coefficient, mean path length, modularity and assortativity of the graphs (or the degree distribution exponent), determined at different spatial positions. These give a spatial map of the dynamics through the jet. Remember: standard measures, mapped in space.
+\end{qa}
+\begin{qa}[Charakopoulos 2014]{What did the paper conclude on how the measures vary through the jet?}\label{ch45:p75-q3}
+(From memory.) The network measures change systematically with position: they differentiate the potential core, the shear layer and the fully developed region, with the network structure indicating more ordered or more random dynamics. The relations of the clustering and path length with the Hurst exponent were considered. Exact numbers are not recalled. Remember: position-dependent topology.
+\end{qa}
+\begin{qa}[Charakopoulos 2014]{How does the Hurst exponent of the series relate to the visibility graph?}\label{ch45:p75-q4}
+For fractional Brownian motion with Hurst exponent $H$, the degree-distribution exponent of the visibility graph is related to $H$ (Lacasa et al.\ 2009), so the network provides an estimator of $H$. For turbulent temperature fluctuations (passive scalar) with spectrum $E(f)\sim f^{-5/3}$ the corresponding $H$ is $(5/3-1)/2=1/3$ when the signal is treated as fractional Brownian motion with spectrum $f^{-(2H+1)}$. Remember: $\beta=2H+1$.
+\end{qa}
+\begin{qa}[Charakopoulos 2014]{What is the role of a surrogate-data test here?}\label{ch45:p75-q5}
+Randomised (phase-shuffled) copies of the series preserve the spectrum but destroy nonlinear structure; if the network measures of the data differ from those of the surrogates, the signal contains nonlinear information beyond the power spectrum. Remember: surrogates distinguish linear from nonlinear structure.
+\end{qa}
+\begin{qa}[Charakopoulos 2014]{What are the limitations?}\label{ch45:p75-q6}
+Limited number of probe positions, instrument noise and finite sampling frequency; and mapping to physical quantities is qualitative. Remember: descriptive results.
+\end{qa}

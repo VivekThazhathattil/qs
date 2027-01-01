@@ -1,0 +1,29 @@
+\section{Machine learning for fluid mechanics, Brunton, Noack and Koumoutsakos (2020)}
+\begin{qa}[Brunton 2020]{What are the main areas of fluid mechanics in which machine learning is applied, as organised in the review?}\label{ch44:p60-q1}
+The review covers flow modelling (extraction of coherent structures and reduced-order models from data), flow control (sensing, actuation and policy learning, including reinforcement learning), closure modelling for turbulence (RANS and LES), optimisation and design, and the discussion of experimental data (flow reconstruction, super-resolution, state estimation). (From memory of the review.)
+\end{qa}
+\begin{qa}[Brunton 2020]{What distinguishes supervised, unsupervised and reinforcement learning, with a fluid example of each?}\label{ch44:p60-q2}
+Supervised learning fits a map from inputs to labelled outputs (for example from the resolved velocity to the sub-grid stress, or from wall measurements to the flow above). Unsupervised learning finds structure without labels (POD, clustering of flow states, autoencoders for low-dimensional representations). Reinforcement learning learns a policy by interaction with the environment and a reward (for example the policy of an actuator that reduces drag). (Standard classification, as in the review.)
+\end{qa}
+\begin{qa}[Brunton 2020]{Why does the review stress the incorporation of physical knowledge (symmetries, conservation laws) in learning algorithms?}\label{ch44:p60-q3}
+Fluid data are expensive and limited, the dynamics are constrained by conservation laws and symmetries (Galilean invariance, rotation, incompressibility), and an unconstrained model may violate them and generalise poorly or become unstable. Embedding the constraints in the architecture or the loss function (physics-informed learning) reduces the data requirement and improves the reliability. (From memory of the review.)
+\end{qa}
+\begin{qa}[Brunton 2020]{What limitations and challenges of machine learning in fluid mechanics are emphasised?}\label{ch44:p60-q4}
+Interpretability and generalisation (a model trained at a flow condition may fail at another), robustness and stability of learned closures in a-posteriori use, the need of sufficient and clean data, the cost of generating training data from high-fidelity simulations, and the importance of benchmarks and uncertainty quantification. (From memory of the review.)
+\end{qa}
+
+\begin{qa}[Brunton 2020]{What is the central argument of the review, per its abstract?}\label{ch44:p60-q5}
+The review covers the history, current work and future opportunities of machine learning in fluid mechanics. It argues that, as data from measurements, experiments and large simulations grow, machine learning provides tools to understand, model, optimise and control flows, and that data should be a central part of modelling and experimentation. It weighs strengths and limitations from a scientific viewpoint and proposes that machine learning could enrich and possibly transform both fluid mechanics research and industrial applications.
+\end{qa}
+
+\begin{qa}[Brunton 2020]{How is machine learning used for reduced-order modelling according to the review?}\label{ch44:p60-q6}
+Dimensionality reduction (proper orthogonal decomposition, autoencoders) finds a low-dimensional representation $\mathbf a(t)$ of the flow $\mathbf u(\mathbf x,t)\approx\sum_k a_k(t)\boldsymbol\phi_k(\mathbf x)$; then the dynamics $\dot{\mathbf a}=\mathbf f(\mathbf a)$ is learned, by sparse regression (SINDy), neural networks, or Galerkin projection with closure. The review contrasts linear modal methods with nonlinear embeddings and discusses the trade-off between interpretability and expressiveness (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Brunton 2020]{What does the review say about turbulence closure modelling with machine learning?}\label{ch44:p60-q7}
+Machine learning can learn Reynolds-stress or subgrid-stress closures from high-fidelity data, for example by regressing anisotropy tensors on invariants of the mean strain and rotation; the review stresses that embedding Galilean invariance and realizability in the architecture matters more than network size, and that generalisation to flows not in the training set remains the main challenge (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Brunton 2020]{How is reinforcement learning discussed for flow control?}\label{ch44:p60-q8}
+An agent applies actuation to the flow and receives a reward, such as drag reduction, and learns a policy by trial and error. The review points to promising results in cylinder-wake control, swimming and gliding, and notes the high cost of the many simulations or experiments needed and the difficulty of interpreting policies, which makes model-based control and physics-informed approaches attractive alternatives (from memory of the paper).
+\end{qa}

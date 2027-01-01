@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-root="[[root]]" data-page="[[page]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[[title]]</title>
+<meta name="description" content="[[desc]]">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="[[root]]assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="[[root]]manifest.webmanifest">
+<script>(function(){var d=document.documentElement;try{var p=JSON.parse(localStorage.getItem('itsf.prefs')||'{}'),t=p.theme||'auto';d.classList.add('js');d.dataset.theme=t=='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):t;if(p.fs)d.style.fontSize=p.fs+'%';if(p.w)d.dataset.w=p.w;if(p.tf!==false)d.classList.add('tf')}catch(e){d.classList.add('js','tf')}})()</script>
+<link rel="stylesheet" href="[[root]]assets/katex/katex.min.css">
+<link rel="stylesheet" href="[[root]]assets/css/site.css?v=[[v]]">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+[[sprite]]
+<header class="site-header"><div class="hd">
+<a class="brand" href="[[root]]index.html">[[wm]]</a>
+<nav class="nav" id="nav" aria-label="Main">
+<a href="[[root]]index.html#chapters"[[n_chapters]]>Chapters</a>
+<a href="[[root]]questions.html"[[n_questions]]>Questions</a>
+<a href="[[root]]cheatsheets/it.html"[[n_cheatsheets]]>Cheatsheets</a>
+<a href="[[root]]corrections.html"[[n_corrections]]>Corrections</a>
+<a href="[[root]]about.html"[[n_about]]>About</a>
+</nav>
+<div class="tools">
+<a class="ib" href="[[root]]questions.html#focus" aria-label="Search questions" title="Search ( / )"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></a>
+<button class="ib" id="b-quiz" aria-label="Quiz me" title="Quiz me ( q )"><svg viewBox="0 0 24 24"><use href="#i-shuffle"/></svg></button>
+<button class="ib" id="b-theme" aria-label="Toggle dark mode" title="Dark / light ( d )"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></button>
+<button class="ib" id="b-set" aria-label="Settings" title="Settings ( s )"><svg viewBox="0 0 24 24"><use href="#i-sliders"/></svg></button>
+<button class="ib menu-btn" id="b-menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
+</div></div></header>
+<main id="main">
+[[body]]
+</main>
+<footer class="site-footer"><div class="in"><span>inflo &middot; study notes</span><span><a href="[[root]]about.html">How to use</a> &middot; <button class="lnk" id="b-help" aria-label="Keyboard shortcuts">Shortcuts (?)</button></span></div></footer>
+<script src="[[root]]assets/katex/katex.min.js?v=[[v]]"></script>
+<script src="[[root]]assets/js/macros.js?v=[[v]]"></script>
+<script src="[[root]]assets/js/data.js?v=[[v]]"></script>
+<script src="[[root]]assets/js/core.js?v=[[v]]"></script>
+<script src="[[root]]assets/js/math.js?v=[[v]]"></script>
+[[scripts]]
+</body>
+</html>

@@ -1,0 +1,33 @@
+\section{Regeneration mechanisms of near-wall turbulence structures, Hamilton, Kim and Waleffe (1995)}
+\begin{qa}[Hamilton 1995]{Why did Hamilton, Kim and Waleffe use plane Couette flow in a small periodic box to study the regeneration of near-wall structures?}\label{ch44:p51-q1}
+Plane Couette flow has the same near-wall dynamics as the wall region of channel flow but a simpler geometry (constant total shear stress), and in a small domain (a minimal flow unit) the turbulence is reduced to a few structures that can be followed as a cycle. At a moderate Reynolds number (of order $400$ in terms of the half velocity difference and half gap) the turbulence is sustained in a box of limited streamwise and spanwise extent, and the dynamics has a clear periodic regeneration cycle. (From memory of the paper; number of order.)
+\end{qa}
+\begin{qa}[Hamilton 1995]{What are the stages of the regeneration cycle identified in the paper?}\label{ch44:p51-q2}
+(i) Streaks are generated from streamwise vortices by lift-up; (ii) the streaks become unstable and break down in a streamwise-dependent (wavy) motion; (iii) the nonlinear interaction of the wavy streak mode with itself produces streamwise-averaged forcing that regenerates streamwise vortices, closing the cycle. The authors show this by examining the Fourier components in the streamwise direction: the mean streaks, the streamwise-independent vortices and the three-dimensional modes. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Hamilton 1995]{How did the authors test which interactions are essential for the cycle?}\label{ch44:p51-q3}
+By selectively removing nonlinear interactions in the simulation (for example suppressing the forcing of the streamwise-independent rolls by the three-dimensional modes) they showed that the turbulence decays when the mechanism that regenerates the vortices from the streak instability is removed, so the full loop is necessary and the cycle is autonomous. (From memory of the paper; description qualitative.)
+\end{qa}
+\begin{qa}[Hamilton 1995]{What is the characteristic period of the cycle and how does it compare with the bursting period of the wall layer?}\label{ch44:p51-q4}
+The regeneration cycle in the minimal box has a period of the order of a few tens of time units based on the wall velocity and the gap, comparable with the time scale expected from observations of the near-wall bursting process; I do not recall the precise values. (From memory; no numerical claim.)
+\end{qa}
+
+\begin{qa}[Hamilton 1995]{What is the flow configuration (plane Couette flow) and the Reynolds number used?}\label{ch44:p51-q5}
+Plane Couette flow is the flow between two parallel walls moving in opposite directions with speeds $\pm U$; half the gap is $h$ and the Reynolds number is $Re=Uh/\nu$. The simulation used a modest periodic box in the streamwise and spanwise directions, with $Re$ of order $400$ (from memory of the paper), at which turbulence is sustained but laminar flow is still linearly stable. The simplicity of the geometry (no pressure gradient, no mean-flow asymmetry) gives a clean test bed of near-wall dynamics.
+\end{qa}
+
+\begin{qa}[Hamilton 1995]{What is the Fourier decomposition used to dissect the cycle?}\label{ch44:p51-q6}
+The authors expand the flow in the spanwise Fourier modes $e^{ik_zz}$ and streamwise modes $e^{ik_xx}$ and classify modes into (i) the mean flow $(0,0)$, (ii) the streak and roll mode $(k_x=0,k_z\neq0)$, and (iii) the three-dimensional wavy modes $(k_x\neq0)$. The energy budget of the $(0,k_z)$ roll-streak part shows production by the mean shear, whilst that of the wavy modes shows linear growth from the streaks and nonlinear transfer. This decomposition isolates the nonlinear triads responsible for the regeneration of streamwise vortices (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Hamilton 1995]{What does the nonlinear interaction of the wavy modes do and why is it essential?}\label{ch44:p51-q7}
+The self-interaction of the streamwise-dependent velocity, with wavevectors $(k_x,k_z)$ and $(-k_x,k_z)$, produces forcing at $(0,2k_z)$ and $(0,0)$; in the streamwise-vorticity equation it is the forcing of the rolls at the fundamental spanwise wavenumber that is critical. The authors show by suppressing selected triads that the cycle terminates when these interactions are removed, so regeneration of the vortices is a nonlinear process and not a linear one. The resulting picture is that the cycle is a competition of the linear lift-up with a nonlinear forcing, consistent with Waleffe's SSP (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Hamilton 1995]{What did the paper show about the spanwise width of the box?}\label{ch44:p51-q8}
+In the small box only a single streak pair fits, and the spanwise scale corresponds approximately to the typical near-wall streak spacing, of order $100$ wall units. Increasing the box lets the flow contain more streaks, but the cycle of one streak is basically unchanged. The conclusion is that the regeneration is local in the spanwise direction and one streak plus one pair of vortices is the elementary unit, as in the minimal flow unit of Jim\'enez and Moin (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Hamilton 1995]{What did the paper change in the way we understand the generation of near-wall vortices?}\label{ch44:p51-q9}
+Before it, explanations focused on the lift-up of low-speed streaks followed by a "burst" and ejection, with the origin of the vortices unclear. The paper showed that the vortices are produced from the streaks themselves, via a three-dimensional instability and nonlinear forcing, and do not require external agents such as hairpin vortices from the outer layer. It is regarded as the first dynamical demonstration of the autonomy of the near-wall cycle, later reinforced by Jim\'enez and Pinelli (1999) (from memory of the paper).
+\end{qa}

@@ -1,0 +1,58 @@
+\newgeometry{margin=1.1cm}\begin{landscape}
+\chapter*{Information Theory Cheatsheet}\addcontentsline{toc}{chapter}{Information Theory Cheatsheet}
+\input{chapters/cs_common}
+\begin{cs}
+\csh{1. Building blocks (log base 2 $\Rightarrow$ bits)}
+\css{Binary entropy} $\Hb(p)=-p\log p-(1-p)\log(1-p)$; $\Hb(\tfrac12)=1$, $\Hb(0.11)\approx0.5$.
+\css{Entropy} $H(X)=-\sum_a P(a)\log P(a)=\E\log\frac1{P(X)}$, $0\le H\le\log|\mathcal A|$ (uniform), concave in $P$, invariant under bijections, $0\log0=0$.
+\css{Joint/conditional/chain} $H(X,Y)=H(X)+H(Y|X)$, \ $H(X^n)=\sum_iH(X_i|X^{i-1})\le\sum_iH(X_i)$ (equality iff independent); conditioning reduces entropy $H(X|Y)\le H(X)$.
+\css{Mutual information} $I(X;Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)=D(P_{XY}\|P_XP_Y)\ge0$; concave in $P_X$, convex in $P_{Y|X}$; chain rule $I(X^n;Y)=\sum_iI(X_i;Y|X^{i-1})$.
+\css{KL divergence} $D(P\|Q)=\sum_aP\log\frac PQ\ge0$ (Gibbs), $=0\iff P=Q$; asymmetric; jointly convex; chain rule $D(P_{XY}\|Q_{XY})=D(P_X\|Q_X)+D(P_{Y|X}\|Q_{Y|X}|P_X)$. Coding with the wrong law $Q$ costs $D(P\|Q)$ extra bits/symbol.
+\css{Log-sum} $\sum a_i\log\frac{a_i}{b_i}\ge(\sum a_i)\log\frac{\sum a_i}{\sum b_i}$. \css{Jensen} $f$ convex $\Rightarrow\E f(X)\ge f(\E X)$.
+\css{Pinsker} $D(P\|Q)\ge\frac{1}{2\ln2}\|P-Q\|_1^2$ bits.
+\css{$f$-divergence} $D_f(P\|Q)=\sum Q\,f(P/Q)$, $f$ convex, $f(1)=0$: KL ($t\log t$), TV ($\tfrac12|t-1|$), $\chi^2$ ($(t-1)^2$), Hellinger ($(\sqrt t-1)^2$). $D_f\ge0$.
+\css{Data processing} $X\to Y\to Z$: $I(X;Z)\le I(X;Y)$, $D_f(P_Y\|Q_Y)\le D_f(P_X\|Q_X)$ through any channel (second law!). Equality iff sufficient statistic.
+\css{Fano} $H(X|Y)\le\Hb(P_e)+P_e\log(|\mathcal A|-1)$.
+\css{Counting} $\frac{2^{n\Hb(k/n)}}{n+1}\le\binom nk\le2^{n\Hb(k/n)}$; Stirling $n!\approx\sqrt{2\pi n}(n/e)^n$.
+\css{Poisson} $P(X=k)=\lambda^ke^{-\lambda}/k!$, $\E=\Var=\lambda$.
+
+\csh{2. Lossless source coding}
+\css{Prefix codes} Kraft: $\sum_i2^{-\ell_i}\le1\iff$ prefix code exists. Uniquely decodable $\Rightarrow$ Kraft (McMillan). Optimal $H(X)\le L^*<H(X)+1$; Shannon code $\ell=\lceil\log\frac1{P(a)}\rceil$; Huffman is optimal; blocks of $n$: $H\le L_n/n<H+1/n$. Wrong-$Q$ code: $\E\ell<H+D(P\|Q)+1$.
+\css{AEP (iid)} $-\frac1n\log P(X^n)\to H(X)$ in probability. $A_\delta^{(n)}=\{x^n:2^{-n(H+\delta)}\le P(x^n)\le2^{-n(H-\delta)}\}$: $P(A_\delta^{(n)})\to1$, $|A_\delta^{(n)}|\le2^{n(H+\delta)}$, $|A_\delta^{(n)}|\ge(1-\varepsilon)2^{n(H-\delta)}$.
+\css{Source coding thm} $\lim_n r(n,\varepsilon)/n=H(X)$ for every $0<\varepsilon<1$ (achievability: index typical set; converse: any set of size $2^{n(H-\delta)}$ has prob.\ $\to0$).
+\css{Stationary sources} entropy rate $\bar H=\lim\frac1nH(X^n)=\lim H(X_n|X^{n-1})$; Markov: $\bar H=\sum_i\pi_iH(P_{i\cdot})$; ergodic $\Rightarrow$ AEP (Shannon–McMillan–Breiman). Non-ergodic stationary sources can violate AEP.
+\css{Types} $|\mathcal T_n|\le(n+1)^{|\mathcal A|}$; $\frac{2^{nH(\tau)}}{(n+1)^{|\mathcal A|}}\le|T(\tau)|\le2^{nH(\tau)}$; $P^n(x^n)=2^{-n[H(\tau)+D(\tau\|P)]}$; $P^n(T(\tau))\le2^{-nD(\tau\|P)}$ (Sanov).
+\css{Universal coding} send type ($\approx\frac{|\mathcal A|-1}2\log n$ bits) then index in type class $\Rightarrow$ rate $\to H(\tau)$ without knowing $P$. Minimax redundancy $=\min_Q\max_\theta D(P_\theta\|Q)=\max_\pi I(\theta;X)$ (info radius = capacity); optimal $Q^*$ = mixture $\sum_\theta\pi^*_\theta P_\theta$.
+
+\csh{3. Hypothesis testing}
+NP: optimal test thresholds $\log\frac{P_1}{P_0}(x^n)$ (LRT). \css{Stein} fixed $\alpha$: $\beta_n\doteq2^{-nD(P_0\|P_1)}$.
+\css{Chernoff information} Bayesian $P_e\doteq2^{-nC(P_0,P_1)}$, $C=-\min_{\lambda\in[0,1]}\log\sum_aP_0^\lambda P_1^{1-\lambda}=D(P_{\lambda^*}\|P_0)=D(P_{\lambda^*}\|P_1)$, tilted family $P_\lambda\propto P_0^\lambda P_1^{1-\lambda}$.
+\css{Wald SPRT} accumulate $S_t=\sum\log\frac{P_1}{P_0}(X_i)$; stop at $\ge\log\frac{1-\beta}\alpha$ or $\le\log\frac\beta{1-\alpha}$. $\E_0[T]\approx\frac{(1-\alpha)\log\frac{1-\alpha}\beta+\alpha\log\frac\alpha{1-\beta}}{D(P_0\|P_1)}$ (symmetric under $0\leftrightarrow1$ for $\E_1[T]$ with $D(P_1\|P_0)$); needs $\sim\log(1/\delta)/D$ samples.
+
+\csh{4. Discrete channels}
+\css{DMC} $C=\max_{P_X}I(X;Y)$ bits/use; concave program (Blahut–Arimoto). KKT: $D(P_{Y|x}\|P_Y^*)=C$ on the support, $\le C$ elsewhere. Capacity independent of $\varepsilon\in(0,1)$ (strong converse).
+\css{Standard values} BSC($\delta$): $1-\Hb(\delta)$. BEC($\epsilon$): $1-\epsilon$ (feedback: same). Z-channel: $\max_p\,\Hb(p(1-\delta))-p\Hb(\delta)$. Noisy typewriter ($m$ letters, each $\to$ itself or next): $\log\frac m2$. Noiseless $m$: $\log m$. Symmetric: $\log|\mathcal B|-H(\text{row})$.
+\css{Channel coding thm} $R<C$: codes with $P_e\to0$ exist (random codebook $+$ joint-typicality decoding; $P_e\lesssim2^{-n(C-R-3\delta)}$); $R>C$: $P_e\ge1-\frac CR-\frac1{nR}$ (Fano). Each codeword's ``cone'' of typical outputs has $2^{nH(Y|X)}$ points out of $2^{nH(Y)}$, so $M\le2^{nI(X;Y)}$.
+\css{Feedback} does not raise capacity of a DMC: $C_{FB}=C$ (but simplifies coding). \css{Separation} source $H(V)<C$ $\Rightarrow$ reliable; $H(V)>C$ $\Rightarrow$ impossible; optimal to design source and channel codes separately.
+\css{Zero-error} $C_0\le C$. Noisy typewriter with $m$ letters: $C=\log\frac m2$; $C_0=C$ for even $m$, but for $m=5$ (pentagon graph) single-letter packing gives only $\log2$, block length 2 gives $C_0=\frac12\log5<\log\frac52$ (Shannon, Lov\'asz).
+\css{States} state at Rx: $C=\max I(X;Y|S)$; Gelfand–Pinsker (state non-causal at Tx): $C=\max_{P_{U|S},x(u,s)}[I(U;Y)-I(U;S)]$.
+\css{Finite blocklength} $R(n,\varepsilon)\approx C-\sqrt{V/n}\,Q^{-1}(\varepsilon)$ ($V$ dispersion).
+
+\csh{5. Gaussian channels \& continuous variables}
+\css{Differential entropy} $h(X)=-\int f\log f$ (can be $<0$); $h(X+c)=h(X)$, $h(aX)=h(X)+\log|a|$; $U[0,a]$: $\log a$; $\mathcal N(\mu,\sigma^2)$: $\tfrac12\log(2\pi e\sigma^2)$; $\mathcal N(\mu,K)$: $\tfrac12\log\big((2\pi e)^n\det K\big)$. Max entropy at given variance: Gaussian. $I(X;Y)=h(Y)-h(Y|X)$; $h(X^n)\le\sum h(X_i)$.
+\css{AWGN} $Y=X+Z$, $Z\sim\mathcal N(0,N)$, $\frac1n\sum x_i^2\le P$: $C=\tfrac12\log(1+P/N)$ bits/use, achieved by $X\sim\mathcal N(0,P)$. Geometry: codewords on a sphere radius $\sqrt{nP}$, noise ball $\sqrt{nN}$; $M\le\big(\tfrac{P+N}N\big)^{n/2}$ (sphere packing).
+\css{Band-limited} $2W$ real samples/s, noise PSD $N_0/2$: $C=W\log_2\!\big(1+\frac{P}{N_0W}\big)$ bit/s. Spectral efficiency $\eta=C/W=\log_2(1+\mathrm{SNR})$; $+1$ bit/s/Hz $\approx+3$ dB at high SNR.
+\css{Energy per bit} $E_b=P/R$; at $R=C$: $\frac{E_b}{N_0}=\frac{\mathrm{SNR}}{\eta}=\frac{2^\eta-1}{\eta}\ \ge\ \ln2=-1.59$ dB (Shannon limit, $\eta\to0$). $W\to\infty$: $C_\infty=\frac{P}{N_0\ln2}$.
+\css{Parallel / vector} $C=\sum_j\tfrac12\log\!\big(1+\frac{P_j^*}{N_j}\big)$, water-filling $P_j^*=(\lambda-N_j)^+$, $\sum_jP_j^*=P$ (noise eigenvalues $N_j$ for correlated noise).
+\css{Coloured stationary noise} $C=\int\tfrac12\log\!\big(1+\frac{(\lambda-N(f))^+}{N(f)}\big)df$ with $\int(\lambda-N(f))^+df=P$ (Szeg\H o/Toeplitz eigenvalue distribution).
+\css{Bandlimited representation} $x(t)=\sum_nx(\tfrac n{2W})\,\mathrm{sinc}(2Wt-n)$; passband signal $\Rightarrow$ complex baseband, $2W$ real dims/s.
+
+\csh{6. Rate distortion \& quantization}
+$R(D)=\min_{P_{\hat X|X}:\E d\le D}I(X;\hat X)$: convex, non-increasing; achievability by random covering $2^{nI}$ codewords, converse by DPI.
+Bernoulli($p$)/Hamming: $\Hb(p)-\Hb(D)$, $D\le\min(p,1-p)$. Gaussian/MSE: $R=\tfrac12\log\frac{\sigma^2}D$, $D=\sigma^22^{-2R}$ (6 dB/bit). Parallel Gaussians: reverse water-filling $D_i=\min(\theta,\sigma_i^2)$.
+Lloyd--Max: boundaries at midpoints of reproduction points; reproduction points at centroids. High-res uniform quantiser: $D=\Delta^2/12$.
+
+\csh{7. Network (multi-user) snapshot}
+Gaussian MAC: $R_1\le\tfrac12\log(1+P_1/N)$, $R_2\le\tfrac12\log(1+P_2/N)$, $R_1+R_2\le\tfrac12\log(1+\frac{P_1+P_2}N)$ (pentagon, corner points by successive decoding). Degraded BC: superposition coding. Slepian--Wolf: $R_1\ge H(X|Y)$, $R_2\ge H(Y|X)$, $R_1+R_2\ge H(X,Y)$.
+\end{cs}
+\end{landscape}\restoregeometry

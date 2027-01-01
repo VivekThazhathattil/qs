@@ -1,0 +1,19 @@
+\section{Global linear stability analysis of time-averaged flows, Mittal (2008)}
+\begin{qa}[Mittal 2008]{What does Mittal find when he performs a global stability analysis of the time-averaged flow past a circular cylinder?}\label{ch43:p22-q1}
+(From memory of the paper.) At Reynolds numbers above critical the time-averaged flow of the saturated shedding is analysed with a finite-element linear stability code. The leading eigenvalue of the mean flow has nearly zero growth rate and a frequency in close agreement with the actual shedding frequency, consistent with Barkley's (2006) result obtained independently by a different method. The paper makes the point that the mean flow is the natural base state for stability of saturated flows.
+\end{qa}
+\begin{qa}[Mittal 2008]{What other flow did the paper treat, and what was the conclusion for it?}\label{ch43:p22-q2}
+(From memory of the paper.) The same analysis was applied to flow past a cylinder in other regimes and to the flow over a more complex case (a rotating or oscillating configuration, I am not certain). The conclusion was that the mean-flow eigenvalue frequency is a good predictor of the saturated frequency when a single frequency dominates, and the review of this limited case is the contribution of the paper.
+\end{qa}
+\begin{qa}[Mittal 2008]{What is the headline finding for the cylinder at $Re=100$?}\label{ch43:p22-q3}
+The abstract states that linear stability analysis of the steady (base) flow at $Re=100$ severely under-predicts the vortex-shedding frequency, whereas the analysis of the time-averaged flow results in the correct value of the non-dimensional frequency, the Strouhal number $St=fd/U$ (with $f$ the frequency, $d$ the cylinder diameter and $U$ the free-stream speed). The paper appeared in the International Journal for Numerical Methods in Fluids, vol. 58, pp. 111--118.
+\end{qa}
+\begin{qa}[Mittal 2008]{Why does the base-flow estimate fail while the mean-flow estimate works?}\label{ch43:p22-q4}
+At $Re=100$ the steady base flow has a much longer recirculation region than the time-averaged flow, since the vortex shedding shortens the mean recirculation bubble through Reynolds stresses. The shedding fluctuation sees the flow as modified by itself, i.e. the mean flow, so the linear operator about the mean flow, not about the unstable steady solution, supports a mode with the actual frequency. This is the same physical idea as in Barkley (2006); the explanation here is my interpretation, not a quotation of the abstract.
+\end{qa}
+\begin{qa}[Mittal 2008]{What is the relationship with the companion paper in CMES?}\label{ch43:p22-q5}
+A related paper by Mittal, ``Linear stability analysis of time-averaged flow past a cylinder'' (Computer Modeling in Engineering and Sciences 27, 63--78, 2008), builds on this work, noting that stability analysis of the time-averaged flow gives useful information, and adding a Proper Orthogonal Decomposition comparison of the unsteady flow against the modes of the linear analysis.
+\end{qa}
+\begin{qa}[Mittal 2008]{What are the limitations of using time-averaged flows?}\label{ch43:p22-q6}
+(Assessment.) The time-averaged flow is available only after a nonlinear simulation or experiment has reached the saturated state, so the method confirms rather than predicts shedding; it predicts only the frequency and mode shape and not the amplitude. It is also not universal: Sipp and Lebedev (2007) found that for the open cavity the mean flow stays strongly unstable and the mean-flow eigenfrequency does not exactly match the actual one.
+\end{qa}

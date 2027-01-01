@@ -1,0 +1,28 @@
+\section{Permutation entropy and its main biomedical and econophysics applications: a review, Zanin et al. (2012)}
+\begin{qa}[Zanin 2012]{What are the main parameters of the permutation entropy and what are the guidelines for choosing them given in the review?}\label{ch44:p95-q1}
+The embedding dimension $m$ (the order of the patterns), the delay $\tau$ and the length of the series. Because there are $m!$ patterns the series must be much longer than $m!$; the review recommends $m$ between $3$ and $7$ (as I recall), with $\tau=1$ unless a specific time scale is of interest, and notes that the delay selects the time scale probed. (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{How is the permutation entropy used for the detection of changes in a time series (for example epileptic seizures)?}\label{ch44:p95-q2}
+It is computed in a sliding window over the record; changes in the dynamics (a transition to a more regular state in a seizure, a change of regime in a financial market) show as a change of the entropy, which can be detected even when the amplitude statistics change little, because the measure is fast, robust to noise and depends only on order relations. (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{What is the effect of ties (equal values) in the data, and how can it be handled?}\label{ch44:p95-q3}
+Equal values within a window make the ordinal pattern ambiguous. They arise with discretised data (low-resolution measurements) and can bias the entropy to lower values. Options are to break ties by the order of occurrence (the original choice), by adding a tiny amount of noise, or to assign a separate class for ties. (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{What are the extensions of the permutation entropy mentioned in the review?}\label{ch44:p95-q4}
+Weighted permutation entropy (weights by the variance of each window), multiscale permutation entropy (coarse-graining the series at different scales), permutation entropy of the ordinal patterns of images or spatial data, conditional permutation entropy, and the complexity-entropy plane. (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{Write the Bandt--Pompe permutation entropy and give its range.}\label{ch44:p95-q5}
+For a series $x_t$ and embedding dimension $m$, each window $(x_t,\dots,x_{t+m-1})$ is replaced by the permutation $\pi$ of ranks that sorts it. With $p(\pi)$ the relative frequency, $H_m=-\sum_\pi p(\pi)\ln p(\pi)$, with range $[0,\ln m!]$, and the normalised value $H_m/\ln m!$ lies between $0$ and $1$. (Standard definition, discussed in the review; from memory.)
+\end{qa}
+\begin{qa}[Zanin 2012]{How many data points are recommended for a given order?}\label{ch44:p95-q6}
+The review recalls the rule of thumb $N\gg m!$, e.g. $N>5\,m!$ for an acceptable estimate, so $m=3$ needs a few tens of points, $m=5$ some hundreds (about 600), $m=7$ ($5040$ patterns) at least some tens of thousands. The numerical values follow from the rule. (Rule from memory of the review; values computed.)
+\end{qa}
+\begin{qa}[Zanin 2012]{What biomedical applications are described?}\label{ch44:p95-q7}
+The review surveys the use of permutation entropy for the analysis of EEG, with a decrease of the entropy before and during epileptic seizures, in anaesthesia monitoring (the depth of anaesthesia lowers the entropy of the EEG), and in heart-rate variability analysis of cardiac conditions. Typical claims are that the pathological state has a lower entropy (more regular). (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{What applications to econophysics are described?}\label{ch44:p95-q8}
+Permutation entropy is used to quantify the efficiency of financial markets: a series of returns of an efficient market is close to a random series and has nearly maximal entropy, deviations measure inefficiency, and the measure was used to compare markets and its change in time, e.g. around crises. (From memory of the review.)
+\end{qa}
+\begin{qa}[Zanin 2012]{What are the main advantages and drawbacks of the permutation entropy compared with other entropies?}\label{ch44:p95-q9}
+Advantages: conceptual simplicity, speed, no need for amplitude partition, invariance under monotonic transformations, robustness to noise and non-stationarity in the sense that it gives a measure for short records. Drawbacks: discards the amplitude information, so it cannot distinguish small and large variations, sensitivity to ties in discrete-valued data, dependence on $m$ and $\tau$, and it cannot be interpreted as the KS entropy except in the limit of large $m$ for deterministic systems. (From memory of the review.)
+\end{qa}

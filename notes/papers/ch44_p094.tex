@@ -1,0 +1,25 @@
+\section{Distinguishing noise from chaos, Rosso et al. (2007)}
+\begin{qa}[Rosso 2007]{What is the entropy-complexity plane and how does it distinguish chaotic from stochastic signals?}\label{ch44:p94-q1}
+Each signal is mapped to ordinal-pattern probabilities (Bandt--Pompe), from which two numbers are computed: the normalised permutation entropy $H\in[0,1]$ and the statistical complexity $C=Q_J\cdot H$ with $Q_J$ the normalised Jensen--Shannon divergence between the pattern distribution and the uniform distribution (disequilibrium). Plotting $C$ against $H$ gives the plane. Chaotic maps occupy a region of moderate entropy and relatively high complexity, while uncorrelated noise ($H\approx1$) has $C\approx0$ and correlated ($1/f^k$) noises occupy a different region, with high $H$ and intermediate $C$, which separates noise from chaos. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Rosso 2007]{Define the Jensen--Shannon divergence and show how the disequilibrium enters the complexity.}\label{ch44:p94-q2}
+For two distributions $P$, $U$ the Jensen--Shannon divergence is $\mathrm{JSD}(P,U)=S\big(\tfrac{P+U}{2}\big)-\tfrac12S(P)-\tfrac12S(U)$, with $S$ the Shannon entropy, symmetric and non-negative. The disequilibrium is $Q_J=\mathrm{JSD}(P,U)/\mathrm{JSD}_{\max}$, with $U$ uniform and $\mathrm{JSD}_{\max}$ the value for a delta distribution, so $Q_J\in[0,1]$. The complexity $C=Q_JH$ vanishes for completely ordered (a single pattern, $H=0$) and completely random ($Q_J=0$) cases. (From the paper's construction; standard.)
+\end{qa}
+\begin{qa}[Rosso 2007]{Why does the plane separate stochastic from deterministic chaotic series, and what are the limits of the discrimination?}\label{ch44:p94-q3}
+Deterministic maps do not visit all ordinal patterns equally (forbidden patterns), so the distribution is not uniform even for high entropy and $Q_J$ is larger, giving higher complexity at a given $H$. The discrimination is weakened by observational noise (which fills the forbidden patterns), by short series, and by high-dimensional chaos for which the patterns of small order do not reveal any forbidden pattern. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Rosso 2007]{Which classes of signals are compared in the paper?}\label{ch44:p94-q4}
+Chaotic maps (logistic, skew tent and others), flows (Lorenz, R\"ossler, with sampling), and noises with power-law spectra of different exponents, and the plane places them in different regions, a result that was later used on turbulence and other data. (From memory of the paper; the list as I recall it.)
+\end{qa}
+\begin{qa}[Rosso 2007]{What is the permutation entropy used in the plane and how is it normalised?}\label{ch44:p94-q5}
+With embedding dimension $D$ and delay $\tau$, count the relative frequencies $p_j$ of the $D!$ ordinal patterns. The Shannon entropy is $S[P]=-\sum_jp_j\ln p_j$ and the normalised entropy is $H=S/\ln D!$, which lies in $[0,1]$: $H=1$ for a uniform pattern distribution (white noise) and $H=0$ when a single pattern is found (monotonic series). For $D=3$, $\ln6\approx1.79$. (Standard definitions; used in the paper, from memory.)
+\end{qa}
+\begin{qa}[Rosso 2007]{Which statistical complexity is used and why is it not monotonic in the entropy?}\label{ch44:p94-q6}
+The complexity is $C=Q\,H$ where $H$ is the normalised entropy and $Q$ the disequilibrium, the Jensen--Shannon distance of $P$ to the uniform distribution (normalised). Both the perfectly ordered ($H=0$, $Q$ maximal) and totally random ($H=1$, $Q=0$) distributions give $C=0$, so $C$ is a non-monotonic function of $H$, with an upper and lower bound for each value of $H$, and these bounds define the allowed region in the plane. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Rosso 2007]{Where do chaotic maps and coloured noise fall on the plane?}\label{ch44:p94-q7}
+Low-dimensional chaotic maps have moderate entropy and relatively large complexity (they lie in the upper part of the region), while stochastic processes with power-law spectra $1/f^k$ lie along a different curve, with entropy decreasing and complexity at low values for large $k$ and for white noise ($k=0$) near $(1,0)$. Hence one can classify a signal as chaotic or stochastic, with some overlap. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Rosso 2007]{What are the practical choices and limits of the method?}\label{ch44:p94-q8}
+The embedding dimension has to satisfy $D!\ll N$ (for a record of $N$ points), typically $D=3$ to $6$; the delay $\tau$ influences the result and ties must be handled; the method assumes stationarity, and noisy chaotic signals approach the stochastic region as the noise increases. Hence the position on the plane is a hint, not proof, of determinism. (From memory of the paper and the field.)
+\end{qa}

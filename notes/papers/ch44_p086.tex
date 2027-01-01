@@ -1,0 +1,22 @@
+\section{Dynamical eigenfunction decomposition of turbulent channel flow, Ball, Sirovich and Keefe (1991)}
+\begin{qa}[Ball 1991]{What did Ball, Sirovich and Keefe do with direct numerical simulation data of turbulent channel flow?}\label{ch44:p86-q1}
+They computed the proper orthogonal (Karhunen--Lo\`eve) decomposition of a direct numerical simulation of turbulent channel flow at a low Reynolds number, using the homogeneous directions to reduce it to a family of eigenproblems in the wall-normal direction, and used the resulting eigenfunctions to analyse and to model the dynamics (a dynamical decomposition: the coefficients' evolution). (From memory of the paper.)
+\end{qa}
+\begin{qa}[Ball 1991]{How many modes were needed to capture most of the energy, and what does it say about the dimension of the flow?}\label{ch44:p86-q2}
+The paper found that a modest number of modes per wavenumber captures a large fraction of the turbulent kinetic energy, but a large fraction of the total energy needs many modes when all wavenumbers are included. I do not recall the precise numbers. (From memory; qualitative.)
+\end{qa}
+\begin{qa}[Ball 1991]{What is the structure of the leading eigenfunctions in the channel in terms of the dependence on $y$?}\label{ch44:p86-q3}
+The leading modes are concentrated near the wall region at low wavenumbers of the order of the streak spacing, with the typical shape of streamwise rolls and streaks, and higher-order eigenfunctions have more oscillations in the wall-normal direction (an increasing number of nodes), as is usual for Karhunen--Lo\`eve modes. (From memory of the paper and general structure of POD.)
+\end{qa}
+\begin{qa}[Ball 1991]{How did the Karhunen--Lo\`eve procedure deal with the homogeneous directions in channel flow?}\label{ch44:p86-q4}
+In the streamwise and spanwise directions the flow is statistically homogeneous, so the eigenfunctions are Fourier modes $e^{i(k_xx+k_zz)}$, and the eigenproblem is solved separately for each wavenumber pair $(k_x,k_z)$ as a one-dimensional problem along the wall-normal coordinate $y$. For each pair there is a discrete set of eigenfunctions $\phi^{(n)}(y;k_x,k_z)$ with eigenvalues $\lambda^{(n)}$. This reduces the size of the eigenproblem hugely compared with full three-dimensional POD. (Standard consequence; from memory of the paper.)
+\end{qa}
+\begin{qa}[Ball 1991]{What does the paper say about the energy ranking and the convergence of the eigenvalues?}\label{ch44:p86-q5}
+The eigenvalues $\lambda^{(n)}(k_x,k_z)$ decay quickly with the mode index $n$ at each wavenumber, so that few wall-normal eigenfunctions per wavenumber capture most of the energy, though the total number of modes needed depends on the number of wavenumbers retained. The leading eigenfunctions for low wavenumbers carry the largest share of energy and are localised near the wall. (From memory of the paper; no numbers given since I do not recall them reliably.)
+\end{qa}
+\begin{qa}[Ball 1991]{Why was the channel-flow study useful for later work on dynamical models?}\label{ch44:p86-q6}
+It provided empirical basis functions for a flow with real wall-bounded structure and a complete flow dataset (DNS) at moderate Reynolds number, which could be used for Galerkin models, for the analysis of the dimensionality of the attractor and the study of the effect of the box size. It also served as a benchmark for POD in homogeneous directions, applied later to a number of other channel flows by Moin and Moser (1989). (From memory of the literature.)
+\end{qa}
+\begin{qa}[Ball 1991]{What is the interpretation of the dynamical eigenfunctions as ``structures'' and what are its limits?}\label{ch44:p86-q7}
+The leading eigenfunctions correspond to streamwise-elongated structures close to the wall (streaks and rolls) when the energy is dominated by low streamwise wavenumber. The eigenfunctions are Fourier modes in the homogeneous directions, so they are not localised eddies, and a localised structure is a superposition of many modes with phases that the decomposition does not retain. Hence POD identifies statistical, not instantaneous, structures. (From memory of the paper.)
+\end{qa}

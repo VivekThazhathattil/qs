@@ -1,0 +1,1161 @@
+\qchapter{Problem sets II: channels and rate--distortion}
+\begin{keybox}[Chapter at a glance]
+This chapter contains the solutions to the second half of the information-theory assignments (Assignments 7--10). Every problem is one question--answer box, and every solution has been re-derived and checked numerically.
+\begin{itemize}
+\item \textbf{Section 1 (Assignments 7.3--7.10):} noiseless and zero-error coding: feedback and separation, the noisy typewriter, perfect codes, Fibonacci/telegraph capacity, the Z-channel at small $\epsilon$.
+\item \textbf{Section 2 (Assignments 8.1--8.10):} differential entropy, the continuous AEP, Gaussian saddle points, maximum entropy (Maxwell's velocity law), Shannon limit $E_b/N_0\ge\ln2$.
+\item \textbf{Section 3 (Assignments 9.1--9.10):} Gaussian and non-Gaussian channels: correlated looks, exponential noise, fading, water-filling with costs, singular noise, the receding train, mixtures.
+\item \textbf{Section 4 (Assignments 10.1--10.10):} rate--distortion: convexity, Lloyd--Max, binary/Hamming/erasure sources, and the Gibbs variational principle.
+\end{itemize}
+Conventions: $\log=\log_2$ (bits) unless $\ln$ (nats) is written. $h_b$ is the binary entropy function.
+\end{keybox}
+\providecommand{\glossa}[2]{#1}
+
+\section{Zero-error coding, counting and small-$\epsilon$ channels}
+
+\begin{qa}[Assignment-7.3\#359]{A stationary ergodic source $V_1,V_2,\dots$ with entropy rate $H$ is to be sent to a single receiver over a discrete memoryless channel of capacity $C$, and the transmitter sees every past channel output (perfect, noiseless, causal feedback). Does the source--channel separation principle still hold, and can a source with $H>C$ be transmitted reliably?}
+Plain-words picture. A \emph{channel} is any noisy link from a sender to a receiver, for instance a turbulent pipe section that corrupts the velocity pattern you imprint at the inlet before you read it at the outlet. Two numbers decide whether a message can get through reliably. The \emph{entropy rate} $H$ of the source is the average number of bits per source symbol needed to describe it (a quantised probe signal that is nearly always in the same state has small $H$; a signal that jumps randomly between many states has large $H$). The \emph{capacity} $C$ of the channel is the largest number of bits per channel use that can be pushed through with error probability going to zero. The classical result (source--channel separation) says: reliable transmission is possible if $H<C$ and impossible if $H>C$. The question asks whether letting the sender watch the received signal and react to it (feedback, like adjusting the inlet forcing after reading the outlet) can beat this threshold. \Cref{ch09:fig-feedback} shows the set-up.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,box/.style={draw,rounded corners,minimum height=8mm,inner sep=4pt,font=\small}]
+\node[box] (enc) at (0,0) {encoder};\node[box] (ch) at (3.7,0) {channel};\node[box] (dec) at (7.4,0) {decoder};
+\node at (-1.7,0) {$V^n$};\node at (9.1,0) {$\hat V^n$};
+\draw[->] (-1.3,0)--(enc);\draw[->] (enc)--node[above]{$X_i$}(ch);\draw[->] (ch)--node[above]{$Y_i$}(dec);\draw[->] (dec)--(8.7,0);
+\fill (5.55,0) circle (1pt);\draw[->,dashed] (5.55,0)--(5.55,-1.3)--(0,-1.3)--node[pos=.5,below,font=\small]{feedback $Y^{i-1}$}(enc.south);
+\end{tikzpicture}
+\caption{Point-to-point communication with noiseless feedback: the encoder chooses the next channel input $X_i$ from the whole source block $V^n$ and from everything the receiver has already seen, $Y^{i-1}$.}\label{ch09:fig-feedback}
+\end{figure}
+Strategy: (1) show that feedback cannot raise the information that the channel outputs carry about the message above $nC$; (2) combine this with \glossa{Fano's inequality}{Fano's inequality links error probability to leftover uncertainty. Suppose the receiver guesses a message $W$ from observations $Y$ and is wrong with probability $P_e$. Then the uncertainty about $W$ that remains after seeing $Y$, $H(W|Y)$, is at most about $1+P_e\log(\text{number of messages})$ bits. So if $P_e$ is tiny, almost no uncertainty remains. It is like a thermometer reading from which you can name the temperature correctly almost every time: the reading must contain nearly all the information about the temperature. Used backwards, it says that to decode correctly you need $I(W;Y)$ close to $H(W)$.} to get $H\le C$ as a necessary condition; (3) note that $H<C$ is already achievable without feedback.
+
+\textbf{Yes, separation still holds, and no, a source with $H>C$ is not transmissible.} The set-up is point-to-point (one transmitter, one receiver); the only new ingredient is that the encoder sees past channel outputs: $X_i=X_i(V^n,Y^{i-1})$.
+
+\emph{Key fact: feedback does not increase the capacity of a DMC} ($C_{\rm FB}=C$). Indeed, for any feedback code with message $W$ uniform on $\{1,\dots,2^{nR}\}$,
+\begin{align*}
+I(W;Y^n)&=\sum_{i}\big[H(Y_i|Y^{i-1})-H(Y_i|Y^{i-1},W)\big]=\sum_i\big[H(Y_i|Y^{i-1})-H(Y_i|X_i)\big]\\
+&\le\sum_i\big[H(Y_i)-H(Y_i|X_i)\big]=\sum_i I(X_i;Y_i)\le nC,
+\end{align*}
+where the second equality uses that, given $(Y^{i-1},W)$, the input $X_i$ is determined and $Y_i$ depends only on $X_i$ (memoryless channel); without feedback this is the usual step.
+
+\emph{Converse for sources.} Let the source $V_1,\dots,V_n$ be encoded into $X^n$ (with feedback) and decoded as $\hat V^n$ with $P_e^{(n)}=\Pr\{\hat V^n\neq V^n\}$. By Fano and data processing ($V^n\to Y^n\to\hat V^n$),
+\[
+H(V^n)=I(V^n;\hat V^n)+H(V^n|\hat V^n)\le I(V^n;Y^n)+1+P_e^{(n)}\,n\log|\mathcal V|\le nC+1+P_e^{(n)}n\log|\mathcal V| .
+\]
+Divide by $n$ and let $n\to\infty$: $H(\mathcal V)\le C$ whenever $P_e^{(n)}\to0$. Hence $H>C=C_{\rm FB}$ makes reliable transmission impossible. Conversely $H<C$ is achievable by compress--then--channel-code (no feedback needed). So the separation theorem holds with a feedback link: the threshold is still $H$ versus $C$.
+
+\begin{pitfall}Feedback is useful, but not for rate: it simplifies coding (Schalkwijk--Kailath for the Gaussian channel, variable-length zero-error codes), improves error exponents and helps in multi-user settings. The first-order threshold $H\lessgtr C$ for a point-to-point DMC is unchanged.\end{pitfall}
+
+\begin{example}[Numbers]
+Let the source be a quantised hot-wire signal that is in state 1 with probability $0.2$ and in state 0 with probability $0.8$, independently from sample to sample: $H=h_b(0.2)=0.722$ bit per sample. Send one sample per channel use over a binary symmetric channel with flip probability $\epsilon=0.11$, whose capacity is $C=1-h_b(0.11)=0.500$ bit per use. Since $0.722>0.500$, no code, even one that is told every received bit, can make the error probability go to zero. A source with $H=0.4<0.5$ would be transmissible. Feedback does help in other ways: for the binary erasure channel (each bit is lost with probability $0.25$ and the receiver knows which bit was lost), resend a bit until it arrives; the mean number of uses per bit is $1/0.75$, so the rate is exactly $0.75=C$, reached with a trivial scheme but never exceeded.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.4\#360]{A noisy typewriter has five input letters $0,1,2,3,4$ (arithmetic mod $5$) and the same five letters as outputs; typing letter $x$ prints $x$ with probability $\tfrac12$ and the next letter $x+1\pmod 5$ with probability $\tfrac12$. Find its capacity in bits per use.}
+Plain-words picture. Imagine a probe that reads one of five discrete states (labelled $0,\dots,4$ and wrapping around) but is sloppy: it reports the true state half of the time and the next state up the other half. The \emph{capacity} of such a channel is the largest average number of bits per use that can be sent through with errors vanishing, and it equals the largest value over input distributions of the \emph{mutual information} $I(X;Y)=H(Y)-H(Y|X)$, where $H$ is the entropy (average uncertainty, in bits, $H=-\sum p\log_2p$) and $H(Y|X)$ is the uncertainty about the output that remains once the input is known. In words: ``how uncertain the output is, minus the part of that uncertainty that is just the channel's own noise''. Strategy: compute the noise term $H(Y|X)$ (it is the same for every input), then make the output as unpredictable as possible.
+
+\textbf{Model.} Inputs and outputs are $\mathbb Z_5=\{0,1,2,3,4\}$; the typewriter prints the intended letter $x$ or the next one $x+1\pmod 5$, each with probability $\tfrac12$ (\cref{ch09:fig-typewriter}, left).
+
+\textbf{Computation.} Given $X=x$, $Y$ is uniform on two symbols, so $H(Y|X)=1$ bit for every input distribution. Hence
+\[
+I(X;Y)=H(Y)-1\le\log5-1,
+\]
+with equality iff $Y$ is uniform, which is achieved by uniform $X$ (the channel is symmetric: the columns are permutations of one another). Therefore
+\[
+\boxed{C=\log_2 5-1=\log_2\tfrac52\approx1.3219\text{ bit/use}.}
+\]
+\emph{Interpretation:} the typewriter has $\log5=2.32$ bits of ``output resolution'' and the noise eats exactly $1$ bit. An equivalent picture: if we use only inputs $\{0,2\}$ the outputs $\{0,1\}$ and $\{2,3\}$ never collide and we get $1$ error-free bit. Using all five inputs, $\log(5/2)$ bits is possible with vanishing, but non-zero, error (the next question shows that already finite block lengths give more than 1 bit with \emph{zero} error).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=-0.62cm,every node/.style={font=\small}]
+\foreach \i in {0,...,4}{\node[circle,draw,inner sep=1.5pt] (a\i) at (0,\i) {$\i$};\node[circle,draw,inner sep=1.5pt] (b\i) at (3,\i) {$\i$};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[-{Latex[length=1.6mm]}] (a\i)--(b\i);\draw[-{Latex[length=1.6mm]}] (a\i)--(b\j);}
+\draw[-{Latex[length=1.6mm]}] (a4)--(b4);\draw[-{Latex[length=1.6mm]}] (a4)--(b0);
+\node[above=1pt of a0] {input $x$};\node[above=1pt of b0] {output $y$};\node at (1.5,5.3) {each arrow has probability $\tfrac12$};
+\begin{scope}[xshift=7cm]
+\foreach \i in {0,...,4}{\node[circle,draw,inner sep=1.5pt] (c\i) at (0,\i) {$\i$};\node[circle,draw,inner sep=1.5pt] (d\i) at (3,\i) {$\i$};}
+\foreach \i/\j in {0/1,2/3}{\draw[red,-{Latex[length=1.6mm]}] (c\i)--(d\i);\draw[red,-{Latex[length=1.6mm]}] (c\i)--(d\j);}
+\foreach \i/\j in {1/2,3/4,4/0}{\draw[black!25] (c\i)--(d\i);\draw[black!25] (c\i)--(d\j);}
+\node[above=1pt of c0] {$x\in\{0,2\}$};\node[above=1pt of d0] {outputs disjoint};
+\node at (1.5,5.3) {1 error-free bit per use};
+\end{scope}
+\end{tikzpicture}
+\caption{Noisy typewriter on five letters. Left: channel diagram. Right: the single-letter zero-error code $\{0,2\}$ (rate $1$ bit); inputs $0,2$ have disjoint output sets $\{0,1\}$, $\{2,3\}$.}\label{ch09:fig-typewriter}
+\end{figure}
+
+\begin{example}[Comparing two input strategies]
+Use all five letters equally often: $H(Y)=\log_25=2.322$ bit (the output is again uniform), $H(Y|X)=1$ bit, so $I=1.322$ bit. Use only the letters $0$ and $2$ equally often: the outputs are $0,1,2,3$ with probability $\frac14$ each, $H(Y)=2$ bit, so $I=2-1=1$ bit. The uniform input is better because it makes the output as spread out as the channel allows.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.5\#361]{A noisy typewriter has inputs and outputs $\{0,1,2,3,4\}$ (mod $5$); typing $x$ prints $x$ or $x+1\pmod5$, each with probability $\tfrac12$. Find a code of some block length for it with zero probability of error and rate strictly larger than 1 bit per transmission.}
+Plain-words picture. ``Zero error'' is a much stricter demand than the usual capacity (where the error probability only has to go to zero as the block gets long): the receiver must \emph{never} confuse two messages, for any realisation of the noise. For the typewriter this is a pure counting problem. Each input can produce two outputs, so two inputs can be told apart with certainty only if their output sets are disjoint. With one use there are five output letters and each input claims two of them, so at most $\lfloor5/2\rfloor=2$ inputs can be separated (rate $1$ bit). Using two letters in a row gives $5\times5=25$ possible output pairs and each input pair claims $2\times2=4$ of them, so a volume count allows at most $\lfloor25/4\rfloor=6$ codewords; the question is whether more than the $2\times2=4$ codewords of the trivial product code $\{0,2\}^2$ can be found. This is the same idea as packing non-overlapping blocks into a box, like fitting finite-volume cells into a domain without overlap.
+
+\textbf{Idea: use blocks of length 2.} Two inputs $x,x'$ are \emph{confusable} on a block if their output sets intersect in every coordinate. For one use the output set of $x$ is $\{x,x+1\}$, so $x,x'$ are confusable iff $x'-x\in\{0,\pm1\}$ (mod 5). The confusability graph is the pentagon $C_5$, and a single-letter zero-error code is an independent set: the maximum size is $2$ (e.g.\ $\{0,2\}$), i.e.\ rate $1$ bit.
+
+For two uses, take the five codewords
+\[
+\mathcal C=\{(i,\,2i \bmod 5):\ i=0,\dots,4\}=\{(0,0),(1,2),(2,4),(3,1),(4,3)\}.
+\]
+For two distinct codewords $(i,2i),(j,2j)$ to be confusable we would need $i-j\in\{0,\pm1\}$ \emph{and} $2(i-j)\in\{0,\pm1\}$ (mod 5). If $i-j=\pm1$ then $2(i-j)=\pm2\notin\{0,\pm1\}$, and $i-j=0$ means equal codewords. So no two codewords are confusable (I also verified this by brute force): the decoder always identifies the message correctly. The rate is
+\[
+R=\tfrac12\log_25\approx1.161>1\ \text{bit per transmission.}
+\]
+Geometrically (\cref{ch09:fig-pentagon-code}), each codeword's output set is a $2\times2$ block of the $5\times5$ torus of output pairs; five such blocks tile $20$ of the $25$ cells without overlap.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.42\textwidth]{ch09_typewriter_code}
+\caption{Zero-error length-2 code $\{(i,2i)\}$ for the noisy typewriter. Dots: codewords; shaded $2\times2$ blocks (with wrap-around): the output pairs each codeword can produce. Blocks do not overlap.}\label{ch09:fig-pentagon-code}\end{figure}
+
+\begin{keybox}[Remark: Shannon capacity of the pentagon]
+The zero-error capacity is $C_0=\lim_n\frac1n\log\alpha(C_5^{\boxtimes n})$, where $\alpha$ is the independence number of the $n$-fold strong product. Shannon (1956) found $\alpha(C_5^{\boxtimes2})=5$; Lov\'asz (1979) proved $\alpha(C_5^{\boxtimes n})\le5^{n/2}$ via his $\vartheta$-function, so $C_0=\tfrac12\log5=1.161$ bit exactly, strictly between $\log2=1$ and the Shannon capacity $C=\log(5/2)=1.32$. Zero-error capacity is generally harder than ordinary capacity (it is a purely combinatorial, graph-theoretic quantity); for $C_7$ it is still unknown.
+\end{keybox}
+
+\begin{example}[Checking two codewords by hand]
+Take $(0,0)$ and $(1,2)$. Codeword $(0,0)$ can only produce output pairs with first letter in $\{0,1\}$ and second letter in $\{0,1\}$; $(1,2)$ produces first letter in $\{1,2\}$ and second letter in $\{2,3\}$. The second-letter sets $\{0,1\}$ and $\{2,3\}$ do not intersect, so no output pair can come from both. Five such codewords carry $\log_25=2.32$ bit over two uses (1.16 bit per use), against $\log_24=2$ bit (1.00 per use) for the product of single-use codes.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.6\#362]{A channel has input alphabet $\{0,1\}^7$. With equal probability $1/8$ it either leaves the 7 bits unchanged or flips exactly one of them (7 possibilities). Find its capacity and a code achieving it; what is the error probability of your code?}
+Plain-words picture. Think of seven binary sensors read together as one 7-bit word (so one channel use is one word, and there are $2^7=128$ possible words). The noise acts like a gremlin that, with probability $\frac18$ each, either leaves the word alone or flips exactly one of the seven bits. Two ideas are needed. (1) \emph{Capacity} is the mutual information $I(X;Y)=H(Y)-H(Y|X)$ maximised over input laws, where $H$ is entropy in bits; here the noise only has $8$ equally likely values, so its entropy is $\log_28=3$ bits and the output has at most $7$ bits, leaving $7-3=4$ bits per word. (2) To actually reach 4 bits with no errors we must pick $2^4=16$ words that are far enough apart that a single flip can never turn one into another. The \emph{Hamming distance} between two words is the number of positions where they differ; the $(7,4)$ Hamming code chooses 16 words with pairwise distance at least $3$, and it so happens that the 16 clouds (each word plus its 7 one-flip neighbours, $8$ words) exactly fill all $128$ words, with no gaps and no overlaps (\cref{ch09:fig-hamming}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.6\textwidth]{ch09_hamming_tiling}
+\caption{Perfect tiling of the $2^7=128$ seven-bit words by the $16$ Hamming balls. Each row is one codeword's ball: the red cell is the codeword itself (no flip), the seven grey cells are the words reached by flipping bit $1,\dots,7$. Every one of the $16\times8=128$ words appears exactly once (checked by computer), so any received word identifies the sent codeword uniquely.}\label{ch09:fig-hamming}
+\end{figure}
+
+\textbf{Capacity.} The channel is additive over $\mathbb F_2^7$: $Y=X\oplus E$ with the error pattern $E$ uniform on the $8$ vectors $\{0,e_1,\dots,e_7\}$, independent of $X$. Then $H(Y|X)=H(E)=\log8=3$ bits and $H(Y)\le7$ bits, attained by uniform $X$ (then $Y$ is uniform). So
+\[
+\boxed{C=7-3=4\ \text{bits per channel use (one use = one 7-bit symbol).}}
+\]
+\textbf{Code.} Take the $(7,4)$ Hamming code $\mathcal H\subset\mathbb F_2^7$: $16$ codewords, minimum distance $3$. It is a \emph{perfect} code: the $16$ Hamming balls of radius $1$ contain $8$ points each, $16\cdot8=128=2^7$, so they tile the whole space. Use one codeword per channel use. The received word is within distance $1$ of the sent codeword; it lies in exactly one ball, so nearest-codeword decoding (syndrome decoding: the syndrome $Hy$ names the flipped position, or $0$ for no flip) is always right:
+\[
+P_e=0,\qquad R=\log16=4\text{ bits}=C.
+\]
+So the capacity is attained with zero error at block length $1$ (of the super-channel). In terms of the underlying 7 binary positions this is the rate $4/7$ Hamming code. This is the ideal ``sphere-packing meets capacity'' situation: perfect codes exist only for very special channels; for a general channel one needs $n\to\infty$.
+
+\begin{example}[Encoding and decoding one word]
+Four message bits $1011$ are encoded as the 7-bit word $1011010$ (three parity bits are appended). Suppose the gremlin flips bit 3, so the receiver sees $1001010$. The three parity checks $y_1\oplus y_2\oplus y_4\oplus y_5$, $y_1\oplus y_3\oplus y_4\oplus y_6$, $y_2\oplus y_3\oplus y_4\oplus y_7$ give $0,1,1$, which is the pattern produced by a flip of bit 3 alone; flipping it back recovers $1011010$. For comparison, sending the four message bits unprotected inside the word would be wrong whenever the flip hits one of the four data bits: probability $\frac78\cdot\frac47=\frac12$, against $0$ for the Hamming code at the same $4$ bits per use.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.7\#363]{Let $F_0=1,F_1=2$, $F_n=F_{n-1}+F_{n-2}$. Show that $\frac1n\log F_n\to\log\varphi$ for some $\varphi>1$, so $F_n\asymp\varphi^n$. What changes for $F_n=\sum_{i=1}^k a_iF_{n-i}$ with given initial conditions?}
+Plain-words picture. A sequence defined by $F_n=F_{n-1}+F_{n-2}$ (each term is the sum of the two before it) grows by a roughly constant factor per step, just as a quantity governed by $\dd u/\dd t=\sigma u$ grows like $\mathrm e^{\sigma t}$. The claim $F_n\asymp\varphi^n$ means: there are two positive constants $m\le M$ with $m\varphi^n\le F_n\le M\varphi^n$ for all $n$. Taking $\log$ and dividing by $n$, the constants disappear in the limit, so the growth rate $\frac1n\log F_n$ tends to $\log\varphi$. This is the quantity that matters in information theory: if $F_n$ counts allowed messages of length $n$, then $\frac1n\log_2F_n$ is the number of bits per symbol. Strategy: find the growth factor $\lambda$ from the characteristic equation, divide the recurrence by $\lambda^n$ so that it becomes a weighted average, and use the fact that an average cannot leave the interval spanned by its inputs (\cref{ch09:fig-fib}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch09_fib}
+\caption{Fibonacci numbers $F_n$ with $F_0=1,F_1=2$. Left: the ratio $F_n/\varphi^n$ stays between $m=1$ (dashed) and $M=2/\varphi=1.236$ (dotted) and settles at $\varphi^2/\sqrt5=1.171$. Right: $\frac1n\log_2F_n$ approaches $\log_2\varphi=0.6942$ bit (dashed).}\label{ch09:fig-fib}
+\end{figure}
+
+\textbf{General statement.} Let $a_i\ge0$ (not all zero) and let the initial values $F_0,\dots,F_{k-1}$ be \emph{strictly positive}. The function $p(x)=\sum_{i=1}^ka_ix^{-i}$ is continuous and strictly decreasing on $(0,\infty)$ from $+\infty$ to $0$, hence there is a unique $\lambda>0$ with $p(\lambda)=1$, i.e.
+\[
+\lambda^k=\sum_{i=1}^ka_i\lambda^{k-i}\quad(\text{the largest real root of the characteristic polynomial}).
+\]
+\textbf{Claim:} there are constants $0<m\le M<\infty$ with $m\lambda^n\le F_n\le M\lambda^n$ for all $n$; hence $\frac1n\log F_n\to\log\lambda$.
+
+\emph{Proof.} Put $G_n=F_n/\lambda^n$. Dividing the recurrence by $\lambda^n$,
+\[
+G_n=\sum_{i=1}^k w_iG_{n-i},\qquad w_i=a_i\lambda^{-i}\ge0,\quad\sum_iw_i=p(\lambda)=1 .
+\]
+So $G_n$ is a \emph{weighted average} of the previous $k$ values and therefore lies between their minimum and maximum. By induction all $G_n\in[m,M]$ with $m=\min_{j<k}G_j>0$, $M=\max_{j<k}G_j$. Then $\frac1n\log F_n=\log\lambda+\frac1n\log G_n\to\log\lambda$.\hfill$\blacksquare$
+
+\textbf{Fibonacci.} $k=2$, $a_1=a_2=1$: $\lambda^2=\lambda+1$, $\lambda=\varphi=\frac{1+\sqrt5}2=1.618$. With $G_0=1$, $G_1=2/\varphi=1.236$ we get $1\le F_n/\varphi^n\le1.236$. (Exactly, $F_n=(\varphi^{n+2}-\psi^{n+2})/\sqrt5$ with $\psi=-1/\varphi$, since $F_n$ is the standard Fibonacci number shifted by two.) Hence $\frac1n\log_2F_n\to\log_2\varphi=0.6942$ bit.
+
+\begin{pitfall}Positivity of the starting values (and $a_i\ge0$) matters. For $F_n=F_{n-2}$ with $(F_0,F_1)=(1,0)$ the sequence $1,0,1,0,\dots$ has $\frac1n\log F_n=-\infty$ along odd $n$; with $a_i$ of both signs, complex roots of larger modulus than any real root can dominate (oscillating sequences). The averaging argument above is exactly the Perron--Frobenius mechanism.\end{pitfall}
+
+\begin{example}[Numbers]
+$F_0,\dots,F_{10}=1,2,3,5,8,13,21,34,55,89,144$. The ratio $F_n/\varphi^n$ is $1$ at $n=0$, $1.236$ at $n=1$, $1.146$ at $n=2$, and $144/\varphi^{10}=1.171$ at $n=10$, always inside $[1,1.236]$. The growth rate is $\frac1{10}\log_2144=0.717$ bit already at $n=10$ and $0.6942$ in the limit. For the recurrence $F_n=F_{n-1}+2F_{n-2}$ (two ways to extend by two steps) the characteristic equation is $\lambda^2=\lambda+2$, $\lambda=2$, so the sequence $1,1,3,5,11,21,\dots$ (with $F_0=F_1=1$) has $F_{n}/F_{n-1}\to2$: it roughly doubles at each step.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.8\#364]{A noiseless telegraph channel has two symbols: a dot lasting one time unit and a dash lasting two. Find a recurrence for the number $N_n$ of symbol strings of total duration exactly $n$ and deduce the capacity in bits per unit time.}
+Plain-words picture. A telegraph can send two kinds of signal: a short pulse (dot, one time unit) and a long pulse (dash, two time units). If we may send any sequence of them, how many distinguishable messages fit into $n$ time units, and hence how many bits per time unit can the line carry? There is no noise, so ``capacity'' simply means the exponential growth rate of the number of messages, $C=\lim\frac1n\log_2N_n$. The difficulty is that the symbols have unequal durations, so we cannot just count symbols; we count \emph{strings of total duration exactly $n$}. Strategy: set up a recurrence by looking at the last symbol, recognise it as the Fibonacci recurrence, read off the growth rate, then check it against the entropy-maximising choice of symbol probabilities.
+For $n=3$ the allowed strings are dot-dot-dot, dot-dash and dash-dot, so $N_3=3$; for $n=4$ there are $5$: $\cdots\cdot$, $\cdot\cdot-$, $\cdot-\cdot$, $-\cdot\cdot$, $--$.
+
+\textbf{Counting.} A string of duration $n$ ends either in a dot (preceded by any string of duration $n-1$) or in a dash (preceded by any string of duration $n-2$):
+\[
+N_n=N_{n-1}+N_{n-2},\qquad N_1=1\ (\text{dot}),\ N_2=2\ (\text{dot-dot},\text{ dash}).
+\]
+This is the Fibonacci recurrence ($F_0=1,F_1=2$, $F_n=F_{n-1}+F_{n-2}$, so $N_n=F_{n-1}$), whose growth is $F_n\asymp\varphi^n$ with $\varphi=\frac{1+\sqrt5}2$ the positive root of $\lambda^2=\lambda+1$ (the dominant root of the characteristic polynomial).
+
+\textbf{Capacity.} In a noiseless channel, the number of distinguishable messages in time $n$ is $N_n$, so
+\[
+C=\lim_{n\to\infty}\frac1n\log N_n=\log\varphi=\log_2\tfrac{1+\sqrt5}2\approx0.694\text{ bit per unit time.}
+\]
+\textbf{Check via maximum entropy.} Choose the symbols i.i.d. with $P(\text{dot})=p_1$, $P(\text{dash})=p_2$. The information rate is $H/\overline T=\dfrac{-p_1\log p_1-p_2\log p_2}{p_1+2p_2}$. Taking $p_1=\varphi^{-1}$, $p_2=\varphi^{-2}$ (they sum to $1$ since $\varphi^2=\varphi+1$) gives $-\log p_1=\log\varphi$, $-\log p_2=2\log\varphi$, so $H=(p_1+2p_2)\log\varphi$ and the rate is exactly $\log\varphi$: the entropy-maximising source is the one with $p_i\propto\varphi^{-T_i}$, i.e.\ $\sum_i2^{-CT_i}=1$ with $T_1=1,T_2=2$ (Shannon's 1948 formula for symbols of unequal duration). Note the optimal distribution is not uniform: the cheaper symbol is used more often. This is the same structure as the Boltzmann distribution $p_i\propto e^{-\beta E_i}$ (cost = energy, capacity = free energy).
+
+\begin{example}[Numbers]
+$N_1,\dots,N_{8}=1,2,3,5,8,13,21,34$. The optimal probabilities are $P(\text{dot})=\varphi^{-1}=0.618$ and $P(\text{dash})=\varphi^{-2}=0.382$. The entropy per symbol is $0.9594$ bit and the mean duration is $0.618+2\cdot0.382=1.382$ time units, so the information rate is $0.9594/1.382=0.6942$ bit per unit time. Using dots and dashes equally often would give $1\text{ bit}/1.5=0.667$, slightly worse; \cref{ch09:fig-fib} (right) shows the same limit $0.6942$ reached by counting strings.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.9\#365]{For a binary symmetric channel with crossover probability $\epsilon>0$, what is the support of the output string for a given codeword? If the code must have zero error probability, what is the zero-error capacity?}
+Plain-words picture. In a binary symmetric channel each transmitted bit is flipped independently with probability $\epsilon$ (think of a binary threshold detector that occasionally mis-triggers). The \emph{output support} of a codeword is the set of received words that have non-zero probability when that word is sent. A \emph{zero-error} code is one in which the receiver is certain, never just very likely, to decode correctly. The two questions are linked: if the supports of two codewords overlap, a received word in the overlap could have come from either, and then an error cannot be excluded. \Cref{ch09:fig-bscsupport} shows this for length $n=3$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch09_bscsupport}
+\caption{Probability of every received word $y$ (horizontal axis, 8 words) for the two codewords $000$ (red) and $111$ (blue) of a length-3 repetition code over a BSC with $\epsilon=0.1$ (logarithmic vertical axis). Every bar is non-zero: the least likely events (e.g.\ $\Pr(111\mid000)=\epsilon^3=0.001$) are rare but possible, so the supports of the two codewords coincide with the entire set of $8$ words.}\label{ch09:fig-bscsupport}
+\end{figure}
+
+Let $0<\epsilon<1$. For codeword $x^n$ the output is $y^n=x^n\oplus e^n$ with i.i.d.\ Bernoulli$(\epsilon)$ errors, so $\Pr(y^n|x^n)=\epsilon^{d(x^n,y^n)}(1-\epsilon)^{n-d(x^n,y^n)}>0$ for \emph{every} $y^n\in\{0,1\}^n$: the support is the whole cube $\{0,1\}^n$, independent of $x^n$.
+
+Consequently, for any two distinct codewords there are outputs $y^n$ possible under both; whichever message the decoder assigns to such a $y^n$, the other message is decoded wrongly with positive probability $\ge\min(\Pr(y^n|x^n),\Pr(y^n|x'^n))>0$. So any code with $M\ge2$ codewords has $P_e>0$, and the only zero-error ``code'' has $M=1$: rate $0$. Thus
+\[
+\boxed{C_0(\mathrm{BSC}_\epsilon)=0}\qquad(0<\epsilon<1),
+\]
+although $C=1-h_b(\epsilon)>0$ (for $\epsilon\ne\tfrac12$). Reliable communication over noisy channels is possible only in the \emph{asymptotic} sense $P_e\to0$, never with $P_e=0$ exactly. Zero-error capacity is nonzero only when some pairs of inputs have disjoint output supports (as for the typewriter). Edge cases: $\epsilon=0$ and $\epsilon=1$ are noiseless (deterministic) channels with $C_0=1$.
+
+\begin{example}[Repetition code]
+For the length-3 repetition code with $\epsilon=0.1$, majority-vote decoding fails when two or three bits flip: $P_e=3\epsilon^2(1-\epsilon)+\epsilon^3=0.027+0.001=0.028$. Length $5$ gives $0.0086$, length $11$ gives $3.0\times10^{-4}$: the error probability goes to $0$ as the length grows (the rate, however, also goes to $0$ for repetition codes), but it is never exactly zero.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-7.10\#366]{Consider the binary-input binary-output channel with $W(0|0)=1$ and $W(1|1)=\epsilon$ (the Z-channel; a transmitted $1$ is received as $0$ with probability $1-\epsilon$). Show that $\lim_{\epsilon\downarrow0}C(\epsilon)/\epsilon=\mathrm e^{-1}$.}
+Plain-words picture. A Z-channel is a one-sided detector: a ``0'' (no particle) is always read as $0$, while a ``1'' (particle present) is detected only with probability $\epsilon$ and is otherwise missed and read as $0$, like a sparse particle counter with poor efficiency. When $\epsilon$ is small almost every output is $0$, and the information is carried by the rare outputs ``1''. We want to show that the capacity (the largest mutual information $I(X;Y)$ between the input and the output over all input laws) is proportional to $\epsilon$ with the specific constant $1/\mathrm e$. Strategy: write the mutual information in terms of $q=\Pr\{X=1\}$ and the entropy function $h(x)=-x\ln x-(1-x)\ln(1-x)$, expand it for small $\epsilon$, and maximise over $q$.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\node[circle,draw] (a0) at (0,0) {0};\node[circle,draw] (a1) at (0,1.6) {1};\node[circle,draw] (b0) at (3,0) {0};\node[circle,draw] (b1) at (3,1.6) {1};
+\draw[-{Latex}] (a0)--node[above]{$1$}(b0);\draw[-{Latex}] (a1)--node[below]{$\epsilon$}(b1);\draw[-{Latex}] (a1)--node[pos=.7,left,xshift=-2pt]{$1-\epsilon$}(b0);
+\end{tikzpicture}
+\caption{The Z-channel of this problem: the symbol $1$ survives only with the small probability $\epsilon$.}
+\end{figure}
+\textbf{Mutual information.} Let $q=\Pr\{X=1\}$. Then $\Pr\{Y=1\}=q\epsilon$ and $H(Y|X)=q\,h(\epsilon)$, so (natural logs, $h(x)=-x\ln x-(1-x)\ln(1-x)$)
+\[
+C(\epsilon)=\max_{q\in[0,1]}\big[h(q\epsilon)-q\,h(\epsilon)\big].
+\]
+\textbf{Small-$\epsilon$ expansion.} For $x\to0$, $h(x)=-x\ln x+x+O(x^2)$. Hence, uniformly in $q\in[0,1]$,
+\begin{align*}
+h(q\epsilon)-qh(\epsilon)&=\big[-q\epsilon\ln(q\epsilon)+q\epsilon\big]-q\big[-\epsilon\ln\epsilon+\epsilon\big]+O(\epsilon^2)\\
+&=-q\epsilon\ln q+O(\epsilon^2).
+\end{align*}
+(The $\ln\epsilon$ and the linear terms cancel exactly; the remainders are $\le c(q\epsilon)^2$ and $\le cq\epsilon^2$.) The function $-q\ln q$ is maximal at $q=\mathrm e^{-1}$ with value $\mathrm e^{-1}$. Therefore
+\[
+C(\epsilon)=\epsilon\max_q(-q\ln q)+O(\epsilon^2)=\frac{\epsilon}{\mathrm e}+O(\epsilon^2),\qquad \lim_{\epsilon\downarrow0}\frac{C(\epsilon)}{\epsilon}=\mathrm e^{-1}.
+\]
+The optimal input probability tends to $q^*\to1/\mathrm e\approx0.37$. (The exact solution is $C(\epsilon)=\ln\!\big[1+\epsilon(1-\epsilon)^{(1-\epsilon)/\epsilon}\big]$, from which the limit is immediate since $(1-\epsilon)^{(1-\epsilon)/\epsilon}\to\mathrm e^{-1}$; I checked numerically that it coincides with the maximisation, \cref{ch09:fig-zchannel}.)
+
+\begin{corrnote}The value $\mathrm e^{-1}$ holds when $C$ is measured in \emph{nats}. In bits, $C(\epsilon)/\epsilon\to\log_2\mathrm e/\mathrm e=0.531$.\end{corrnote}
+
+\emph{Meaning:} in the very noisy regime one transmits ``mostly zeros'', and information is carried by the rare ``1'' that survives. The capacity is linear in the survival probability, with the (unusual) slope $1/\mathrm e$ because the best input is skewed. It also illustrates that the capacity-achieving input is generally \emph{not} uniform.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_zchannel}
+\caption{$C(\epsilon)/\epsilon$ for the Z-channel (nats): the exact formula (solid) and direct numerical maximisation of $I$ over $q$ (dots) both tend to $\mathrm e^{-1}$ as $\epsilon\to0$.}\label{ch09:fig-zchannel}\end{figure}
+
+\begin{example}[Numbers]
+Using the exact formula, $C(\epsilon)/\epsilon=0.446,\,0.380,\,0.369,\,0.368$ for $\epsilon=0.5,\,0.1,\,0.01,\,0.001$, converging to $\mathrm e^{-1}=0.3679$. For $\epsilon=0.1$ the capacity is $C=0.0380$ nat $=0.0548$ bit per use; for $\epsilon=0.5$ it is $\log_21.25=0.3219$ bit (reached with $q^*=0.4$). A useful reading: of every $1/\epsilon$ uses, about one ``1'' gets through, and that carries about $0.37$ nat.
+\end{example}
+\end{qa}
+
+\section{Differential entropy, typical sets and maximum entropy}
+
+\begin{qa}[Assignment-8.1\#367]{Let $X_1,X_2,\dots$ be i.i.d.\ continuous random variables with density $f$ and differential entropy $h(X)=-\E\log f(X)$, and write $f(x^n)=\prod_if(x_i)$. For $\delta>0$ define the typical set $A_\delta^{(n)}=\{x^n:|-\tfrac1n\log f(x^n)-h(X)|\le\delta\}$. Prove: (a) $\Pr\{A_\delta^{(n)}\}\to1$; (b) $\mathrm{Vol}(A_\delta^{(n)})\le2^{n(h+\delta)}$ for all $n$; (c) $\mathrm{Vol}(A_\delta^{(n)})\ge(1-\epsilon)2^{n(h-\delta)}$ for $n$ large, for any fixed $\epsilon\in(0,1)$.}
+Plain-words picture. A probe records a turbulent velocity fluctuation $u'$ whose probability density function (PDF) is $f$. The \emph{differential entropy} $h=-\E\log_2f(X)$ is the average of $-\log_2f$, i.e.\ of ``how surprising a sample is, measured by how small its density is''. It differs from the entropy of a discrete variable in one respect: $f$ has units (probability per m/s), so $h$ depends on the units. For a Gaussian of standard deviation $\sigma$, $h=\log_2(\sigma\sqrt{2\pi\mathrm e})$; for $\sigma=0.5$ m/s this is $1.047$ bit, for the same signal in cm/s ($\sigma=50$) it is $7.691$ bit (the difference $\log_250$ is just the unit change). Only differences of $h$, and the combination $2^h$ as an ``effective width'', are meaningful.
+For $n$ independent samples the joint density is the product $f(x^n)=\prod f(x_i)$. The \emph{typical set} $A_\delta^{(n)}$ collects the sample vectors whose density is close to $2^{-nh}$, i.e.\ for which the per-sample surprise $-\frac1n\log f(x^n)$ is within $\delta$ of $h$. The claim is that this set (a) has probability close to $1$, (b) has volume at most $2^{n(h+\delta)}$ and (c) volume at least $(1-\epsilon)2^{n(h-\delta)}$. So $n$ samples effectively live in a region of volume about $2^{nh}$, the continuous version of ``about $2^{nH}$ typical sequences''. Strategy: (a) is the law of large numbers; (b) and (c) follow by integrating the density over the set and using the upper and lower bounds on $f$ that define it (\cref{ch09:fig-caep}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_caep}
+\caption{Histograms over $20000$ trials of the per-sample surprise $-\frac1n\log_2f(X^n)$ for samples drawn from $N(0,1)$, for $n=1,10,100,1000$. The vertical line is $h=\frac12\log_2(2\pi\mathrm e)=2.047$ bit. As $n$ grows the histogram collapses onto $h$: almost every long sample vector is typical.}\label{ch09:fig-caep}
+\end{figure}
+
+$h=h(X)=-\E\log f(X)$ is assumed finite and $\E|\log f(X)|<\infty$; $f(x^n)=\prod_if(x_i)$ and $\mathrm{Vol}(A)=\int_A\dd x^n$. The set is the continuous analogue of the typical set: it collects those $x^n$ at which the density is within $2^{\pm n\delta}$ of $2^{-nh}$.
+
+\textbf{(a)} The variables $-\log f(X_i)$ are i.i.d.\ with mean $h$, so by the weak law of large numbers
+$-\frac1n\log f(X^n)=\frac1n\sum_i[-\log f(X_i)]\to h$ in probability, i.e.\ $\Pr\{|{-\frac1n}\log f(X^n)-h|\le\delta\}\to1$, which is precisely $\Pr\{X^n\in A_\delta^{(n)}\}\to1$.
+
+\textbf{Equivalent form.} Multiplying by $-n$ and exponentiating, $x^n\in A_\delta^{(n)}\iff 2^{-n(h+\delta)}\le f(x^n)\le2^{-n(h-\delta)}$.
+
+\textbf{(b)} Using the lower bound on $f$ on $A$,
+\[
+1\ \ge\ \Pr\{A\}=\int_Af(x^n)\dd x^n\ \ge\ 2^{-n(h+\delta)}\,\mathrm{Vol}(A)\ \Longrightarrow\ \mathrm{Vol}(A)\le2^{n(h+\delta)}\quad\forall n .
+\]
+\textbf{(c)} Using the upper bound on $f$ and part (a): for $n\ge N(\epsilon)$, $\Pr\{A\}>1-\epsilon$, so
+\[
+1-\epsilon<\Pr\{A\}\le2^{-n(h-\delta)}\,\mathrm{Vol}(A)\ \Longrightarrow\ \mathrm{Vol}(A)>(1-\epsilon)2^{n(h-\delta)} .
+\]
+\textbf{Meaning.} The effective support of $n$ i.i.d.\ samples has volume $\approx2^{nh}$: $h$ is the logarithm of the ``effective side length'' per dimension, $2^{h}$. For $X\sim N(0,\sigma^2)$, $2^h=\sqrt{2\pi\mathrm e}\,\sigma=4.13\sigma$, the ``thickness'' of the thin shell on which Gaussian samples concentrate (compare \cref{ch09:fig-typshell} for a non-Gaussian example). Since $h$ may be negative, this volume can be $<1$: only differences of differential entropies are scale-invariant. (In (c) the exponent is $n(h-\delta)$, with a minus sign: the lower bound on the volume uses the \emph{upper} bound on $f$.)
+
+\begin{example}[Size of the typical set]
+For $N(0,\sigma^2)$ with $\sigma=1$ and $n=100$ the typical set has volume $\approx2^{100\cdot2.047}=2^{204.7}$. The cube $[-3\sigma,3\sigma]^{100}$ that contains nearly all samples coordinate by coordinate has volume $6^{100}=2^{258.5}$, so the typical set fills only a fraction $2^{-53.8}$ of it: in high dimension the probability sits in a thin shell, not spread through the cube.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.2\#368]{Compute $h(X)=-\int f\ln f$ for (a) the exponential density $f(x)=\lambda\mathrm e^{-\lambda x}$, $x\ge0$; (b) the Laplace density $f(x)=\frac\lambda2\mathrm e^{-\lambda|x|}$; (c) $X=X_1+X_2$ with $X_i\sim N(\mu_i,\sigma_i^2)$ independent.}
+Plain-words picture. The differential entropy $h(X)=-\int f\ln f=\E[-\ln f(X)]$ of a continuous variable is the mean of $-\ln f$ and is measured in nats when $\ln$ is used (divide by $\ln2$ for bits). It plays the role of the logarithm of an ``effective width'' of the PDF: $\mathrm e^{h}$ is roughly the range over which the variable is spread. The recipe in all three parts is the same: write $-\ln f$ explicitly, which for these densities is a constant plus a multiple of $x$, $|x|$ or $(x-\mu)^2$, and take the expectation using the known mean or variance. A fluid example: $u'$ in the log-layer is approximately Gaussian, while the PDF of a passive scalar or of dissipation is closer to exponential; their widths and shapes enter $h$ differently.
+
+Throughout, $\int_0^\infty\mathrm e^{-\lambda x}\dd x=1/\lambda$ and $\int_0^\infty x\mathrm e^{-\lambda x}\dd x=1/\lambda^2$.
+
+\textbf{(a)} $-\ln f=-\ln\lambda+\lambda x$, so $h=-\ln\lambda+\lambda\,\E X=-\ln\lambda+\lambda\cdot\frac1\lambda$:
+\[
+h_{\rm exp}=1-\ln\lambda=\ln\frac{\mathrm e}{\lambda}\ \text{nats}\ \Big(=\log_2\frac{\mathrm e}\lambda\text{ bits}\Big).
+\]
+\textbf{(b)} $-\ln f=-\ln\frac\lambda2+\lambda|x|$ and $\E|X|=1/\lambda$, so
+\[
+h_{\rm Lap}=1-\ln\frac\lambda2=\ln\frac{2\mathrm e}{\lambda}\ \text{nats}.
+\]
+(The Laplace law is the exponential law mirrored to both sides, so $h_{\rm Lap}=h_{\rm exp}+\ln2$: one extra bit for the sign.)
+
+\textbf{(c)} A sum of independent normals is normal: $X\sim N(\mu_1+\mu_2,\sigma_1^2+\sigma_2^2)$, and $h(N(\mu,\sigma^2))=\frac12\ln(2\pi\mathrm e\sigma^2)$ because $-\ln f=\frac12\ln2\pi\sigma^2+\frac{(x-\mu)^2}{2\sigma^2}$ and $\E(x-\mu)^2=\sigma^2$. Hence
+\[
+h(X)=\tfrac12\ln\big[2\pi\mathrm e(\sigma_1^2+\sigma_2^2)\big],
+\]
+independent of the means (translation invariance, $h(X+c)=h(X)$). Note $h(X)>\max_i h(X_i)$: adding independent noise increases entropy, $h(X_1+X_2)\ge h(X_1)$ in general.
+
+\textbf{Remarks.} (i) Differential entropy can be negative, e.g.\ $h_{\rm exp}<0$ for $\lambda>\mathrm e$. (ii) Scaling: $h(aX)=h(X)+\ln|a|$, consistent with $\lambda\to\lambda/a$ above. (iii) For equal variance $\sigma^2=1$ the Gaussian has the largest entropy (see Assignment 8.8 below): $h_{\rm Gauss}=1.419>h_{\rm Lap}=1.347>h_{\rm unif}=1.242$ nats.
+
+\begin{example}[Numbers]
+$\lambda=1$: exponential $h=1$ nat $(1.443$ bit), Laplace $h=1+\ln2=1.693$ nat. Sum of independent $N(0,3^2)$ and $N(0,4^2)$ fluctuations: $X\sim N(0,5^2)$ since $9+16=25$, $h=\frac12\ln(2\pi\mathrm e\cdot25)=3.028$ nat, larger than either $h(X_1)=2.518$ or $h(X_2)=2.805$ nat: adding independent fluctuation makes the signal more uncertain.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.3\#369]{Let $(X,Y,Z)$ be jointly Gaussian and form a Markov chain $X\to Y\to Z$ (given $Y$, $X$ and $Z$ are independent), with correlation coefficients $\rho(X,Y)=\rho_1$ and $\rho(Y,Z)=\rho_2$. Find the mutual information $I(X;Z)$.}
+Plain-words picture. The \emph{mutual information} $I(X;Z)=h(X)+h(Z)-h(X,Z)$ is the amount of information, in bits, that observing one variable gives about the other (it is zero for independent variables and grows with how strongly they are tied together). A \emph{Markov chain} $X\to Y\to Z$ means that $Z$ depends on $X$ only through $Y$: like a velocity signal measured at three successive stations downstream, each station sees the previous one plus fresh noise. For jointly Gaussian variables, everything depends only on the correlation coefficients, so the problem reduces to (1) finding the correlation between the two ends of the chain and (2) using the closed form of $I$ for a Gaussian pair, $I=-\frac12\log_2(1-\rho^2)$. This formula is plausible: for $\rho=0$ it gives $0$, and as $\rho\to1$ the variables are copies of each other and the information diverges (a continuous variable carries unlimited information).
+
+\textbf{Step 1: correlation of the ends.} Take zero means (they do not affect $I$). For jointly Gaussian variables, conditional independence $X\perp Z\mid Y$ is equivalent to zero conditional covariance, and
+\[
+\Cov(X,Z\mid Y)=\Cov(X,Z)-\frac{\Cov(X,Y)\Cov(Y,Z)}{\Var Y}=0 .
+\]
+With $\Cov(X,Y)=\rho_1\sigma_X\sigma_Y$, $\Cov(Y,Z)=\rho_2\sigma_Y\sigma_Z$ this gives $\Cov(X,Z)=\rho_1\rho_2\sigma_X\sigma_Z$, i.e.\ $\rho_{XZ}=\rho_1\rho_2$.
+
+\textbf{Step 2: mutual information of a bivariate Gaussian.} $I(X;Z)=h(X)+h(Z)-h(X,Z)=\frac12\log\frac{\sigma_X^2\sigma_Z^2}{\sigma_X^2\sigma_Z^2(1-\rho^2)}$, so
+\[
+\boxed{I(X;Z)=-\tfrac12\log\big(1-\rho_1^2\rho_2^2\big)}\quad\text{(bits, with }\log_2).
+\]
+\textbf{Consistency with data processing:} since $\rho_1^2\rho_2^2\le\min(\rho_1^2,\rho_2^2)$, $I(X;Z)\le\min\{I(X;Y),I(Y;Z)\}$. Numerical example: $\rho_1=\rho_2=0.9$ gives $I(X;Y)=1.198$ bit, but $\rho_{XZ}=0.81$ and $I(X;Z)=0.770$ bit.
+
+\emph{Fluid-mechanics bridge.} For a stationary Gaussian Markov (Ornstein--Uhlenbeck) velocity signal with autocorrelation $\rho(\tau)=\mathrm e^{-\tau/T}$ the Markov property gives $\rho(\tau_1+\tau_2)=\rho(\tau_1)\rho(\tau_2)$, and so $I(u(t);u(t+\tau))=-\frac12\log(1-\mathrm e^{-2\tau/T})$: the information a velocity sample carries about the future decays, at large lag, like $\mathrm e^{-2\tau/T}$ (twice as fast as the correlation), and diverges logarithmically as $\tau\to0$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_gmarkov}
+\caption{Information that a Gaussian Markov (Ornstein--Uhlenbeck) velocity signal with correlation time $T$ carries about its own future after a lag $\tau$ (logarithmic vertical axis). Solid: $-\frac12\log_2(1-\mathrm e^{-2\tau/T})$; dashed: its large-lag asymptote $\mathrm e^{-2\tau/T}/(2\ln2)$; dots: estimates from $10^6$ simulated samples binned into a $60\times60$ histogram. The information dies out like $\mathrm e^{-2\tau/T}$ at large lag and grows without bound as $\tau\to0$.}\label{ch09:fig-gmarkov}
+\end{figure}
+\begin{example}[Numbers]
+With $\rho_1=\rho_2=0.9$: $I(X;Y)=-\frac12\log_2(1-0.81)=1.198$ bit, while $I(X;Z)=-\frac12\log_2(1-0.81^2)=0.770$ bit; with three stations the information has dropped by $36\%$. For the velocity signal of \cref{ch09:fig-gmarkov}: $\tau=T$ gives $0.105$ bit, $\tau=2T$ gives $0.013$ bit.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.4\#370]{(Shape of the typical set) Let $X_i$ be i.i.d.\ with density $f(x)=c\,\mathrm e^{-x^4}$ and $h=-\int f\ln f$. Describe the shape of $A_\epsilon^{(n)}=\{x^n\in\R^n: f(x^n)\in\mathrm e^{-n(h\pm\epsilon)}\}$, where $f(x^n)=\prod_if(x_i)$ and $h$ is in nats, so the set is $\mathrm e^{-n(h+\epsilon)}\le f(x^n)\le\mathrm e^{-n(h-\epsilon)}$.}
+Plain-words picture. The typical set of the previous problem is a region of $\R^n$; its \emph{shape} depends on the density. For a Gaussian, $-\ln f$ is $\frac12\sum x_i^2$ plus a constant, so the condition ``$-\frac1n\ln f\approx h$'' says that the sum of squares is almost fixed: samples lie on a thin spherical shell $|x|\approx\sqrt n\,\sigma$, like the surface of a sphere of fixed turbulent kinetic energy in the space of $n$ velocity samples. Here the density is $c\,\mathrm e^{-x^4}$, so $-\ln f$ involves $\sum x_i^4$, and the shell is built from the surfaces $\sum x_i^4=\text{const}$ (\glossa{rounded cubes}{In the plane, the curve $x_1^2+x_2^2=1$ is a circle. The curve $x_1^4+x_2^4=1$ passes through the same four points $(\pm1,0)$, $(0,\pm1)$ but bulges outwards in between, reaching $(0.84,0.84)$ on the diagonal, so it looks like a square with rounded corners. In $n$ dimensions $\sum_ix_i^4=\text{const}$ is the analogous rounded-cube surface. The higher the power, the squarer the shape; with a very large power you get the cube itself. Gaussians (power $2$) give round spheres, $\mathrm e^{-x^4}$ gives these rounded cubes.}) instead of spheres. Strategy: compute $h$ and the typical value of $x^4$, then read the shape off $-\frac1n\ln f(x^n)$.
+
+\textbf{Constants.} $\int_{-\infty}^\infty\mathrm e^{-x^4}\dd x=2\Gamma(\tfrac54)$, so $c=1/(2\Gamma(5/4))=0.5516$. Also $\E X^4=\Gamma(5/4)/\Gamma(1/4)=\tfrac14$ (the integral $\int_0^\infty x^s\mathrm e^{-x^4}\dd x=\frac14\Gamma(\frac{s+1}4)$ with $s=4$ and $s=0$). Then
+\[
+h=-\ln c+\E X^4=\ln\!\big(2\Gamma(\tfrac54)\big)+\tfrac14=0.8449\text{ nats}\ (1.219\text{ bits}).
+\]
+\textbf{Shape.} $-\frac1n\ln f(x^n)=-\ln c+\frac1n\sum_ix_i^4$ depends on $x^n$ only through its $\ell_4$ norm. Hence (everything in nats; with $\log_2$ throughout, $\epsilon$ would be replaced by $\epsilon\ln2$ below)
+\[
+A_\epsilon^{(n)}=\Big\{x^n:\Big|\tfrac1n\sum_ix_i^4-\tfrac14\Big|\le\epsilon\Big\}=\Big\{x^n:\ \|x^n\|_4^4\in\big[n(\tfrac14-\epsilon),\,n(\tfrac14+\epsilon)\big]\Big\}.
+\]
+This is a thin \emph{shell between two concentric $\ell_4$-spheres} of radius $\approx(n/4)^{1/4}$: a ``rounded hypercube skin'', not a Euclidean sphere (Gaussian samples would give an $\ell_2$ shell, \cref{ch09:fig-typshell}, left). By the law of large numbers almost all the probability sits in this shell, though in high dimension the \emph{typical} sample is not near the mode $x=0$ at all.
+
+\textbf{Volume check (consistent with the typical-set volume $\approx\mathrm e^{nh}$).} The volume of the $\ell_4$-ball of radius $r$ in $\R^n$ is $\big(2\Gamma(\frac54)r\big)^n/\Gamma(1+\frac n4)$. With $r^4=n/4$ and Stirling $\ln\Gamma(1+m)\approx m\ln m-m$ ($m=n/4$): $\ln\mathrm{Vol}\approx n\ln(2\Gamma(\tfrac54))+\frac n4=nh$, matching $\mathrm{Vol}(A)\approx\mathrm e^{nh}$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch09_typshell}
+\caption{Left: the typical shell for $n=2$ (grey, width $\epsilon=0.06$ in $\frac1n\sum x_i^4$), 300 samples (red dots) and the $\ell_2$ circle of equal mean-square radius (dashed). Right: concentration of $\frac1n\sum x_i^4$ around $\E X^4=\frac14$ as $n$ grows (histograms of $4000$ trials each): the shell becomes sharper and captures all the probability.}\label{ch09:fig-typshell}\end{figure}
+
+\begin{example}[High-dimensional surprise]
+For $n=100$ the shell is $\sum_ix_i^4\approx25$, i.e.\ $\|x\|_4\approx(25)^{1/4}=2.24$; a typical sample vector has components of typical size $\E|X|=0.49$ and $\E X^2=0.338$, so its $\ell_2$ length is about $\sqrt{100\cdot0.338}=5.8$, nowhere near the mode at the origin, although the density is highest there. The origin is the single most probable \emph{point}, but it is surrounded by so little volume that no sample ever lands near it.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.5\#371]{Let $\mathcal P',\mathcal Q'$ be refinements of finite partitions $\mathcal P,\mathcal Q$ of the ranges of $X$ and $Y$. Show $I(X;Y)\ge I(X|_{\mathcal P'};Y|_{\mathcal Q'})\ge I(X|_{\mathcal P};Y|_{\mathcal Q})$, i.e.\ quantisation cannot increase mutual information.}
+Plain-words picture. For continuous variables (velocity, pressure) the mutual information $I(X;Y)$ is defined through finite-precision versions: cut the range of $X$ into cells (a partition $\mathcal P$), cut the range of $Y$ into cells ($\mathcal Q$), record only which cell each variable is in, and compute the ordinary discrete mutual information. $I(X;Y)$ is the largest value obtainable this way. The claim is the natural one that refining the cells (a finer analogue-to-digital converter) can only reveal more, never less. Strategy: show that applying any function to a variable cannot increase its mutual information with anything else, then regard ``coarser cell'' as ``function of the finer cell''. \Cref{ch09:fig-quantmi} shows the effect for a correlated Gaussian pair.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_quantmi}
+\caption{Discrete mutual information of a bivariate Gaussian pair ($\rho=0.8$) quantised into $N\times N$ equal cells on $[-6,6]^2$, as $N$ doubles from $2$ to $512$ (each step refines the previous partition). The information never decreases and converges to the continuous value $-\frac12\log_2(1-\rho^2)=0.737$ bit (dashed).}\label{ch09:fig-quantmi}
+\end{figure}
+
+Recall the definition for general random variables (Gelfand--Yaglom--Dobrushin): $I(X;Y)=\sup_{\mathcal P,\mathcal Q}I([X]_{\mathcal P};[Y]_{\mathcal Q})$ over finite partitions, where $[X]_{\mathcal P}$ is the index of the cell containing $X$. The inequality is exactly what makes this supremum a limit along refining partitions, and what makes it consistent with $h(X)-h(X|Y)$.
+
+\textbf{Lemma (function of one argument).} For any function $g$, $I(g(X);Y)\le I(X;Y)$. \emph{Proof:} by the chain rule applied in two orders,
+\[
+I(X,g(X);Y)=I(g(X);Y)+I(X;Y|g(X))=I(X;Y)+I(g(X);Y|X),
+\]
+and $I(g(X);Y|X)=0$ ($g(X)$ is determined by $X$), $I(X;Y|g(X))\ge0$. Hence $I(X;Y)=I(g(X);Y)+I(X;Y|g(X))\ge I(g(X);Y)$.\hfill$\square$
+
+\textbf{Proof of the claim.} A quantiser is a function, $[X]_{\mathcal P}=g(X)$, $[Y]_{\mathcal Q}=g'(Y)$. Apply the lemma to $X$ and then (by symmetry of $I$) to $Y$:
+\[
+I(X;Y)\ge I([X]_{\mathcal P'};Y)\ge I([X]_{\mathcal P'};[Y]_{\mathcal Q'}).
+\]
+Moreover, $\mathcal P'$ refines $\mathcal P$ means $[X]_{\mathcal P}$ is a function of $[X]_{\mathcal P'}$ (merge cells), and likewise for $\mathcal Q$; the lemma applied twice gives $I([X]_{\mathcal P'};[Y]_{\mathcal Q'})\ge I([X]_{\mathcal P};[Y]_{\mathcal Q})$. \hfill$\blacksquare$
+
+This is the data-processing inequality for deterministic maps (cf.\ $X\to Y\to g(Y)$ Markov chain). Practical meaning: any measurement of a flow field with finite precision (a coarse-grained or probe-sampled signal) can only lose information, and the loss vanishes as the quantiser is refined.
+
+\begin{example}[Sign quantiser]
+Keep only the signs of two Gaussian signals with correlation $\rho=0.8$. They agree with probability $\frac12+\frac1\pi\arcsin0.8=0.795$, so the sign pair is a binary symmetric channel with flip probability $0.205$ and $I=1-h_b(0.205)=0.269$ bit (the first point of \cref{ch09:fig-quantmi}). Cells of width $3\sigma$ ($N=4$) give $0.274$ bit, $N=8$ gives $0.440$ bit, $N=16$ gives $0.633$ bit, and so on up to $0.737$ bit: the coarse-grained signal can never exceed the full one.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.6\#372]{Prove the saddle-point inequality $I(X;X+Z_G)\le I(X_G;X_G+Z_G)\le I(X_G;X_G+Z)$, where $X_G\sim N(0,P)$, $Z_G\sim N(0,\sigma^2)$, and $X$, $Z$ are arbitrary zero-mean variables of variance $P$, $\sigma^2$ (all sums independent). What does the second inequality say?}
+Plain-words picture. In an additive noise channel the receiver sees $Y=X+Z$: a signal $X$ of power (mean square) $P$ plus independent noise $Z$ of power $\sigma^2$, like a hot-wire signal contaminated by electronic noise. The \emph{signal-to-noise ratio} is $\mathsf{snr}=P/\sigma^2$, and when both $X$ and $Z$ are Gaussian the mutual information between input and output is $\frac12\log_2(1+\mathsf{snr})$ bits per sample. The problem asks two questions: if the noise is Gaussian, can another input law do better than a Gaussian one (first inequality, no), and if the input is Gaussian, can another noise law be more harmful than Gaussian noise (second inequality, no). The proof tool is the fact that, for a fixed variance, a Gaussian has the largest differential entropy of all densities. \Cref{ch09:fig-saddle} confirms both numerically.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_saddle}
+\caption{Mutual information $I(X;X+Z)$ against SNR (all signals and noises have the same variances). Black solid: Gaussian input, Gaussian noise, $\frac12\log_2(1+\mathsf{snr})$. Dashed red and dash-dotted blue: Gaussian input with uniform and with Laplace noise of equal variance, both above the black curve (second inequality). Dotted green: binary input $\pm\sqrt P$ with Gaussian noise, below the black curve and saturating at $1$ bit (first inequality).}\label{ch09:fig-saddle}
+\end{figure}
+
+Write $\mathsf{snr}=P/\sigma^2$; the middle term is $\frac12\log(1+\mathsf{snr})$.
+
+\textbf{First inequality (Gaussian input is best against Gaussian noise).} $I(X;X+Z_G)=h(X+Z_G)-h(Z_G)$. The sum $X+Z_G$ has variance $P+\sigma^2$; among all densities with a given variance the Gaussian maximises $h$, so $h(X+Z_G)\le\frac12\log2\pi\mathrm e(P+\sigma^2)$. Thus $I(X;X+Z_G)\le\frac12\log2\pi\mathrm e(P+\sigma^2)-\frac12\log2\pi\mathrm e\sigma^2=\frac12\log(1+\mathsf{snr})=I(X_G;X_G+Z_G)$.
+
+\textbf{Second inequality (Gaussian noise is the worst noise for a Gaussian input).} Let $Y=X_G+Z$. Then $I(X_G;Y)=h(X_G)-h(X_G|Y)$ and for any constant $\alpha$,
+\[
+h(X_G|Y)=h(X_G-\alpha Y|Y)\le h(X_G-\alpha Y)\le\tfrac12\log\big[2\pi\mathrm e\,\E(X_G-\alpha Y)^2\big].
+\]
+(Translation invariance, conditioning reduces entropy, Gaussian maximum entropy.) With $\alpha=P/(P+\sigma^2)$ (the linear MMSE coefficient) and using only $\E X_GZ=0$, $\E Z^2=\sigma^2$,
+\[
+\E(X_G-\alpha Y)^2=(1-\alpha)^2P+\alpha^2\sigma^2=\frac{P\sigma^2}{P+\sigma^2}.
+\]
+Therefore $I(X_G;Y)\ge\frac12\log2\pi\mathrm eP-\frac12\log\!\big[2\pi\mathrm e\frac{P\sigma^2}{P+\sigma^2}\big]=\frac12\log\!\big(1+\frac P{\sigma^2}\big)$. \hfill$\blacksquare$
+
+\textbf{Conclusions.} (1) The first inequality gives the AWGN capacity $\frac12\log(1+P/\sigma^2)$ as an upper bound for every input of power $P$. (2) The second says: \emph{a Gaussian codebook achieves at least $\frac12\log(1+P/\sigma^2)$ on every additive-noise channel with noise power $\sigma^2$}, whatever the noise distribution, so Gaussian noise is the worst-case noise and ``the capacity of an additive channel with noise variance $\sigma^2$ is $\ge\frac12\log(1+P/\sigma^2)$''. (3) Together, $(X_G,Z_G)$ is a saddle point of the game $I(X;X+Z)$ (the transmitter maximises over $X$, the adversary minimises over $Z$): $\max_X\min_ZI=\min_Z\max_XI=\frac12\log(1+P/\sigma^2)$. This is why Gaussian-noise models are safe design assumptions: the information that a Gaussian input conveys cannot drop below the Gaussian-noise value when the noise is non-Gaussian, provided the decoder is matched to the actual noise law (that decoder is then no longer minimum Euclidean distance).
+
+\begin{example}[Numbers at 10 dB]
+For $P/\sigma^2=10$ the Gaussian--Gaussian value is $\frac12\log_2(11)=1.73$ bit. With the same input and uniform noise of equal variance one gets $1.98$ bit, with Laplace noise $1.83$ bit (both above $1.73$); with Gaussian noise and a binary $\pm\sqrt P$ input only $0.997$ bit (below $1.73$). At $0$ dB the Gaussian value is $0.5$ bit against $0.486$ bit for the binary input.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.7\#373]{(Discrete saddle point) For a DMC $W=P_{Y|X}$ with finite alphabets, let $P_X^*$ achieve capacity and $P_Y^*$ be its output law. Which of the following inequalities holds for every $P_X$ and every output distribution $Q$? (Here $D(W\|Q|P)=\sum_xP(x)\,D\big(W(\cdot|x)\,\|\,Q\big)$ is the average, over the input law $P$, of the relative entropy between the output law $W(\cdot|x)$ and the reference law $Q$.)
+\[
+D(W\|P_Y^*|P_X)\le D(W\|P_Y^*|P_X^*)\le D(W\|Q|P_X^*)\ ?
+\]}
+Plain-words picture. A discrete memoryless channel $W$ gives, for each input letter $x$, a probability distribution $W(\cdot|x)$ over output letters. The \emph{relative entropy} (Kullback--Leibler divergence) $D(p\|q)=\sum_yp(y)\log\frac{p(y)}{q(y)}\ge0$ measures how different the distribution $p$ is from $q$, and is zero only if they agree; $D(W\|Q|P_X)$ is its average over the input law $P_X$. The capacity-achieving input $P_X^*$ produces an output distribution $P_Y^*$. The statement is a saddle-point property: against $P_Y^*$, no input letter looks ``more distinguishable'' than average, and against $P_X^*$, no other reference output law does better than $P_Y^*$. Strategy for each inequality: the right one by an exact identity (compensation identity), the left one by optimality conditions (if a letter had $D>C$, adding weight on it would increase the mutual information).
+
+\textbf{Both inequalities hold}, and $D(W\|P_Y^*|P_X^*)=C$. Here $D(W\|Q|P)=\sum_xP(x)D(W(\cdot|x)\|Q)$.
+
+\textbf{Second inequality (min over $Q$).} The \emph{compensation identity}: for any $P_X$ and any $Q$,
+\[
+D(W\|Q|P_X)=\sum_{x,y}P(x)W(y|x)\log\frac{W(y|x)}{Q(y)}=I(P_X,W)+D(P_Y\|Q)\ \ge\ I(P_X,W),
+\]
+(add and subtract $\log P_Y(y)$). With $P_X=P_X^*$: $D(W\|Q|P_X^*)\ge I(P^*_X,W)=C=D(W\|P_Y^*|P_X^*)$, with equality iff $Q=P_Y^*$.
+
+\textbf{First inequality (max over $P_X$) via the KKT conditions.} For the maximiser $P_X^*$, the directional derivative of $I$ toward any point mass $\delta_x$ must be $\le0$, and $=0$ for $x$ in the support. For $P_\lambda=(1-\lambda)P_X^*+\lambda\delta_x$ one finds (the term from the change of $P_Y$ integrates to $\sum_y\partial P_Y(y)=0$)
+\[
+\frac{\dd}{\dd\lambda}I(P_\lambda,W)\Big|_{0^+}=D(W(\cdot|x)\|P_Y^*)-C .
+\]
+Hence the KKT (Karush--Kuhn--Tucker) conditions:
+\[
+D(W(\cdot|x)\|P_Y^*)\le C\ \ \forall x,\qquad =C\ \text{ for }x\in\mathrm{supp}P_X^* .
+\]
+Averaging over any $P_X$:
+\[D(W\|P_Y^*|P_X)=\sum_xP(x)D(W(\cdot|x)\|P_Y^*)\le C=D(W\|P_Y^*|P_X^*).\]
+
+\textbf{Interpretation.} The function $\Phi(P_X,Q)=D(W\|Q|P_X)$ is linear in $P_X$, convex in $Q$, and $(P_X^*,P_Y^*)$ is a saddle point:
+\[\max_{P_X}\min_Q\Phi=\min_Q\max_{P_X}\Phi=C.\]
+The right-hand identity $C=\min_Q\max_xD(W(\cdot|x)\|Q)$ is the ``information radius'' characterisation of capacity (the smallest KL-ball around a single output law that contains all the rows of $W$): a very convenient way to \emph{upper-bound} capacity by exhibiting any $Q$. Example: BSC($\epsilon$): $Q$ uniform gives $D(W(\cdot|x)\|Q)=1-h_b(\epsilon)$ for both $x$, hence $C\le1-h_b(\epsilon)$, with equality.
+
+\begin{example}[Z-channel with $\epsilon=\frac12$]
+Rows of $W$: input $0\mapsto(1,0)$, input $1\mapsto(\frac12,\frac12)$. The capacity-achieving input is $P_X^*=(0.6,0.4)$ (see Assignment 7.10), giving $P_Y^*=(0.8,0.2)$ and $C=\log_21.25=0.3219$ bit. Then $D(W(\cdot|0)\|P_Y^*)=\log_2\frac1{0.8}=0.3219$ and $D(W(\cdot|1)\|P_Y^*)=\frac12\log_2\frac{0.5}{0.8}+\frac12\log_2\frac{0.5}{0.2}=0.3219$: both letters are used and both equal $C$ (the KKT conditions). If we instead compare against the wrong reference $Q=(\frac12,\frac12)$ we get $D(W(\cdot|0)\|Q)=1$ and $D(W(\cdot|1)\|Q)=0$, whose average under $P_X^*$ is $0.6\ge0.3219=C$, as the second inequality demands.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.8\#374]{(Maxwell's velocity law) A one-dimensional ideal gas of non-interacting particles of mass $m$ lives in a finite container with elastically reflecting ends. A particle's velocity $V$ has density $p$ with $\E V=0$ and $\E[\frac12mV^2]=\frac12m\sigma^2$. Which $p$ maximises the differential entropy?}
+Plain-words picture. Among all velocity PDFs that are consistent with what we know (here only the mean kinetic energy per particle), which is the ``least biased'' one, the one that assumes nothing else? Information theory answers: the one with the largest differential entropy $h=-\int p\ln p\,\dd v$, because $h$ measures how spread out and non-committal the density is. Two proofs are given. The first uses the non-negativity of the relative entropy $D(p\|g)=\int p\ln(p/g)\ge0$, which measures the ``distance'' from $p$ to the Gaussian $g$. The second treats the problem like a constrained optimisation with Lagrange multipliers, as in a variational problem in mechanics, and produces the Boltzmann factor $\mathrm e^{-\text{energy}/k_BT}$ directly.
+
+\textbf{The Gaussian $p(v)=\dfrac1{\sqrt{2\pi\sigma^2}}\mathrm e^{-v^2/2\sigma^2}$ maximises the entropy,} i.e.\ the 1D Maxwell--Boltzmann distribution with $\sigma^2=k_BT/m$.
+
+\emph{Proof 1 (Gibbs' inequality).} For any density $p$ with $\E V^2=\sigma^2$ and $g=N(0,\sigma^2)$,
+\[
+0\le D(p\|g)=-h(p)-\int p\ln g=-h(p)+\tfrac12\ln(2\pi\sigma^2)+\frac{\E_pV^2}{2\sigma^2}=-h(p)+\tfrac12\ln(2\pi\mathrm e\sigma^2),
+\]
+so $h(p)\le\frac12\ln(2\pi\mathrm e\sigma^2)$, with equality iff $p=g$ a.e.
+
+\emph{Proof 2 (Lagrange multipliers).} Maximise $-\int p\ln p-\beta\int\frac12mv^2p-\mu\int p$: $-\ln p-1-\frac12\beta mv^2-\mu=0$, so $p\propto\mathrm e^{-\beta mv^2/2}$: the Boltzmann factor. Matching $\E[\frac12mV^2]=\frac12k_BT$ gives $\beta=1/k_BT$, $\sigma^2=k_BT/m$.
+
+\textbf{Remarks.} (i) The constraint $\E V=0$ is redundant: the maximiser of the second-moment problem is automatically centred; if one \emph{fixes} only the variance, the mean is free but $h$ does not depend on it. (ii) The reflecting walls only reverse $V$ so the allowed set is $v\in\R$, and positions are uniform on the container. (iii) Physics reading: thermal equilibrium is the maximum-entropy state compatible with the energy constraint (equipartition $\frac12k_BT$ per quadratic degree of freedom); in turbulence, one-point velocity fluctuations are often close to Gaussian, which is consistent with this principle (though it does not prove it), while small-scale intermittency (non-Gaussian tails of velocity increments, \emph{not} maximum entropy) is a signature of the non-equilibrium cascade. (iv) For equal variance, other laws have strictly less entropy (\cref{ch09:fig-maxent}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_maxent}
+\caption{Three densities with unit variance and their differential entropies: the Gaussian (Maxwell) law is the maximiser.}\label{ch09:fig-maxent}\end{figure}
+
+\begin{example}[Numbers]
+Nitrogen molecules ($m=4.65\times10^{-26}$ kg) at $T=300$ K have $\sigma=\sqrt{k_BT/m}=298$ m/s in each direction, with $h=\ln(\sigma\sqrt{2\pi\mathrm e})=\ln(298\cdot4.13)=7.12$ nat in these units. A unit-variance uniform law has $h=1.242$ nat and a unit-variance Laplace law $1.347$ nat, both below the Gaussian $1.419$ nat (\cref{ch09:fig-maxent}).
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.9\#375]{Let $P_X$ be a PMF on $\mathcal A$ and $f:\mathcal A\times\mathcal B\to\R_+$ with $\E_{P_X}[f(X,y)]=1$ for all $y$. Draw $M$ codewords $x_1,\dots,x_M$ i.i.d.\ $\sim P_X$, send $x_1$, receive $y$, and let $A_i=\{f(x_i,y)>\beta\}$. Show $\Pr\big(\bigcup_{i=2}^MA_i\,\big|\,\text{message }1\big)\le M/\beta$.}
+Plain-words picture. A code is a list of $M$ random patterns (codewords); one is sent and the receiver, who sees only a noisy output $y$, must decide which. The function $f(x,y)$ is a ``score'' of how well pattern $x$ matches the observation $y$, normalised so that a \emph{random} pattern has average score $1$ against any $y$ (that is the condition $\E f(X,y)=1$). The event $A_i$ is that wrong pattern $i$ scores above a threshold $\beta$ by pure chance. The claim: the probability that \emph{any} of the $M-1$ wrong patterns scores above $\beta$ is at most about $M/\beta$. Two standard tools do all the work: Markov's inequality (a non-negative variable with mean $1$ exceeds $\beta$ with probability at most $1/\beta$) and the union bound (the probability that at least one of several events occurs is at most the sum of their probabilities).
+
+\textbf{Proof.} Condition on the transmitted codeword and the output: $(x_1,y)$. The other codewords $x_2,\dots,x_M$ are drawn independently of $(x_1,y)$, so, for fixed $y$ and $i\ge2$, $f(x_i,y)$ is a nonnegative random variable with mean $\E_{P_X}f(X,y)=1$. By Markov's inequality,
+\[
+\Pr(A_i\mid y)=\Pr\{f(x_i,y)>\beta\mid y\}\le\frac{\E f(x_i,y)}\beta=\frac1\beta .
+\]
+By the union bound, $\Pr(\bigcup_{i=2}^MA_i\mid y)\le\sum_{i=2}^M\frac1\beta=\frac{M-1}\beta\le\frac M\beta$. Averaging over $y$ preserves the bound. \hfill$\blacksquare$
+
+\textbf{Why it matters.} Take $f(x,y)=W(y|x)/P_Y(y)$, which satisfies $\E_{P_X}f(X,y)=\sum_xP_X(x)W(y|x)/P_Y(y)=1$. Then $\log f$ is the information density $i(x;y)$, and threshold decoding (declare $\hat m=i$ if $f(x_i,y)>\beta$ is the only exceedance) has, by the union bound,
+\[
+\bar P_e\le\Pr\{f(X_1,Y)\le\beta\}+\frac{M-1}\beta .
+\]
+Choosing $\beta=M/\epsilon$ and using the AEP for $i(X^n;Y^n)\approx nI(X;Y)$ proves achievability: if $\log M<nI-n\delta$ then $\Pr\{i\le\log\beta\}\to0$ and the second term is $\le\epsilon$. This one-shot (Feinstein-type) bound avoids typical sets entirely and works in the continuum and with memory; it is the starting point of finite-blocklength analysis. Nonnegativity of $f$ is essential for Markov.
+
+\begin{example}[Numbers]
+A code with $M=1000$ codewords and threshold $\beta=10^5$: a given wrong codeword scores above $\beta$ with probability at most $10^{-5}$, and the chance that any of the $999$ does is at most $0.0099\le0.01$. For long blocks the score $f=2^{i(x;y)}$ of the \emph{right} codeword is about $2^{nI}$, where $I$ is the mutual information per sample, so the threshold $\beta=M/\epsilon$ is exceeded by the right codeword when $nI>\log_2(M/\epsilon)$: the number of messages must stay below about $2^{nI}$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-8.10\#376]{For a code reliably transmitting at $R$ bit/s over a passband channel of bandwidth $W$ Hz with average power $\bar P$ and white noise of PSD $N_0/2$: (a) what is the energy per bit? (b) what is the least energy per bit for reliable transmission? (c) what bandwidth does a fixed $\bar P$ need to reach this minimum?}
+Plain-words picture. A radio link (or a telemetry channel from a probe) has three physical resources: bandwidth $W$ in Hz, average received power $\bar P$ in watts, and a background noise level $N_0/2$ per Hz (white noise). The Shannon formula for the capacity, the highest rate in bit/s at which errors can be made arbitrarily rare, is $C=W\log_2(1+\bar P/N_0W)$, where $N_0W$ is the noise power in the band. The questions concern the energy cost of a bit: $E_b=\bar P/R$ joules per bit. Writing $\eta=R/W$ for the spectral efficiency (bits per second per hertz of bandwidth), the condition $R<C$ becomes a bound on $E_b/N_0$ that depends only on $\eta$. This is like asking, for a heat exchanger, how little energy per kilogram you need if you are willing to use arbitrarily large surface area.
+
+\textbf{Capacity.} Noise power in the band is $N_0W$, so $C(W)=W\log_2\!\big(1+\frac{\bar P}{N_0W}\big)$ bit/s. Reliable transmission at rate $R$ is possible iff $R<C(W)$.
+
+\textbf{(a)} Energy per bit: $E_b=\bar P/R$ (joule/bit). Combining with $R<C$ and defining the spectral efficiency $\eta=R/W$ (bit/s/Hz): $\bar P=E_bR=E_b\eta W$, so $\frac{\bar P}{N_0W}=\eta\frac{E_b}{N_0}$ and
+\[
+\eta<\log_2\!\Big(1+\eta\frac{E_b}{N_0}\Big)\iff\boxed{\frac{E_b}{N_0}>\frac{2^\eta-1}{\eta}}.
+\]
+\textbf{(b)} The right side increases with $\eta$ (convexity of $2^\eta$) and tends to $\ln2$ as $\eta\to0$. Hence for any reliable scheme
+\[
+\frac{E_b}{N_0}>\ln2=0.693\quad(-1.59\ \text{dB}),
+\]
+the \emph{Shannon limit}. It is not attained at any finite $\eta$ (equality only in the limit $\eta\to0$). Other benchmarks: $\eta=1$: $0$ dB; $\eta=2$: $1.76$ dB; $\eta=6$: $10.2$ dB. To be within $1$ dB of the limit requires $\eta\lesssim0.64$.
+
+\textbf{(c)} For fixed $\bar P$, $E_b=\bar P/C(W)$ decreases with $W$ because $C(W)$ is increasing and concave with
+\[
+\lim_{W\to\infty}C(W)=\frac{\bar P}{N_0\ln2}\ \text{bit/s}\quad\Rightarrow\quad E_b\to N_0\ln2 .
+\]
+So the minimum is reached only as $W\to\infty$ (in practice: very wide bandwidth, tiny $\eta$, e.g.\ spread-spectrum, deep-space links). Power-limited regime ($\eta\ll1$): trade bandwidth for energy; bandwidth-limited regime ($\eta\gg1$): each extra bit/s/Hz of spectral efficiency costs $\approx3$ dB (a factor $2$ in $E_b/N_0$, because $E_b/N_0>(2^\eta-1)/\eta\approx2^\eta/\eta$ for $\eta\gg1$).
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch09_ebno}
+\caption{Left: Shannon limit on $E_b/N_0$ versus spectral efficiency; reliable communication is possible only in the shaded region above the curve; the asymptote is $-1.59$ dB. Right: normalised capacity $C N_0\ln2/\bar P$ versus $WN_0/\bar P$, saturating at $1$ for large bandwidth.}\label{ch09:fig-ebno}\end{figure}
+
+\begin{example}[Numbers]
+With $\bar P/N_0=10^6$ Hz the capacity is $C=1.00$ Mbit/s for $W=1$ MHz, $1.375$ Mbit/s for $W=10$ MHz, $1.436$ Mbit/s for $100$ MHz, and tends to $\bar P/(N_0\ln2)=1.443$ Mbit/s: a hundred-fold bandwidth increase from $1$ to $100$ MHz buys only $44\%$ more rate. In dB, $E_b/N_0$ must exceed $-1.58$ dB at $\eta=0.01$, $-1.44$ dB at $0.1$, $-0.82$ dB at $0.5$, $0$ dB at $1$, $1.76$ dB at $2$ and $5.74$ dB at $4$.
+\end{example}
+\end{qa}
+
+\section{Gaussian and non-Gaussian channels}
+
+\begin{qa}[Assignment-9.1\#377]{(Two-look Gaussian channel) $Y_1=X+Z_1$, $Y_2=X+Z_2$, $\E X^2\le P$, $(Z_1,Z_2)\sim N(0,K)$ with $K=N\begin{psmallmatrix}1&\rho\\\rho&1\end{psmallmatrix}$. Find the capacity for $\rho=1$, $\rho=0$, $\rho=-1$.}
+Plain-words picture. Two probes look at the same quantity $X$ (a signal of average power $P$) but each adds its own noise, $Y_1=X+Z_1$ and $Y_2=X+Z_2$. The noises have the same power $N$ but may be correlated with coefficient $\rho$: $\rho=1$ means the two noises are identical (for instance common vibration of the rig seen by both probes), $\rho=0$ means independent, $\rho=-1$ means exactly opposite. The \emph{capacity} is the largest mutual information $I(X;Y_1,Y_2)$ (how many bits per use the pair of readings carries about $X$, over all input laws of power at most $P$). For a single Gaussian-noise reading it is $\frac12\log_2(1+P/N)$ bits. Strategy: capacity is $h(\mathbf Y)-h(\mathbf Z)$, both entropies of Gaussian vectors, which depend on the determinants of the covariance matrices; or, more transparently, find the combination of the two readings that contains all the information about $X$ (a sufficient statistic).
+
+\textbf{General $\rho$.} $C=\max I(X;Y_1,Y_2)=h(Y_1,Y_2)-h(Z_1,Z_2)$, and for a fixed covariance of $\mathbf Y$ the entropy is maximised by Gaussian $X\sim N(0,P)$. Then $K_Y=K+P\mathbf 1\mathbf 1^{\!\top}$ with $\mathbf 1=(1,1)^{\!\top}$, and by the matrix-determinant lemma $|K+P\mathbf1\mathbf1^{\!\top}|=|K|(1+P\,\mathbf1^{\!\top}K^{-1}\mathbf1)$. Since $\mathbf 1^{\!\top}K^{-1}\mathbf 1=\frac{2}{N(1+\rho)}$,
+\[
+C=\tfrac12\log\frac{|K_Y|}{|K|}=\boxed{\tfrac12\log\Big(1+\frac{2P}{N(1+\rho)}\Big)}\qquad(\rho>-1).
+\]
+(Explicitly $|K_Y|=N^2(1-\rho^2)+2NP(1-\rho)$ and $|K|=N^2(1-\rho^2)$.)
+
+\textbf{Sufficient statistic view.} The pair $(S,T)=(Y_1+Y_2,\,Y_1-Y_2)=(2X+Z_1+Z_2,\;Z_1-Z_2)$. Since $\Cov(Z_1+Z_2,Z_1-Z_2)=\Var Z_1-\Var Z_2=0$, for Gaussians $T$ is independent of $(X,S)$: it is useless, and $S$ is a scalar AWGN channel with signal power $4P$ and noise power $2N(1+\rho)$, giving the same formula.
+
+\textbf{Special cases.}
+\begin{itemize}
+\item $\rho=1$ (identical noise): the second look is a copy of the first noise, $C=\frac12\log(1+P/N)$, no gain over a single look.
+\item $\rho=0$ (independent noise): $C=\frac12\log(1+2P/N)$: two independent looks double the SNR (3 dB), averaging the noise.
+\item $\rho=-1$ ($Z_2=-Z_1$): $Y_1+Y_2=2X$ exactly, so the noise cancels and $C=\infty$ (a real number can be transmitted with infinite precision). \emph{Negatively correlated noise is better than independent noise}; positively correlated noise is worse.
+\end{itemize}
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_looks}
+\caption{Capacity of the two-look channel versus noise correlation for $P/N=1,3,10$; it diverges as $\rho\to-1$.}\label{ch09:fig-looks}\end{figure}
+
+\begin{example}[Numbers for $P/N=3$]
+Capacity $\frac12\log_2\big(1+\frac{6}{1+\rho}\big)$: $\rho=1$: $1.000$ bit (same as one probe); $\rho=0.5$: $1.161$; $\rho=0$: $1.404$; $\rho=-0.5$: $1.850$; $\rho\to-1$: unbounded (\cref{ch09:fig-looks}). Averaging two independent readings halves the noise power, which is exactly the $3$ dB step $\frac12\log_2(1+2\cdot3)$ versus $\frac12\log_2(1+3)$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.2\#378]{(Exponential-noise channel) $Y_i=X_i+Z_i$ with $Z_i$ i.i.d.\ exponential with mean $\mu$, inputs $X_i\ge0$ with mean constraint $\E X_i\le\lambda$. Show $C=\log(1+\lambda/\mu)$.}
+Plain-words picture. Here the noise is always positive and exponentially distributed (many small values, occasionally a large one), like the random delay of a packet in a queue or the random arrival time of a particle; the input $X\ge0$ is a quantity that the sender can choose, with an average (not peak) budget $\lambda$. A fluid-mechanics analogue is a passive scalar whose concentration can only be added. The quantity to find is the capacity $C=\max I(X;Y)$, with $I(X;Y)=h(Y)-h(Z)$ ($h$ is the differential entropy, defined as $-\int f\ln f$). Strategy: (1) bound $h(Y)$ by using the fact that among all non-negative densities with a given mean the exponential one has the largest entropy; (2) find an input law that makes $Y$ exactly exponential, so the bound is attained. To find that input we use \emph{characteristic functions} $\varphi(t)=\E\,\mathrm e^{\mathrm itX}$, the Fourier transform of the PDF, which turns the sum of independent variables into a product (like convolution turning into multiplication in the spectral domain).
+
+Use one logarithm base throughout (nats or bits); we take nats and then the capacity is $\ln(1+\lambda/\mu)$ nats. (The mean constraint only makes sense for nonnegative inputs; otherwise $X\to-\infty$ would be free.)
+
+\textbf{Converse.} $I(X;Y)=h(Y)-h(Y|X)=h(Y)-h(Z)$, with $h(Z)=\ln(\mathrm e\mu)$ (for $Z$ exponential with mean $\mu$: $-\ln f=\ln\mu+z/\mu$, so $h=\ln\mu+1$). Since $X,Z\ge0$, $Y\ge0$ and $\E Y\le\lambda+\mu$. Among nonnegative variables with mean $\le m$ the exponential has maximal entropy ($D(p\|\mathrm{Exp}_m)\ge0$, where $\mathrm{Exp}_m$ is the exponential density with mean $m$ and $D$ the relative entropy, gives $h(p)\le\ln(\mathrm em)$ since $\E_p[-\ln\mathrm{Exp}_m]=\ln m+1$; $\ln(\mathrm e m)$ increases in $m$). Hence
+\[
+I(X;Y)\le\ln\big(\mathrm e(\lambda+\mu)\big)-\ln(\mathrm e\mu)=\ln\Big(1+\frac\lambda\mu\Big).
+\]
+\textbf{Achievability: which input makes $Y$ exponential?} We need $X\ge0$ with $\E X=\lambda$ and $X+Z\sim\mathrm{Exp}(\text{mean }\lambda+\mu)$. Characteristic functions of independent sums \emph{multiply}: $\varphi_Y=\varphi_X\varphi_Z$, with $\varphi_{\rm Exp(m)}(t)=1/(1-\mathrm imt)$. Hence
+\[
+\varphi_X(t)=\frac{\varphi_Y(t)}{\varphi_Z(t)}=\frac{1-\mathrm i\mu t}{1-\mathrm i(\lambda+\mu)t}=\underbrace{\frac\mu{\lambda+\mu}}_{p}\cdot1+\underbrace{\frac\lambda{\lambda+\mu}}_{1-p}\cdot\frac1{1-\mathrm i(\lambda+\mu)t}.
+\]
+(Check: bring to a common denominator.) This is the characteristic function of the \emph{mixture}
+\[
+X=\begin{cases}0&\text{with probability }\frac\mu{\lambda+\mu},\\ \mathrm{Exp}(\text{mean }\lambda+\mu)&\text{with probability }\frac\lambda{\lambda+\mu},\end{cases}
+\]
+a valid distribution with $\E X=\frac\lambda{\lambda+\mu}(\lambda+\mu)=\lambda$. With this input $Y\sim\mathrm{Exp}(\lambda+\mu)$ and the converse bound is achieved: $C=\ln(1+\lambda/\mu)$. \hfill$\blacksquare$
+
+\begin{corrnote}The original solution wrote $\varphi_{X+Z}=\varphi_X+\varphi_Z$ (sum), which is wrong: for independent variables the characteristic functions are multiplied. Its final interpretation (``$Y=0$ with probability $p$'') should read ``$\bm{X}=0$ with probability $p$'' (the \emph{input}); $Y\ge Z$ has a density.\end{corrnote}
+
+\emph{Remark.} This is a simple model of a timing channel (compare ``bits through queues''): information is carried by the delay of an exponential server. Unlike the Gaussian case ($X$ Gaussian $\Rightarrow Y$ Gaussian), the capacity-achieving input is a point mass at zero plus an exponential tail. \Cref{ch09:fig-expnoise} (left) confirms by simulation that this input produces an exponential output.
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch09_expnoise}
+\caption{Left: histogram of $Y=X+Z$ (simulation, $4\times10^5$ samples, $\mu=1$, $\lambda=3$) with the mixture input, against the density $\mathrm{Exp}(\text{mean }\lambda+\mu)$. Right: capacity $\log_2(1+\lambda/\mu)$ versus the mean-to-noise ratio.}\label{ch09:fig-expnoise}\end{figure}
+
+\begin{example}[Numbers]
+Noise mean $\mu=1$ and input budget $\lambda=3$: $C=\log_2(1+3)=2$ bit per use. The optimal input is $X=0$ with probability $\frac14$ and otherwise an exponential variable with mean $4$ (average $\frac34\cdot4=3$, as required), and $Y=X+Z$ is then exponential with mean $4$, as the histogram in \cref{ch09:fig-expnoise} shows. For a budget $\lambda=0.1$ (noise ten times bigger than the signal) $C=\log_21.1=0.14$ bit.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.3\#379]{(Fading) $Y=XV+Z$ with $X$, $V$, $Z$ independent. Show that knowing the fading factor helps: $I(X;Y|V)\ge I(X;Y)$.}
+Plain-words picture. The received signal is the transmitted $X$ multiplied by a random gain $V$ and corrupted by noise, $Y=XV+Z$: think of an optical beam whose intensity at the detector fluctuates because of atmospheric turbulence (scintillation), or an acoustic signal whose strength depends on a randomly varying path. $V$ is independent of what is sent. Mutual information $I(X;Y)$ measures how many bits the receiver learns about $X$ from $Y$, and $I(X;Y|V)$ is the same quantity when the receiver also knows $V$ (conditional mutual information, averaged over $V$). The claim is that knowing the gain can never hurt. A toy example shows why: let $X$ be a fair bit, $V\in\{0,1\}$ a fair coin and no noise, $Y=XV$. Without $V$: $H(Y)=h_b(\frac14)=0.811$, $H(Y|X)=\frac12$, so $I(X;Y)=0.311$ bit. With $V$ known, the receiver knows that $V=0$ gives a useless $Y=0$ and that $V=1$ gives $Y=X$: $I(X;Y|V)=\frac12\cdot1=0.5$ bit. The proof uses the \glossa{chain rule for mutual information}{The information that a pair $(A,B)$ carries about $X$ can be counted in two steps: first what $A$ tells you, then what $B$ adds once $A$ is known. In symbols $I(X;A,B)=I(X;A)+I(X;B|A)$, where $I(X;B|A)$ is the mutual information averaged over the values of $A$. It is like reading a velocity profile in two passes: first at coarse resolution, then the extra detail the fine pass gives on top. Since the order of the steps is free, the same total can be written as $I(X;B)+I(X;A|B)$, and comparing the two orders gives many inequalities. Every term is non-negative.} in two orders.
+
+\textbf{Proof.} Expand $I(X;Y,V)$ in two orders by the chain rule:
+\[
+I(X;Y,V)=I(X;V)+I(X;Y|V)=I(X;Y)+I(X;V|Y).
+\]
+Since $X\perp V$, $I(X;V)=0$. Hence
+\[
+I(X;Y|V)=I(X;Y)+I(X;V|Y)\ \ge\ I(X;Y),
+\]
+because conditional mutual information is nonnegative. \hfill$\blacksquare$ (Only $X\perp V$ was used.)
+
+\emph{Interpretation.} Seeing $V$ is like observing a side-information channel output; knowing the fading state at the receiver (CSIR, ``channel state information at the receiver'') can only help, and the gain is $I(X;V|Y)$, the information the pair carries about the input when combined. For fixed input law, $\max_{P_X}I(X;Y|V)\ge\max_{P_X}I(X;Y)$, so capacity with CSIR $\ge$ capacity without. For Gaussian $Z\sim N(0,N)$ one gets the ergodic capacity $C_{\rm CSIR}=\E_V\tfrac12\log(1+V^2P/N)$.
+
+\textbf{Numerical example (on-off fading).} $V\in\{0,1\}$ with probability $\frac12$ each, $X\sim N(0,P)$, $Z\sim N(0,1)$. With CSIR: $I(X;Y|V)=\frac12\cdot\frac12\log(1+P)$. Without CSIR, $Y$ is the Gaussian mixture $\frac12N(0,1)+\frac12N(0,1+P)$ and, given $X=x$, $\frac12N(0,1)+\frac12N(x,1)$; evaluating $h(Y)-h(Y|X)$ numerically, the knowledge of $V$ is worth $\approx0.21$ bit at $P/N=10$~dB ($0.865$ vs.\ $0.652$ bit/use); the gain vanishes at low SNR (e.g.\ $0.017$ bit at $-10$ dB) and stays between about $0.19$ and $0.21$ bit from $10$ dB up to $30$ dB (\cref{ch09:fig-fading}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_fading}
+\caption{On-off fading, Gaussian input: $I(X;Y|V)$ (solid) against $I(X;Y)$ (dashed, numerical integration) versus SNR.}\label{ch09:fig-fading}\end{figure}
+\end{qa}
+
+\begin{qa}[Assignment-9.4\#380]{(Parallel channels and water-filling) $Y_i=X_i+Z_i$, $i=1,2$, $Z_i\sim N(0,\sigma_i^2)$ independent, $\sigma_1^2\ge\sigma_2^2$, power constraint $\E(X_1^2+X_2^2)\le2P$. At what power does the system stop behaving like a single channel (noise $\sigma_2^2$) and start behaving like a pair?}
+Plain-words picture. Two independent measurement channels with noise powers $\sigma_1^2\ge\sigma_2^2$ share a total power budget $2P$. Channel $i$ with power $P_i$ carries $\frac12\log_2(1+P_i/\sigma_i^2)$ bits per use, so the first watt on the quiet channel is worth more than the first watt on the noisy one. \emph{Water-filling}: picture a vessel whose floor has steps at heights $\sigma_1^2$ and $\sigma_2^2$; pour in water (power). The water goes first to the deepest section (quietest channel); only when the level reaches the step of the next section does that one start filling. The depth of the water in each section is the power given to that channel, and the final common level is $\nu$. The question asks for the budget at which the second channel switches on.
+
+\textbf{Water-filling.} Maximise $\frac12\log(1+P_1/\sigma_1^2)+\frac12\log(1+P_2/\sigma_2^2)$ subject to $P_1+P_2=2P$, $P_i\ge0$. The KKT conditions give $P_i=(\nu-\sigma_i^2)^+$ with the ``water level'' $\nu$ fixed by $\sum_i(\nu-\sigma_i^2)^+=2P$. For small power $\nu<\sigma_1^2$: only the quieter channel 2 is used, $P_2=2P$, $C=\frac12\log(1+2P/\sigma_2^2)$ (single channel). Channel 1 switches on when $\nu$ reaches $\sigma_1^2$, i.e.\ when the total power used by channel 2 alone equals $\sigma_1^2-\sigma_2^2$:
+\[
+\boxed{2P=\sigma_1^2-\sigma_2^2\quad\Longleftrightarrow\quad P^*=\tfrac12(\sigma_1^2-\sigma_2^2).}
+\]
+For $2P>\sigma_1^2-\sigma_2^2$ both are used: $\nu=\frac12(2P+\sigma_1^2+\sigma_2^2)$ and $C=\log\frac{\nu}{\sigma_1\sigma_2}$. The capacity curve is continuous and concave in $P$ with a slope change (kink) at $P^*$.
+
+\begin{corrnote}The original text gave the threshold $P>\sigma_1^2-\sigma_2^2$. That would be correct if the constraint were a \emph{total} power $P$; with the stated total $2P$ it is $2P>\sigma_1^2-\sigma_2^2$.\end{corrnote}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch09_waterfill}
+\caption{Water-filling. Grey: noise levels (here $\sigma_1^2=3,\sigma_2^2=1$); coloured: allocated power; dashed: water level $\nu$. Left: $2P<\sigma_1^2-\sigma_2^2$, only channel 2 used. Middle: both used. Right: the weighted-cost problem of Assignment 9.6 with water levels $\nu/\beta_i$.}\label{ch09:fig-waterfill}\end{figure}
+
+\begin{example}[Numbers]
+Take $\sigma_1^2=3$, $\sigma_2^2=1$; then $P^*=\frac12(3-1)=1$. For $P=0.5$ ($2P=1<2$): only channel 2, $C=\frac12\log_2(1+1)=0.5$ bit. For $P=2$ ($2P=4$): $\nu=\frac12(4+3+1)=4$, so $P_1=\nu-3=1$, $P_2=\nu-1=3$, and $C=\frac12\log_2\frac43+\frac12\log_24=0.2075+1=1.2075$ bit $=\log_2\frac{4}{\sqrt3}$. Putting all of $2P=4$ on channel 2 would give only $\frac12\log_25=1.161$ bit.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.5\#381]{(Multipath Gaussian channel) The transmitted $X$ ($\E X^2\le P$) reaches the receiver along two paths with noises $Z_1,Z_2$, jointly Gaussian with $K_Z=\sigma^2\begin{psmallmatrix}1&\rho\\\rho&1\end{psmallmatrix}$, and the paths add at the antenna: $Y=Y_1+Y_2$, $Y_i=X+Z_i$. Find $C$, and evaluate it for $\rho=0,1,-1$.}
+Plain-words picture. The same signal travels to the receiver along two paths (two ducts, two reflected rays); each path adds its own noise and the receiver can only measure the sum of the two path outputs. Each path carries amplitude $X$, so the summed signal has amplitude $2X$ and power $4P$, while the summed noise has power $\E(Z_1+Z_2)^2=\sigma^2+\sigma^2+2\rho\sigma^2=2\sigma^2(1+\rho)$. The channel is therefore a single scalar one with signal power $4P$ and noise power $2\sigma^2(1+\rho)$, and the capacity of such a channel is $\frac12\log_2(1+\text{signal power}/\text{noise power})$ bits per use.
+
+\textbf{Solution.} $Y=2X+Z_1+Z_2$ is a scalar AWGN channel with signal power $4P$ and noise variance $\E(Z_1+Z_2)^2=2\sigma^2(1+\rho)$:
+\[
+C=\tfrac12\log\Big(1+\frac{4P}{2\sigma^2(1+\rho)}\Big)=\boxed{\tfrac12\log\Big(1+\frac{2P}{\sigma^2(1+\rho)}\Big)}.
+\]
+\begin{itemize}
+\item $\rho=0$: $C=\frac12\log(1+2P/\sigma^2)$.
+\item $\rho=1$: $C=\frac12\log(1+P/\sigma^2)$: coherent combining of identical noise gives no SNR gain ($4P/4\sigma^2$).
+\item $\rho=-1$: the noises cancel in the sum and $C=\infty$.
+\end{itemize}
+This is exactly the two-look channel of Assignment 9.1 ($N=\sigma^2$) because $Y_1+Y_2$ is a sufficient statistic: the addition at the antenna loses nothing. (The model assumes that the \emph{same} symbol $X$ travels on both paths, $Y_i=X+Z_i$.) If the two paths could carry independent symbols $X_1,X_2$ with $\E(X_1^2+X_2^2)\le2P$ and the receiver had only the sum, the problem would be different.
+
+\begin{example}[Numbers for $P/\sigma^2=3$]
+$\rho=0$: $\frac12\log_2(1+6)=1.404$ bit; $\rho=1$: $\frac12\log_24=1.000$ bit; $\rho=-0.5$: $\frac12\log_2(1+12)=1.850$ bit; $\rho=-1$: infinite. Compare the single-path value $1.000$: two paths with independent noise gain $0.404$ bit, i.e.\ $3$ dB of SNR.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.6\#382]{(Parallel channels with costs) Two independent Gaussian channels $Y_i=X_i+Z_i$, $Z_i\sim N(0,N_i)$, with cost constraint $\beta_1P_1+\beta_2P_2\le\beta$. (1) For what $\beta$ does the system stop acting as a single channel and start acting as a pair? (2) Find the capacity and optimal $P_1,P_2$ for $\beta_1=1,\beta_2=2,N_1=3,N_2=2,\beta=10$.}
+Plain-words picture. This is water-filling again, but power on different channels costs different amounts: $\beta_i$ is the price per unit of power on channel $i$ (for example because the amplifier for channel 2 is half as efficient), and the total spend is limited to $\beta$. A unit of budget spent on channel $i$ buys only $1/\beta_i$ units of power there, so what matters is the \emph{cost-weighted noise level} $\beta_iN_i$: the cheapest, quietest channel is filled first, and the other joins when the common ``water level'' $\nu$ reaches its level $\beta_iN_i$.
+
+\textbf{General solution.} Maximise $\sum_i\frac12\ln(1+P_i/N_i)$ s.t.\ $\sum\beta_iP_i\le\beta$. Lagrangian stationarity: $\frac1{2(N_i+P_i)}=\kappa\beta_i$ if $P_i>0$ (and $\le\kappa\beta_i$ at $P_i=0$). With $\nu=1/(2\kappa)$:
+\[
+P_i=\Big(\frac\nu{\beta_i}-N_i\Big)^+ ,\qquad\sum_i\beta_iP_i=\sum_i(\nu-\beta_iN_i)^+=\beta .
+\]
+So this is ordinary water-filling in the rescaled variables, with ``cost-weighted noise level'' $\beta_iN_i$; the channel with the smaller $\beta_iN_i$ is turned on first.
+
+\textbf{(1)} Order so that $\beta_1N_1\le\beta_2N_2$. Only channel 1 is used until $\nu=\beta_2N_2$, which costs $\beta=\beta_2N_2-\beta_1N_1$. Hence
+\[
+\boxed{\beta^*=|\beta_1N_1-\beta_2N_2|}\ ;\ \text{for }\beta\le\beta^*\text{ one channel, for }\beta>\beta^*\text{ both.}
+\]
+For the data: $\beta_1N_1=3$, $\beta_2N_2=4$, so channel 1 first and $\beta^*=1$.
+
+\textbf{(2)} $\beta=10>1$: both active, $(\nu-3)+(\nu-4)=10\Rightarrow\nu=8.5$ (cost $=\beta_1P_1+\beta_2P_2=2\nu-7$). Therefore
+\[
+P_1=\nu-3=5.5,\qquad P_2=\frac\nu2-2=2.25,\qquad\text{cost }5.5+2\cdot2.25=10\ \checkmark,
+\]
+\[
+C=\tfrac12\log_2\Big(1+\tfrac{5.5}3\Big)+\tfrac12\log_2\Big(1+\tfrac{2.25}2\Big)=0.751+0.544=1.295\ \text{bit per use.}
+\]
+(Right panel of \cref{ch09:fig-waterfill}: noise levels $N_i$, water at heights $\nu/\beta_i=8.5$ and $4.25$.) A quick sanity check: all cost on channel 1 would give $\frac12\log_2(1+10/3)=1.056<1.295$.
+\end{qa}
+
+\begin{qa}[Assignment-9.7\#383]{(Vector Gaussian channel) $Y=X+Z$ in $\R^3$, $\E\|X\|^2\le P$, $Z\sim N\big(0,K\big)$ with $K=\begin{psmallmatrix}1&0&1\\0&1&1\\1&1&2\end{psmallmatrix}$. Find the capacity (the answer may be surprising).}
+Plain-words picture. Three signals are sent and three readings are returned with noise $Z=(Z_1,Z_2,Z_3)$ whose covariance matrix is $K$ (the table of $\E Z_iZ_j$). A zero eigenvalue of $K$ means that some linear combination of the noise components has \emph{zero variance}, i.e.\ is exactly zero. That is possible if the noise components are linearly dependent, e.g.\ if the third sensor's error is always the sum of the first two errors, like three sensors measuring quantities tied by an exact constraint. The corresponding combination of the readings is noise-free, so a real number sent through it arrives exactly, which carries infinitely many bits. The strategy is to check whether $K$ is singular, find the noise-free direction and use it.
+
+\textbf{Observation: $K$ is singular.} The third row equals the sum of the first two ($\det K=0$; eigenvalues $0,1,3$). The null vector $a=(1,1,-1)/\sqrt3$ satisfies $Ka=0$, so $\Var(a^{\!\top}Z)=0$: almost surely
+\[
+Z_3=Z_1+Z_2 .
+\]
+Hence the combination $Y_1+Y_2-Y_3=X_1+X_2-X_3$ is received \emph{without any noise}. Choose, e.g., $X=(0,0,-x)$ with $x$ a real number to be communicated: the receiver reads $x$ exactly. A real number carries infinitely many bits, and any power $P>0$ is enough (the $x$ can live in $[-\sqrt P,\sqrt P]$). So
+\[
+\boxed{C=\infty\quad\text{for every }P>0 .}
+\]
+\textbf{Water-filling view.} In the eigenbasis of $K$, the parallel channels have noise variances $0,1,3$; the channel with $\sigma^2=0$ has capacity $\frac12\log(1+P_1/0)=\infty$ for any $P_1>0$. With a tiny independent perturbation $\epsilon$ of that eigen-direction the capacity would be $\frac12\log(1+P/\epsilon)\to\infty$ as $\epsilon\to0$, so the infinity is the limit of ordinary capacities, not an artefact. The lesson: capacity formulas require $\det K>0$; singular noise = noise-free subspace. Similar singularities occur for $\rho=-1$ in Assignment 9.1.
+
+\begin{example}[Approaching the singular case]
+If the noise-free direction is replaced by a tiny noise of variance $\varepsilon$, the capacity of that direction is $\frac12\log_2(1+P/\varepsilon)$. For $P=1$: $\varepsilon=10^{-2}$ gives $3.33$ bit, $10^{-6}$ gives $9.97$ bit, and every factor of $100$ in $\varepsilon$ adds $3.32$ bit, with no upper limit as $\varepsilon\to0$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.8\#384]{(Receding train) A train leaves the station at constant speed so the received signal is $Y_i=\frac1iX_i+Z_i$, $Z_i$ i.i.d.\ $N(0,N)$, with codeword constraint $\frac1n\sum_{i=1}^nx_i^2(w)\le P$ for every message $w\in\{1,\dots,2^{nR}\}$. Using Fano's inequality, show that $C=0$.}
+Plain-words picture. A source of sound or light moves away from the receiver, so the signal at time $i$ is attenuated by $1/i$ (power by $1/i^2$), while the noise level stays constant: the signal-to-noise ratio of symbol $i$ is $P_i/(i^2N)$. The constraint is on the average power over the block, so the sender may spend it unevenly, for instance most of it early. The \emph{capacity} $C$ is the largest rate $R$ (bits per symbol) for which the error probability can be made to vanish as the block length $n$ grows. Fano's inequality says that if the receiver decodes the message correctly with high probability then the information $I(W;Y^n)$ the outputs carry about the message $W$ must be at least about $nR$ bits. So it is enough to show that the total information the channel can ever carry, $\sum_i\frac12\log_2(1+P_i/i^2N)$, grows more slowly than $n$.
+
+\textbf{Fano.} Let $W$ be uniform on $2^{nR}$ messages with error probability $P_e^{(n)}\to0$. Then
+\[
+nR=H(W)\le I(W;Y^n)+1+P_e^{(n)}nR\ \Longrightarrow\ R\le\tfrac1nI(X^n;Y^n)+\epsilon_n,\qquad\epsilon_n=\tfrac1n+P_e^{(n)}R\to0 .
+\]
+\textbf{Bounding the information.} For the memoryless channel with independent noise,
+\[
+I(X^n;Y^n)=h(Y^n)-h(Z^n)\le\sum_i\big[h(Y_i)-h(Z_i)\big]\le\sum_{i=1}^n\tfrac12\log\Big(1+\frac{P_i}{i^2N}\Big),
+\]
+where $P_i=\E X_i^2$ (expectation over the uniformly chosen message) satisfies $\sum_iP_i\le nP$ by the codeword constraint, and where the Gaussian bound on $h(Y_i)$ was used.
+
+\emph{Uniform power would give a convergent sum:} for $P_i=P$, $\sum_i\frac12\log(1+\frac P{i^2N})\le\frac{P\log\mathrm e}{2N}\sum_i i^{-2}=\frac{\pi^2P\log \mathrm e}{12N}<\infty$, so $R\le O(1/n)+\epsilon_n\to0$. But the constraint is only on the \emph{average} over time, so the transmitter may concentrate energy on early symbols (when the train is close). We need a bound valid for every $\{P_i\}$. Fix an integer $K$ and split the sum:
+\begin{itemize}
+\item $i\le K$: first drop the factor $i^2\ge1$, then use the concavity of $\log(1+\cdot)$ (Jensen's inequality: the average of $\log(1+u_i)$ is at most $\log(1+\text{average of }u_i)$), so $\sum_{i\le K}\frac12\log(1+\frac{P_i}{i^2N})\le\sum_{i\le K}\frac12\log(1+\frac{P_i}{N})\le\frac K2\log\!\big(1+\frac{\sum_iP_i}{KN}\big)\le\frac K2\log\!\big(1+\frac{nP}{KN}\big)$;
+\item $i>K$: $\ln(1+x)\le x$ gives $\sum_{i>K}\frac{P_i\log\mathrm e}{2i^2N}\le\frac{\log\mathrm e}{2NK^2}\sum_iP_i\le\frac{nP\log\mathrm e}{2NK^2}$.
+\end{itemize}
+Dividing by $n$ and letting $n\to\infty$ at fixed $K$: the first term $\frac K{2n}\log(1+\frac{nP}{KN})\to0$ (logarithmic growth), the second equals $\frac{P\log\mathrm e}{2NK^2}$. Hence every achievable $R$ satisfies $R\le\frac{P\log\mathrm e}{2NK^2}$ for all $K$; letting $K\to\infty$, $R\le0$. Thus $C=0$. \hfill$\blacksquare$ (Choosing $K=\sqrt n$ gives $R\le O(\log n/\sqrt n)+\epsilon_n$.)
+
+\emph{Meaning.} The total information that can ever be extracted is limited by the finite energy captured: even the extreme strategy ``spend all energy $nP$ on the first symbol'' yields only $\frac12\log(1+nP/N)$ bits \emph{in total}, i.e.\ $\frac{\log n}{2n}\to0$ per symbol (\cref{ch09:fig-train}). The $1/i^2$ decay is like a source moving away in a medium with spherical spreading ($r^{-2}$ intensity); one needs a signal whose cumulative SNR diverges, which requires slower decay ($\sum_ii^{-2\alpha}=\infty$ iff $\alpha\le\frac12$).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_train}
+\caption{Bits per channel use for the receding train ($P=N=1$): the uniform-power rate ($\propto1/n$), the burst strategy (all energy in the first symbol, $\propto\log n/n$) and the upper bound with the split $K=\sqrt n$. All tend to zero.}\label{ch09:fig-train}\end{figure}
+
+\begin{example}[Numbers for $P=N=1$, $n=1000$]
+Uniform power ($P_i=1$): the total information is $\sum_{i\le1000}\frac12\log_2(1+i^{-2})=0.938$ bit, no more than it would be for $n\to\infty$, so the rate is $0.0009$ bit per symbol. Burst strategy (all the energy $nP=1000$ in symbol 1): $\frac12\log_2(1001)=4.98$ bit in total, a rate of $0.005$ bit per symbol. Both are tiny, and the first falls like $1/n$, the second like $\log n/n$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.9\#385]{(Additive noise channel with a point mass) $Y=X+Z$, $\E X^2\le P$, with $Z=0$ w.p.\ $\frac1{10}$ and $Z=Z^*\sim N(0,N)$ w.p.\ $\frac9{10}$. What is the capacity, and how would you signal to achieve it?}
+Plain-words picture. The noise is a mixture: with probability $0.1$ the reading is perfect ($Z=0$), and with probability $0.9$ it is Gaussian with variance $N$. Because the Gaussian part is \glossa{a continuous variable, it hits any given exact value with probability $0$}{A continuous random variable has a smooth density, so the chance that it equals one particular number is exactly zero, just as a dart thrown at a board never hits one prescribed mathematical point. Here the sender only uses a list of allowed values (grid points). A reading $Y=X+Z^*$ with Gaussian $Z^*$ essentially never lands exactly on a grid point, while a reading with $Z=0$ always does. So ``$Y$ is exactly a grid point'' is a perfect flag meaning ``this reading was noise-free''.}, so a reading that lands exactly on one of the points the sender chose can only be a perfect reading. The receiver can therefore tell which readings are noise-free and trust those completely (\cref{ch09:fig-atom}); a noise-free real number carries unbounded information, hence unbounded capacity. This is like a sensor that sometimes returns its exact value and flags it by landing on a grid.
+\begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{ch09_atom}
+\caption{Histogram of the received value $Y=X+Z$ (bin width $0.01$, $10^6$ samples) when $X$ is uniform on five points $-1,-0.5,0,0.5,1$ (red dotted lines) and $Z$ is zero with probability $0.1$, otherwise Gaussian with standard deviation $0.3$. The Gaussian parts form a smooth, overlapping bump; the noise-free readings pile up as narrow spikes exactly at the five points, where each spike carries probability $0.1/5=0.02$ per point.}\label{ch09:fig-atom}
+\end{figure}
+
+\textbf{$C=\infty$} (the ``pleasant surprise'').
+
+\textbf{Argument.} Let $\mathcal L=\{\ell_1,\dots,\ell_M\}\subset[-\sqrt P,\sqrt P]$ be $M$ distinct points and let $X$ be uniform on $\mathcal L$ (so $\E X^2\le P$). Let $E=\{Z=0\}$. If $E$ fails, $Y=x+Z^*$ has a continuous distribution, hence $\Pr\{Y\in\mathcal L\mid\text{not }E\}=0$; if $E$ occurs, $Y=X\in\mathcal L$. So the receiver can tell, almost surely, whether the noise vanished: $E=\{Y\in\mathcal L\}$ is a function of $Y$. Therefore
+\[
+I(X;Y)=I(X;Y,E)=I(X;E)+I(X;Y|E)=0+\tfrac1{10}H(X)+\tfrac9{10}I(X;X+Z^*)\ \ge\ \tfrac1{10}\log M ,
+\]
+since on $E$ the output equals the input exactly and $E\perp X$. As $M$ is arbitrary, $\sup I=\infty$, for every $P>0$ and every $N$ (for $P=0$ only one input value is allowed and nothing can be sent).
+
+\textbf{Signalling.} Use any very fine constellation (or a single real-valued ``analog'' symbol with infinitely many digits). The receiver declares an \emph{erasure} unless $Y\in\mathcal L$, in which case it decodes $\hat X=Y$ with certainty. Repeating the same symbol $n$ times, the probability that all $n$ transmissions are noisy is $0.9^n\to0$, so a single message from $M$ points is conveyed with $P_e\le0.9^n$. The channel is thus equivalent to an \emph{erasure channel} with erasure probability $0.9$ and infinite alphabet: $C=0.1\cdot\log M\to\infty$.
+
+\textbf{Lesson.} Capacity depends on the full noise \emph{law}, not just its variance (here $\Var Z=0.9N$). Any \glossa{atom}{An atom of a distribution is a single value that carries positive probability by itself (here $\Pr\{Z=0\}=\frac1{10}$), unlike a density, where every single value has probability zero. A distribution can be a mix of an atom and a smooth part, as here.} of the noise distribution (a single value with positive probability) that the continuous part avoids gives an exploitable ``noise-free'' event. It is a one-line proof that Gaussian-capacity formulas must not be applied to ``additive noise with finite variance'' blindly; note this is consistent with Assignment 8.6, which only says that Gaussian noise is the worst case \emph{for a Gaussian input}.
+
+\begin{example}[Numbers]
+With $M=1024$ points the guaranteed information is at least $0.1\log_21024=1$ bit per use, with $M=2^{20}$ it is $2$ bit, and so on without limit. With repetition, the probability that all $n$ transmissions were noisy is $0.9^n$: $0.9^{20}=0.12$, $0.9^{50}=0.0052$, $0.9^{100}=2.7\times10^{-5}$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-9.10\#386]{(Discrete input, continuous output) $\Pr\{X=1\}=p$, $\Pr\{X=0\}=1-p$, $Y=X+Z$ with $Z\sim\mathrm{Unif}[0,a]$ independent, $a>1$. (a) Compute $I(X;Y)=H(X)-H(X|Y)$. (b) Compute it as $h(Y)-h(Y|X)$. (c) Find the capacity.}
+Plain-words picture. A binary input $X\in\{0,1\}$ ($1$ with probability $p$) is read through noise that is uniformly distributed over $[0,a]$ with $a>1$ (like a quantised reading with a uniform, bounded error). The output $Y=X+Z$ then lies in $[0,a+1]$. A value of $y$ below $1$ can only come from $X=0$ and a value above $a$ can only come from $X=1$; in the middle strip $[1,a]$ both inputs are possible with the same likelihood, so the observation says nothing there. We compute the mutual information in two equivalent ways, $I=H(X)-H(X|Y)$ (what is left of the input uncertainty after seeing $Y$) and $I=h(Y)-h(Y|X)$ (output spread minus noise spread), then maximise over $p$.
+
+\textbf{Output density.} $f_Y(y)=\frac{1-p}a\mathbf 1_{[0,a]}(y)+\frac pa\mathbf 1_{[1,a+1]}(y)$: equal to $\frac{1-p}a$ on $[0,1)$ (only $X=0$ can produce it), to $\frac1a$ on $[1,a]$ (overlap), and to $\frac pa$ on $(a,a+1]$ (only $X=1$) (\cref{ch09:fig-unifnoise}).
+
+\textbf{(a)} On $[0,1)$ and $(a,a+1]$ the input is determined, $H(X|Y=y)=0$. On the overlap $[1,a]$ the \glossa{posterior}{The posterior probability $\Pr\{X=1|y\}$ is the probability of each input after the output $y$ has been seen (Bayes' rule: prior times likelihood, renormalised). In the overlap strip both inputs produce the density value $1/a$ (for $X=1$ weighted by $p$, for $X=0$ by $1-p$), so seeing $y$ there does not change the odds: the posterior equals the prior $p$, i.e.\ the observation is useless, like a thermometer reading that both a healthy and a sick patient give equally often.} is $\Pr\{X=1|y\}=\frac{p/a}{1/a}=p$, so $H(X|Y=y)=h_b(p)$ (the binary entropy $h_b(p)=-p\log p-(1-p)\log(1-p)$, logarithms to base $2$), and $\Pr\{Y\in[1,a]\}=\frac{a-1}a$. Thus $H(X|Y)=\frac{a-1}a h_b(p)$ and
+\[
+I(X;Y)=h_b(p)-\frac{a-1}ah_b(p)=\frac{h_b(p)}a .
+\]
+\textbf{(b)} $h(Y|X)=h(Z)=\log a$, and
+\[
+h(Y)=-\frac{1-p}a\log\frac{1-p}a-\frac{a-1}a\log\frac1a-\frac pa\log\frac pa=\log a+\frac{h_b(p)}a,
+\]
+so $I=h(Y)-h(Y|X)=h_b(p)/a$, agreeing with (a).
+
+\textbf{(c)} $C=\max_pI=\dfrac1a$ bit, attained at $p=\frac12$ (compare \cref{ch09:fig-unifnoise}, right).
+
+\emph{Interpretation.} This channel is equivalent to a \emph{binary erasure channel} with erasure probability $\frac{a-1}a$: when $Y$ falls outside the overlap region the input is revealed (probability $\frac1a$), otherwise $Y$ is uninformative because the posterior is unchanged. $C_{\rm BEC}=1-\frac{a-1}a=\frac1a$. For $a\le1$ the supports no longer overlap and $C=1$.
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch09_unifnoise}
+\caption{Left: output density for $a=2$, $p=\frac12$ and the contributions of $X=0$ and $X=1$; the shaded overlap carries no information. Right: $I(X;Y)=h_b(p)/a$ for $a=1.5,2,4$; the maximum is $1/a$ at $p=\frac12$.}\label{ch09:fig-unifnoise}\end{figure}
+
+\begin{example}[Numbers]
+$a=2$: half of the outputs fall in the ambiguous strip $[1,2]$, so the channel acts as a binary erasure channel that erases half of the readings and $C=\frac12$ bit (at $p=\frac12$). For $a=1.5$, $C=\frac1{1.5}=0.667$ bit; for $a=4$, $C=0.25$ bit. E.g.\ with $a=2$ a reading $y=0.4$ means $X=0$, $y=2.6$ means $X=1$ and $y=1.4$ tells nothing.
+\end{example}
+\end{qa}
+
+\section{Rate--distortion theory and quantisation}
+
+\begin{qa}[Assignment-10.1\#387]{For a source $X$ on a finite alphabet with a distortion measure $d(x,\hat x)$ that is finite everywhere, the rate--distortion function is $R(D)=\min_{P_{\hat X|X}:\,\E d(X,\hat X)\le D}I(X;\hat X)$, which is nonincreasing and convex in $D$. Deduce that $R(D)$ is strictly decreasing until it reaches zero.}
+Plain-words picture. Lossy compression: a source (say, a quantised velocity probe signal with a finite set of possible values) is to be described with as few bits per sample as possible, if the reconstruction $\hat X$ is allowed to differ from $X$ on average by an amount $\E d(X,\hat X)\le D$, where $d$ is a distortion measure (squared error for velocities; Hamming, i.e.\ $0$ if equal and $1$ if different, for labels). $R(D)$ is the smallest number of bits per sample that suffices; mathematically it is the smallest mutual information $I(X;\hat X)$ (the number of bits $\hat X$ carries about $X$) over all random mappings $X\to\hat X$ that meet the distortion budget. It is nonincreasing (a looser budget can only help) and convex (the curve lies below the chord joining any two of its points). The claim: it decreases \emph{strictly} until it reaches $0$, so a tolerance of extra distortion always saves bits, until no bits are needed at all. Strategy: find the distortion $D^*$ at which $R$ first reaches zero, then show that a flat piece before $D^*$ would contradict convexity.
+
+\textbf{Setup.} $R(D)=\min_{P_{\hat X|X}:\,\E d(X,\hat X)\le D}I(X;\hat X)$. Let $D^*=\min_{\hat x}\E d(X,\hat x)$. Then (i) $R(D)=0$ for $D\ge D^*$: send the constant $\hat x^*$, which gives $I=0$ and distortion $D^*$; (ii) $R(D)>0$ for $D<D^*$: $I=0$ means $\hat X\perp X$ and then $\E d=\sum_{\hat x}P(\hat x)\E d(X,\hat x)\ge D^*$.
+
+\textbf{Claim.} $R$ is strictly decreasing on $[0,D^*]$.
+
+\emph{Proof.} Suppose $0\le D_1<D_2\le D^*$ with $R(D_1)\le R(D_2)$; by monotonicity $R(D_1)=R(D_2)=:r$. Since $R(D_2)=r$ and $R(D)>0$ for $D<D^*$ while $R(D^*)=0$, either $D_2=D^*$ and $r=0$, contradicting $R(D_1)>0$ ($D_1<D^*$), or $D_2<D^*$ and $r>0$. In the second case write $D_2$ as a convex combination of $D_1<D_2<D^*$: $D_2=\lambda D_1+(1-\lambda)D^*$, $\lambda=\frac{D^*-D_2}{D^*-D_1}\in(0,1)$. Convexity gives
+\[
+R(D_2)\le\lambda R(D_1)+(1-\lambda)R(D^*)=\lambda r<r,
+\]
+contradicting $R(D_2)=r$. \hfill$\blacksquare$
+
+\textbf{Geometry.} A convex nonincreasing function cannot have a flat stretch ($R(D_1)=R(D_2)=r>0$) and still reach $0$ later: the chord from $(D_1,r)$ to $(D^*,0)$ passes strictly \emph{below} the point $(D_2,r)$, whereas convexity forces the graph to lie on or below every chord (as the dotted chord in \cref{ch09:fig-rd-binary} lies above the curve). Consequence: the trade-off is strict: every extra unit of tolerated distortion strictly saves bits (and every bit saved costs strictly more distortion) until $D^*$, after which nothing more can be saved. Here $d(x,x)=0$ is assumed, so that $D=0$ is feasible. (The original proof first derived $R=r$ on $[D_1,D_2]$ and then contradicted it; the argument above is the same idea, shortened. It also needs $R(D^*)=0$, shown in (i).)
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_rd_binary}
+\caption{$R(D)$ for $X\sim\mathrm{Ber}(1/2)$: Hamming distortion (dashed) and the one-sided infinite-distortion measure of Assignment 10.6 (solid). The dotted chord between two points of the Hamming curve lies above the curve (convexity).}\label{ch09:fig-rd-binary}\end{figure}
+
+\begin{example}[Fair coin, Hamming distortion]
+Here $R(D)=1-h_b(D)$ for $D\le\frac12$ and $D^*=\frac12$ (always guess $0$, wrong half the time). Values: $R(0)=1$, $R(0.11)=0.500$, $R(0.25)=0.189$, $R(0.5)=0$: strictly decreasing. Allowing $11\%$ of the bits to be wrong saves half of the bits.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.2\#388]{For a fixed source law $P_X$ on a finite alphabet and a distortion measure $d(x,y)$, let $S(D)=\min_{P_{Y|X}:\E d(X,Y)\le D}I(X;Y)$ be the minimum mutual information over all test channels with expected distortion at most $D$. Prove that $S(D)$ is nonincreasing and convex in $D$.}
+Plain-words picture. A \emph{test channel} is a (possibly random) rule $P_{Y|X}$ that turns each source value $x$ into a reproduction $y$ (it is a thought device that describes the compression, not a physical channel). Each such rule has an expected distortion $\E d(X,Y)$ and costs $I(X;Y)$ bits per sample (mutual information is the number of bits $Y$ carries about $X$). $S(D)$ is the smallest cost within a distortion budget $D$. Monotonicity is obvious (a bigger budget allows more rules). Convexity means: if you can reach $(D_1,S_1)$ and $(D_2,S_2)$, then mixing the two rules (use rule 1 with probability $\lambda$, rule 2 with probability $1-\lambda$) reaches distortion $\lambda D_1+(1-\lambda)D_2$ at a cost that is no more than $\lambda S_1+(1-\lambda)S_2$. Strategy: show that the distortion is linear in the rule but the cost is convex in the rule.
+
+\textbf{Non-increasing.} If $D_1<D_2$ then the feasible set at $D_1$, $\mathcal F(D_1)=\{P_{Y|X}:\E d\le D_1\}$, is contained in $\mathcal F(D_2)$ (no assumption $d\ge0$ is needed). A minimum over a larger set cannot be larger: $S(D_2)\le S(D_1)$. (The minimum exists since $\mathcal F(D)$ is compact for finite alphabets and $I$ is continuous.)
+
+\textbf{Convex.} Two ingredients.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{The distortion is linear in the channel.} For $W_\lambda=\lambda W_1+(1-\lambda)W_2$ and fixed $P_X$, $\E_{W_\lambda}d=\lambda\E_{W_1}d+(1-\lambda)\E_{W_2}d$. So if $W_j\in\mathcal F(D_j)$ then $W_\lambda\in\mathcal F(\lambda D_1+(1-\lambda)D_2)$.
+\item \emph{$I(X;Y)$ is convex in the channel for fixed $P_X$.} Write $I=D(P_XW\,\|\,P_X\otimes P_Y)$, where $P_Y=P_XW$. Both arguments of the divergence are \emph{affine} in $W$, and the relative entropy $D(\cdot\|\cdot)$ is \glossa{jointly convex}{Relative entropy $D(P\|Q)=\sum_xP(x)\log\frac{P(x)}{Q(x)}$ measures how different $P$ is from $Q$. ``Jointly convex'' means that if both $P$ and $Q$ are replaced by the same mixture, $\lambda P_1+(1-\lambda)P_2$ and $\lambda Q_1+(1-\lambda)Q_2$, then $D$ of the mixtures is at most $\lambda D(P_1\|Q_1)+(1-\lambda)D(P_2\|Q_2)$. It is the two-argument version of ``a bowl-shaped function lies below its chords'', and it follows from the log-sum inequality, a one-line consequence of Jensen's inequality.} (log-sum inequality). Hence $I(P_X,W_\lambda)\le\lambda I(P_X,W_1)+(1-\lambda)I(P_X,W_2)$.
+\end{enumerate}
+Take $W_1,W_2$ optimal for $D_1,D_2$ (so $I(P_X,W_j)=S(D_j)$). Then
+\[
+S(\lambda D_1+(1-\lambda)D_2)\le I(P_X,W_\lambda)\le\lambda S(D_1)+(1-\lambda)S(D_2).\qquad\blacksquare
+\]
+\begin{corrnote}The original solution tried to finish with ``$I(X;Y)=H(X)-H(X|Y)\le H(X)-[\lambda H(Y_1|X)+\dots]$'', which mixes $H(X|Y)$ with $H(Y|X)$ and is not a valid chain of inequalities; the correct tool is convexity of $I$ in the channel as above.\end{corrnote}
+\emph{Time-sharing interpretation:} use code 1 for a fraction $\lambda$ of the time and code 2 for the rest; rates and distortions average, so the achievable region is convex, and the minimum rate $S(D)$ must lie below the time-sharing line.
+
+\begin{example}[Fair coin, Hamming distortion]
+Points $(D,R)=(0,1)$ (describe every bit) and $(\frac12,0)$ (describe nothing) can be mixed: time-sharing at $D=0.11$ would cost $1-2(0.11)=0.78$ bit, but the best test channel reaches $D=0.11$ with only $1-h_b(0.11)=0.50$ bit. The true curve lies well below the chord, as convexity says it must.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.3\#389]{(One-bit quantiser of a Gaussian) $X\sim N(0,\sigma^2)$, squared error, no block coding. Show the optimal reproduction points are $\pm\sqrt{2/\pi}\,\sigma$ and the distortion is $\frac{\pi-2}\pi\sigma^2$. Compare with the bound $D=\sigma^22^{-2R}$ at $R=1$.}
+Plain-words picture. A scalar quantiser stores one velocity sample at a time using $1$ bit: it only records whether $X>0$ or $X<0$, and reconstructs the value as $+a$ or $-a$. The distortion is the mean squared error $\E(X-\hat X)^2$. Two conditions fix the best quantiser: each reconstruction level should be the mean (centroid) of the values mapped to it, and the decision threshold should lie midway between levels (the nearest-level rule). By symmetry the threshold is $0$ and the levels are $\pm a$; we choose $a$ to minimise the error. For comparison, information theory gives the best possible performance of \emph{any} scheme at $R$ bits per sample, for a Gaussian source of variance $\sigma^2$ and squared error: $D(R)=\sigma^2 2^{-2R}$ (each extra bit divides the mean square error by $4$, i.e.\ gains $6.02$ dB).
+
+\textbf{Optimality conditions.} For a 2-level quantiser with points $y_1<y_2$ the optimal decision threshold is the midpoint (nearest-neighbour rule) and the optimal points are the centroids of their cells (Lloyd--Max, Assignment 10.4). By symmetry look for $y=\pm a$ with threshold $0$ (the Gaussian density is log-concave, for which the Lloyd--Max stationary point is unique, so the symmetric solution is the global optimum).
+
+\textbf{Distortion.} $Y=a\,\mathrm{sgn}(X)$:
+\[
+D(a)=\E(X-a\,\mathrm{sgn}X)^2=\E X^2-2a\E|X|+a^2=\sigma^2-2a\sigma\sqrt{\tfrac2\pi}+a^2,
+\]
+using $\E|X|=\sigma\sqrt{2/\pi}$. $D'(a)=0\Rightarrow a^*=\sigma\sqrt{2/\pi}=0.798\sigma$ (the centroid $\E[X|X>0]$). Then
+\[
+D^*=\sigma^2-\tfrac2\pi\sigma^2=\frac{\pi-2}\pi\sigma^2=0.3634\,\sigma^2 .
+\]
+\textbf{Comparison.} The Shannon bound at $R=1$ bit is $D(R)=\sigma^22^{-2}=0.25\sigma^2$, so the scalar quantiser is $10\log_{10}(0.3634/0.25)=1.62$ \glossa{dB}{The decibel compares two powers on a logarithmic scale: a ratio $r$ of mean square errors is $10\log_{10}r$ dB. A factor $2$ is $3.01$ dB, a factor $4$ is $6.02$ dB (so one extra bit, which divides the error by $4$, is worth $6.02$ dB). Here the quantiser's error is $0.3634/0.25=1.45$ times the ideal one, i.e.\ $1.62$ dB, and $\frac12\log_21.45=0.27$ bit is the same gap expressed in bits.} (or $0.27$ bit) worse. Equivalently, to reach $D=0.3634\sigma^2$ the information-theoretic minimum is only $\frac12\log_2(1/0.3634)=0.73$ bit. The gap is the price of coding one sample at a time (no block/vector quantisation); with variable-length (entropy) coding of the quantiser output it shrinks to $\approx0.25$ bit ($1.53$ dB) at high rate (a known high-resolution result, quoted from memory), and it vanishes only with infinite-dimensional (block) quantisers, the so-called space-filling gain. \Cref{ch09:fig-quant} (right) shows the optimum fixed-rate scalar quantisers for $R=1,\dots,5$ bits following $2^{-2R}$ at a constant offset ($0.3634,0.1175,0.0345,0.0095,\dots$).
+
+\begin{example}[Individual samples]
+$\sigma=1$, levels $\pm0.798$: the sample $x=1.0$ is stored as $0.798$ (absolute error $0.20$), $x=0.1$ as $0.798$ (absolute error $0.70$), $x=-2.0$ as $-0.798$ (absolute error $1.20$). The mean \emph{square} error over the whole distribution is $0.3634$, against $0.25$ for the ideal vector quantiser.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.4\#390]{(Lloyd--Max) Let $X$ have density $f_X$ and be quantised to $L$ levels to minimise $\E(X-\hat X)^2$. Given representatives $\mu_1^{k-1},\dots,\mu_L^{k-1}$, solve the two steps of the iteration: identify the cells $A_i^k$, and the new representatives $\mu_i^k$.}
+Plain-words picture. We want $L$ representative values for a variable with PDF $f_X$ so that replacing each sample by its nearest representative gives the smallest mean square error. The algorithm alternates two simple steps, each of which cannot make the error worse: (1) with the representatives fixed, assign every $x$ to its nearest representative, which splits the line into intervals separated at midpoints; (2) with the intervals fixed, move each representative to the centre of mass of the probability in its interval (the mean of $X$ conditioned on lying in the interval, the centroid), since the mean minimises squared error. It is the same as the $k$-means clustering algorithm, with the PDF replacing a data cloud. \Cref{ch09:fig-quant} (middle) shows it converging.
+
+\textbf{Step 1 (partition for fixed points: nearest neighbour).} For squared error, each $x$ should be mapped to the closest representative:
+\[
+A_i^k=\{x:|x-\mu_i^{k-1}|\le|x-\mu_j^{k-1}|\ \forall j\}.
+\]
+Ordering $\mu_1^{k-1}<\dots<\mu_L^{k-1}$ the cells are intervals $(b_{i-1}^k,b_i^k]$ with boundaries at the midpoints $b_i^k=\frac12(\mu_i^{k-1}+\mu_{i+1}^{k-1})$, $b_0=-\infty,b_L=\infty$.
+
+\textbf{Step 2 (points for fixed partition: centroid).} Within cell $A$, minimise $\int_A(x-\mu)^2f_X\dd x$: setting the derivative $-2\int_A(x-\mu)f_X\dd x$ to zero,
+\[
+\mu_i^k=\E[X|X\in A_i^k]=\frac{\int_{b_{i-1}^k}^{b_i^k}xf_X(x)\dd x}{\int_{b_{i-1}^k}^{b_i^k}f_X(x)\dd x}.
+\]
+(The distortion is a convex quadratic in $\mu$, so this is the unique minimiser.)
+
+\textbf{Convergence.} Each step cannot increase the distortion $D_k=\E(X-\hat X_k)^2$: step 1 optimises the encoder, step 2 the decoder, so $D_k$ is nonincreasing and bounded below by $0$; it converges to a stationary point (a local minimum in general). For \glossa{log-concave}{A density $f$ is log-concave if $\ln f$ is a concave function, i.e.\ the graph of $\ln f$ is cap-shaped with no second hump. The Gaussian ($\ln f=-x^2/2+\text{const}$), the Laplace density and the uniform density on an interval all have this property, whereas a mixture of two well-separated bumps does not. For log-concave densities the Lloyd--Max conditions have only one solution (a known result, quoted from memory), so the iteration cannot get stuck in a worse local optimum.} $f_X$ (Gaussian, Laplace, uniform) the fixed point is unique, so the iteration converges to the global optimum regardless of the initialisation. This is exactly the $k$-means algorithm applied to a distribution (the sample version replaces integrals by averages). For $X\sim N(0,1)$, centroids are explicit: $\E[X|a<X\le b]=\frac{\phi(a)-\phi(b)}{\Phi(b)-\Phi(a)}$.
+
+\textbf{Example.} Gaussian, $L=4$: converges from various initialisations to $\mu=\pm0.4528,\pm1.5104$ with $D=0.1175\sigma^2$ (\cref{ch09:fig-quant}, middle).
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{ch09_quant}
+\caption{Left: the optimal $1$-bit quantiser of $N(0,1)$ (red dashed: $\pm\sqrt{2/\pi}$, blue: decision threshold). Middle: Lloyd--Max iteration for $L=4$ from three different initial sets of points; distortion falls monotonically (after the first step) to the dotted line $0.1175$. Right: minimum fixed-rate scalar distortion for $L=2^R$ levels (dots) against the Shannon bound $2^{-2R}$ (line).}\label{ch09:fig-quant}\end{figure}
+
+\begin{example}[Two levels, bad start]
+$X\sim N(0,1)$, $L=2$, start at $\mu=(-0.5,\,2)$. Midpoint $0.75$, error $0.594$. New centroids: $E[X|X<0.75]=-0.389$, $E[X|X>0.75]=1.329$, midpoint $0.47$, error $0.439$. Next: $(-0.525,1.119)$, error $0.395$; then $0.376,0.369,0.365,\dots\to0.3634$, the symmetric solution $\pm0.798$ of Assignment 10.3. The error decreases at every step.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.5\#391]{Show that for $x,y\in[0,1]$ and $m\ge0$, $(1-xy)^m\le1-y+\mathrm e^{-mx}$.}
+Plain-words picture. The inequality is a bookkeeping tool of random coding: if each of $m$ independent random codewords has probability $xy$ of falling inside a bad set, the probability that none of them does is $(1-xy)^m$. The bound says this ``none'' probability is at most the sum of two simple terms. The proof has two steps: first replace $(1-u)^m$ by the exponential $\mathrm e^{-mu}$, which is always larger because $1-u\le\mathrm e^{-u}$; then show the resulting exponential expression is at most $1-y+\mathrm e^{-mx}$ by a concavity argument on $[0,1]$ (\cref{ch09:fig-ineq}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_ineq}
+\caption{Left-hand side $(1-xy)^m$ (solid) and right-hand side $1-y+\mathrm e^{-mx}$ (dashed) as functions of $y\in[0,1]$ for $m=10$ and $x=0.1$ (red), $0.3$ (blue), $0.6$ (black). The dashed curve is above the solid one for every $y$; the gap is smallest near $y=1$, where it equals $\mathrm e^{-mx}-(1-x)^m$ (for $x=0.1$ it is $0.019$).}\label{ch09:fig-ineq}
+\end{figure}
+
+\textbf{Step 1.} Since $1-u\le\mathrm e^{-u}$ for all real $u$ and $0\le1-xy\le1$, raising to the power $m\ge0$ preserves the inequality:
+\[
+(1-xy)^m\le\mathrm e^{-mxy}.
+\]
+\textbf{Step 2.} It remains to prove $\mathrm e^{-mxy}\le1-y+\mathrm e^{-mx}$. Fix $x,m$ and set $g(y)=1-y+\mathrm e^{-mx}-\mathrm e^{-mxy}$ on $[0,1]$. Then
+\[
+g'(y)=-1+mx\mathrm e^{-mxy},\qquad g''(y)=-(mx)^2\mathrm e^{-mxy}\le0,
+\]
+so $g$ is \emph{concave}. Its endpoint values are $g(0)=\mathrm e^{-mx}\ge0$ and $g(1)=1-1+\mathrm e^{-mx}-\mathrm e^{-mx}=0$. A concave function that is nonnegative at both endpoints is nonnegative on the whole interval (it lies above the chord). Hence $g\ge0$, which together with Step 1 proves $(1-xy)^m\le\mathrm e^{-mxy}\le1-y+\mathrm e^{-mx}$. \hfill$\blacksquare$
+
+\begin{corrnote}The original solution computed $g''(y)=+m^2x^2\mathrm e^{-mxy}$ and called the function convex; the sign is wrong ($\frac{\dd}{\dd y}[mx\mathrm e^{-mxy}]=-m^2x^2\mathrm e^{-mxy}$). The conclusion survives because a \emph{concave} function nonnegative at the endpoints is nonnegative inside (for a convex function the endpoint argument would not work, since a convex function can dip below $0$ between nonnegative endpoints).\end{corrnote}
+\textbf{Alternative proof for integer $m\ge1$.} $y\mapsto(1-xy)^m$ is convex, hence lies below its chord: $(1-xy)^m\le(1-y)\cdot1+y(1-x)^m\le1-y+\mathrm e^{-mx}$ (using $(1-x)^m\le\mathrm e^{-mx}$ and $y\le1$).
+
+\textbf{Use.} The inequality bounds the probability that \emph{none} of $m$ independent codewords falls in a set of probability $xy$: $(1-xy)^m$. Schematically, in Feinstein/Shannon-type random-coding proofs one takes $y=\Pr\{\text{the received word is ``good''}\}$ and $x=$ the probability that one random codeword is confusable with the transmitted one given a good output; the inequality then splits the error bound into a ``bad output'' part ($\le1-y$) and a ``good output'' part that is exponentially small, $\le\mathrm e^{-mx}$, as soon as the number of codewords satisfies $m\,x\gg1$.
+
+\begin{example}[Numbers]
+$m=10$, $x=0.3$, $y=0.5$: left side $(1-0.15)^{10}=0.197$; right side $1-0.5+\mathrm e^{-3}=0.550$. At $y=1$: $(0.7)^{10}=0.0282\le\mathrm e^{-3}=0.0498$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.6\#392]{For a fair-coin source $X\sim\mathrm{Ber}(\frac12)$ with reproduction $\hat X\in\{0,1\}$ and distortion $d(x,\hat x)=0$ if $x=\hat x$, $d(1,0)=1$, $d(0,1)=\infty$, find the rate--distortion function $S(D)=\min_{P_{\hat X|X}:\E d\le D}I(X;\hat X)$.}
+Plain-words picture. A fair-coin source is compressed to a reproduction, but errors are not symmetric: calling a $1$ a $0$ costs $1$ unit, calling a $0$ a $1$ is forbidden (infinite cost), like a safety sensor that may miss an alarm (a $1$ read as $0$ is a tolerated error) but is not allowed to raise a false alarm. Since the expected distortion has to be finite, a $0$ must always be reproduced as $0$, so only $1\to0$ errors with some probability $q$ can occur; this is a Z-channel (every $0$ survives, a $1$ is lost with probability $q$) and the mutual information of this \emph{test channel} (a thought-device describing a compression scheme) is the rate. Using the largest permitted $q$ (a larger $q$ means fewer bits) gives the optimum. The rate counts how many bits per sample the receiver needs to know about $X$.
+
+\textbf{Constraint.} $\E d<\infty$ requires $\Pr\{\hat X=1|X=0\}=0$: a $0$ must always be reproduced as $0$. Let $\Pr\{\hat X=0|X=1\}=q$. The test channel is a Z-channel (cf.\ Assignment 7.10). Then $\E d=\frac12q\le D$.
+
+\textbf{Mutual information.} $\Pr\{\hat X=0\}=\frac12+\frac q2$, $\Pr\{\hat X=1\}=\frac{1-q}2$. Since $H(\hat X|X)=\frac12h_b(q)$,
+\[
+I(X;\hat X)=h_b\!\Big(\frac{1-q}2\Big)-\frac12h_b(q).
+\]
+This decreases in $q$ (more noise, less information; it is $0$ at $q=1$), so the optimum uses the maximal admissible $q=2D$ ($0\le D\le\frac12$). Equivalently, via the \glossa{backward channel}{The test channel runs forward from the source $X$ to the reproduction $\hat X$. The backward channel runs the other way: given the reproduction $\hat X$, it describes the conditional law of the source, $\Pr\{X|\hat X\}$. Mutual information is symmetric, $I(X;\hat X)=H(X)-H(X|\hat X)=H(\hat X)-H(\hat X|X)$, so one may compute it from whichever direction is easier. Here: if the reproduction is $1$ the source was certainly $1$; if it is $0$ the source was $0$ or (less often) $1$.}: $\Pr\{X=1|\hat X=0\}=\frac{q/2}{1/2+q/2}=\frac{2D}{1+2D}$, $H(X|\hat X)=(\frac12+D)h_b\big(\frac{2D}{1+2D}\big)$ and $H(X|\hat X=1)=0$. Both give
+\[
+\boxed{S(D)=1-\Big(\tfrac12+D\Big)h_b\!\Big(\frac{2D}{1+2D}\Big)=1-\tfrac12(1+2D)\log(1+2D)+D\log(2D),\ \ 0\le D\le\tfrac12,}
+\]
+and $S(D)=0$ for $D\ge\frac12$ (always output $0$: distortion $\frac12\cdot1=\frac12$). I verified numerically that the two forms $h_b(\frac{1-2D}2)-\frac12h_b(2D)$ and $1-(\frac12+D)h_b(\frac{2D}{1+2D})$ coincide (e.g.\ $D=0.25$: $0.3113$ bit).
+
+\emph{Comparison with Hamming distortion} ($1-h_b(D)$, which would be $0.189$ at $D=0.25$): the asymmetric measure is more demanding, since errors $0\to1$ are forbidden, so the rate is larger at every $D\in(0,\frac12)$ (\cref{ch09:fig-rd-binary}). Also $D^*=\min_{\hat x}\E d=\frac12$ (reproduce everything as $0$), in line with the picture of Assignment 10.1 (there $d$ was finite everywhere; here $d(0,1)=\infty$ but $R(D)$ is still strictly decreasing on $[0,\frac12]$, as the formula shows).
+\end{qa}
+
+\begin{qa}[Assignment-10.7\#393]{(Binary source, asymmetric distortion) For $X\sim\mathrm{Ber}(\frac12)$, $d=\begin{psmallmatrix}0&a\\b&0\end{psmallmatrix}$ (rows $x$, columns $\hat x$) and a fixed test channel $p_{01}=\Pr\{\hat X=1|X=0\}$, $p_{10}=\Pr\{\hat X=0|X=1\}$, evaluate $D$ and $I(X;\hat X)$.}
+Plain-words picture. Same set-up with a general asymmetric cost: reading a $0$ as $1$ costs $a$, reading a $1$ as $0$ costs $b$. A test channel is specified by the two error probabilities $p_{01},p_{10}$. We just need two formulas: the average cost (probability-weighted costs) and the mutual information $I(X;\hat X)=H(\hat X)-H(\hat X|X)$, where $H(\hat X)$ is the entropy of the reproduction and $H(\hat X|X)$ the entropy that remains once the source value is known.
+
+\textbf{Distortion.} $d(0,1)=a$ and $d(1,0)=b$, so $D=\frac12ap_{01}+\frac12bp_{10}$.
+
+\textbf{Mutual information.} $\Pr\{\hat X=1\}=\frac{1-p_{10}+p_{01}}2=:s$ and $H(\hat X|X)=\frac12h_b(p_{01})+\frac12h_b(p_{10})$, therefore
+\[
+I(X;\hat X)=h_b\!\Big(\frac{1+p_{01}-p_{10}}2\Big)-\tfrac12h_b(p_{01})-\tfrac12h_b(p_{10}).
+\]
+Equivalently, via $H(X)-H(X|\hat X)$ with the posteriors $\Pr\{X=1|\hat X=0\}=\frac{p_{10}}{1-p_{01}+p_{10}}$ and $\Pr\{X=0|\hat X=1\}=\frac{p_{01}}{1+p_{01}-p_{10}}$:
+\[
+I=1-\frac{1-p_{01}+p_{10}}2h_b\!\Big(\frac{p_{10}}{1-p_{01}+p_{10}}\Big)-\frac{1+p_{01}-p_{10}}2h_b\!\Big(\frac{p_{01}}{1+p_{01}-p_{10}}\Big).
+\]
+(The two forms agree; e.g.\ for $p_{01}=0.2,p_{10}=0.1$ both give $0.3973$ bit.) The rate--distortion function at an allowed average distortion $D_0$ is the minimum of this over all $(p_{01},p_{10})$ with $\frac12ap_{01}+\frac12bp_{10}\le D_0$; it has no closed form in general, but the case $a\to\infty$ reduces to Assignment 10.6 and $a=b=1$ to the Hamming case $1-h_b(D)$ ($p_{01}=p_{10}=D$).
+
+\begin{example}[Costs and rate]
+$a=1$, $b=2$, $p_{01}=0.2$, $p_{10}=0.1$: $D=\frac12\cdot1\cdot0.2+\frac12\cdot2\cdot0.1=0.2$, and $I=0.397$ bit per sample; with $a=b=1$ and $p_{01}=p_{10}=0.11$ one gets the symmetric point $D=0.11$, $I=1-h_b(0.11)=0.50$ bit.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.8\#394]{A source $X$ is uniform on $\{1,\dots,m\}$ and is reproduced as $\hat X\in\{1,\dots,m\}$ with Hamming distortion $d(x,\hat x)=\mathbf 1\{x\ne\hat x\}$. Find the rate--distortion function $R(D)=\min_{\E d\le D}I(X;\hat X)$.}
+Plain-words picture. The source is a uniform symbol from an alphabet of $m$ equally likely letters (for DNA, $m=4$), and we only care about the fraction of letters that are wrong (Hamming distortion). Two steps: a lower bound valid for any scheme from \glossa{Fano's inequality}{Fano's inequality bounds the leftover uncertainty about $X$ after you have seen its estimate $\hat X$, in terms of how often the estimate is wrong: if $P_e=\Pr\{X\ne\hat X\}$ and $X$ takes $m$ values, then $H(X|\hat X)\le h_b(P_e)+P_e\log(m-1)$. The right side is the cost of saying ``was there an error?'' ($h_b(P_e)$ bits) plus, if there was one, ``which of the other $m-1$ letters was it?'' ($\log(m-1)$ bits). Few errors therefore mean little leftover uncertainty.} (if the fraction of errors is $D$, the leftover uncertainty about $X$ given $\hat X$ is at most the entropy $h_b(D)+D\log(m-1)$ of ``whether an error occurred and, if so, which of the other letters'') and a scheme that meets it (a backward channel that is symmetric among wrong letters). The rate is the source entropy $\log_2m$ minus this leftover uncertainty.
+
+\textbf{Result.}
+\[
+\boxed{R(D)=\log m-h_b(D)-D\log(m-1),\ \ 0\le D\le1-\tfrac1m;\qquad R(D)=0,\ \ D>1-\tfrac1m,}
+\]
+equivalently $\log m+(1-D)\log(1-D)+D\log\frac D{m-1}$.
+
+\textbf{Lower bound (Fano).} For any test channel with $\Pr\{X\ne\hat X\}=P_e\le D$, $I(X;\hat X)=\log m-H(X|\hat X)$ and Fano's inequality gives $H(X|\hat X)\le h_b(P_e)+P_e\log(m-1)$. The function $\phi(t)=h_b(t)+t\log(m-1)$ is increasing for $t\le1-\frac1m$ (its derivative $\log\frac{(1-t)(m-1)}t\ge0$ iff $t\le1-1/m$), so $H(X|\hat X)\le\phi(D)$ and $R(D)\ge\log m-\phi(D)$.
+
+\textbf{Achievability (equality in Fano).} Take the backward test channel: $\hat X$ uniform, and $X=\hat X$ w.p.\ $1-D$, otherwise uniform over the other $m-1$ values. By symmetry $X$ is then uniform (the correct source law), $P_e=D$, and $H(X|\hat X)=h_b(D)+D\log(m-1)$ exactly. So the bound is tight. At $D=1-\frac1m$ the rate is $0$ ($\hat X$ independent of $X$, guessing is right $1/m$ of the time).
+
+\textbf{Checks.} $m=2$: $R=1-h_b(D)$. $D=0$: $R=\log m$ (lossless). The rate is the source entropy minus the entropy of the \emph{noise} $h_b(D)+D\log(m-1)$ of the backward channel, an $m$-ary symmetric channel (\cref{ch09:fig-rd-more}, left). Example: $m=4$, $D=0.3$: $R=2-0.8813-0.3\cdot1.585=0.643$ bit.
+
+\begin{example}[DNA]
+$m=4$ letters: lossless coding needs $\log_24=2$ bits per base. Accepting that $10\%$ of the bases are wrong reduces this to $R=2-h_b(0.1)-0.1\log_23=2-0.469-0.158=1.373$ bit; $D=0.3$ gives $0.643$ bit; and $D=0.75$ (pure guessing) gives $0$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.9\#395]{(Erasure distortion) $X\sim\mathrm{Ber}(p)$ (with $\Pr\{X=1\}=p$), reproduction alphabet $\{0,1,\mathrm e\}$, $d(x,\hat x)=0$ if $\hat x=x$, $1$ if $\hat x=\mathrm e$, $\infty$ otherwise. Find $R(D)$.}
+Plain-words picture. The reproduction may say ``erased'' (symbol $\mathrm e$) at cost $1$, but a wrong $0\leftrightarrow1$ is forbidden. So each symbol is either reproduced exactly or flagged as unknown, and the distortion $D$ is simply the fraction of symbols erased; the rate is the information the receiver still receives about the unerased ones. The compressor may erase $0$s and $1$s with different probabilities (for a rare symbol it pays to erase it more often, since a $1$ that survives costs many bits to describe); this freedom is limited because the erasure probability of each symbol type cannot exceed $1$. The result is the compression analogue of the erasure channel.
+
+\textbf{Structure.} Finite distortion forbids $0\leftrightarrow1$ errors: each symbol is either reproduced exactly or erased. Let $\epsilon_0=\Pr\{\hat X=\mathrm e|X=0\}$, $\epsilon_1=\Pr\{\hat X=\mathrm e|X=1\}$. Then
+\[
+D=(1-p)\epsilon_0+p\epsilon_1=\Pr\{\hat X=\mathrm e\}.
+\]
+Given $\hat X\in\{0,1\}$ the source symbol is known, so $H(X|\hat X)=D\,h_b(q)$ with $q=\Pr\{X=1|\hat X=\mathrm e\}=p\epsilon_1/D$ and
+\[
+I(X;\hat X)=h_b(p)-D\,h_b(q).
+\]
+\textbf{Minimising over the test channel.} For given $D$ the rate $h_b(p)-D\,h_b(q)$ is smallest when $h_b(q)$ is largest, so we want $q$ as close to $\frac12$ as the constraints $\epsilon_0,\epsilon_1\in[0,1]$ allow. From $\epsilon_1=qD/p\le1$ and $\epsilon_0=(1-q)D/(1-p)\le1$ we get $\max(0,1-\frac{1-p}D)\le q\le\min(1,\frac pD)$. With $p_{\min}=\min(p,1-p)$:
+\begin{itemize}
+\item If $D\le2p_{\min}$ then $q=\frac12$ is admissible and $h_b(q)=1$:  $R(D)=h_b(p)-D$.
+\item If $2p_{\min}<D\le1$ the closest admissible $q$ is $p_{\min}/D$ (or $1-p_{\min}/D$): $R(D)=h_b(p)-D\,h_b(p_{\min}/D)$.
+\item $R(D)=0$ for $D\ge1$ (always erase).
+\end{itemize}
+\[
+R(D)=\begin{cases}h_b(p)-D,&0\le D\le2p_{\min},\\ h_b(p)-D\,h_b(p_{\min}/D),&2p_{\min}<D\le1,\\0,&D\ge1.\end{cases}
+\]
+The pieces match at $D=2p_{\min}$ (value $h_b(p)-2p_{\min}$) and at $D=1$ ($h_b(p)-h_b(p_{\min})=0$). I checked the formula against a brute-force minimisation over $(\epsilon_0,\epsilon_1)$ for $p=0.5$ and $p=0.2$.
+
+\emph{Special case.} $p=\frac12$: $R(D)=1-D$, $0\le D\le1$, a straight line: the optimal compressor erases a fraction $D$ of the bits at random and describes the others exactly (the source-coding dual of the binary erasure channel, whose capacity is $1-\varepsilon$). Plot in \cref{ch09:fig-rd-more} (right).
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{ch09_rd_more}
+\caption{Left: $R(D)$ for the uniform $m$-ary source with Hamming distortion ($m=2,4,8$). Right: $R(D)$ for the Bernoulli($p$) source with erasure distortion; for $p=\frac12$ it is the line $1-D$.}\label{ch09:fig-rd-more}\end{figure}
+
+\begin{example}[Numbers]
+$p=0.5$: $R(D)=1-D$, so $D=0.25$ costs $0.75$ bit. $p=0.2$ ($h_b(0.2)=0.722$ bit, $2p_{\min}=0.4$): $R(0.4)=0.722-0.4=0.322$ bit, $R(0.7)=0.722-0.7\,h_b(0.2/0.7)=0.118$ bit, $R(1)=0$.
+\end{example}
+\end{qa}
+
+\begin{qa}[Assignment-10.10\#396]{(Variational inequality) For a positive random variable $X$ verify $\log\E_P[X]=\sup_Q\big[\E_Q\log X-D(Q\|P)\big]$.}
+Plain-words picture. For a positive random variable $X$ one can compute its mean under the law $P$ and take the logarithm, $\log\E_PX$; the statement says that this equals the maximum, over all other probability laws $Q$, of ``the average log of $X$ under $Q$ minus a penalty for moving the probability from $P$ to $Q$'', where the penalty is the \glossa{relative entropy}{The relative entropy (Kullback--Leibler divergence) $D(Q\|P)=\E_Q\log\frac{q}{p}$, with $q,p$ the densities (or probability mass functions) of $Q,P$, is a non-negative, non-symmetric measure of how far the law $Q$ is from the law $P$; it is $0$ only when $Q=P$. Picture it as a penalty for steering probability away from where $P$ put it: if you want a system to sit in a state that $P$ makes unlikely, you pay for it. Maximising ``reward minus penalty'' is the same trade-off as minimising energy minus temperature times entropy in thermodynamics.} $D(Q\|P)=\E_Q\log(q/p)\ge0$, where $q,p$ are the densities of $Q,P$ (it measures how different $Q$ is from $P$, and is not symmetric). It is like the principle of least free energy: the system trades energy against entropy, and the winner is a tilted version of $P$. \Cref{ch09:fig-gibbs} shows the objective for a two-level system.
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_gibbs}
+\caption{Gibbs variational principle for a two-level system with energies $0$ and $1$, $P$ uniform and $X=\mathrm e^{-\beta U}$: the objective $\E_Q\ln X-D(Q\|P)$ as a function of the probability $q$ of the upper level, for $\beta=0.5,1,2$. The maximum (dots) is at the Boltzmann value $q^*=\mathrm e^{-\beta}/(1+\mathrm e^{-\beta})$ and equals $\ln\E_PX=\ln\frac{1+\mathrm e^{-\beta}}{2}$.}\label{ch09:fig-gibbs}
+\end{figure}
+
+\textbf{Proof (exact identity).} Assume $0<\E_PX<\infty$ and use the same base for $\log$ and $D$. Define the \glossa{``tilted'' law}{Start from $P$ and re-weight each outcome by how large $X$ is there, then renormalise: outcomes where $X$ is big become more likely, outcomes where $X$ is small less likely. If $P$ is uniform on two states and $X=(1,3)$, the tilted law is $(\frac14,\frac34)$. In statistical mechanics, with $X=\mathrm e^{-\beta U}$, this tilting produces the Boltzmann distribution, in which low-energy states are favoured.} $Q^*$ by $\dfrac{\dd Q^*}{\dd P}=\dfrac{X}{\E_PX}$ (a probability density since $X>0$ and the normalisation is $1$). For any $Q\ll P$, with $q=\frac{\dd Q}{\dd P}$ (and $\dd Q/\dd Q^*=q\,\E_PX/X$),
+\[
+D(Q\|Q^*)=\E_Q\log\frac{q\,\E_PX}{X}=D(Q\|P)-\E_Q\log X+\log\E_PX .
+\]
+Rearranging gives the \emph{exact identity}
+\[
+\E_Q\log X-D(Q\|P)=\log\E_PX-D(Q\|Q^*) .
+\]
+Since $D(Q\|Q^*)\ge0$ with equality iff $Q=Q^*$, the supremum over $Q$ equals $\log\E_PX$ and is attained uniquely at $Q^*$ (for $Q\not\ll P$ the divergence is $+\infty$ and the objective is $-\infty$). \hfill$\blacksquare$
+
+\textbf{Jensen version.} $\E_Q\log X-D(Q\|P)=\E_Q\log\frac{X\,p}{q}\le\log\E_Q\frac{Xp}q\le\log\E_PX$, with equality iff $Xp/q$ is constant, i.e.\ $q\propto Xp$.
+
+\textbf{Statistical-mechanics meaning (Gibbs variational principle).} Take $P$ uniform on microstates $s$ and $X=\mathrm e^{-\beta U(s)}$. Then $\log\E_PX=\log(Z/|\mathcal S|)$ ($Z$ the partition function) and the identity reads $\log Z=\sup_Q\big[-\beta\E_QU+S(Q)\big]$ (with $S$ the Shannon/Gibbs entropy in the same logarithm base, and $\beta=1/(k_BT)$), i.e.\ the \emph{free energy} $F=-k_BT\log Z=\min_Q\{\E_QU-TS(Q)\}$, and the maximiser $Q^*\propto\mathrm e^{-\beta U}$ is the Boltzmann distribution. Assignment 8.8 (Maxwell law) is the special case with a quadratic $U$. The same formula is the Donsker--Varadhan variational formula of large-deviation theory and underlies the change-of-measure arguments for Chernoff bounds and relative-entropy methods in the earlier chapters.
+
+\begin{example}[Two-level system]
+$\beta=1$, energies $0$ and $1$, $P$ uniform: $\E_PX=\frac{1+\mathrm e^{-1}}2=0.684$, so $\ln\E_PX=-0.380$. The maximiser is $Q^*=(0.731,0.269)$, the Boltzmann distribution. For comparison, $Q=P$ gives $\E_Q\ln X-0=-0.5<-0.380$.
+\end{example}
+\end{qa}
+
+\begin{qa}[LEC-p10\#4]{A noisy typewriter has five input letters $0,1,2,3,4$ (arithmetic mod $5$) and the same five letters as outputs. Typing letter $x$ prints $x$ with probability $1-p$ and the next letter $x+1\pmod5$ with probability $p$, where $0\le p\le1$. Find its capacity in bits per use as a function of $p$, say how it behaves in $p$, and say whether its zero-error capacity depends on $p$.}\label{ch09:lec-p10-4}
+\emph{Plain meaning.} Picture a probe that reads one of five wrap-around states but sometimes reports the next state instead of the true one. The \emph{capacity} is the largest value of the mutual information $I(X;Y)=H(Y)-H(Y|X)$ over input distributions. The answer generalises the case $p=\tfrac12$ treated in the answer on the typewriter with probability $\tfrac12$.
+
+\textbf{Computation.} Given the input $x$, the output is $x$ or $x+1$, so $H(Y|X=x)=h(p)$ for every $x$, where $h(p)=-p\log_2p-(1-p)\log_2(1-p)$ is the binary entropy. Hence $H(Y|X)=h(p)$ whatever the input law, and
+\[I(X;Y)=H(Y)-h(p)\le\log_25-h(p).\]
+Equality needs $Y$ uniform. For uniform input $\Pr\{Y=y\}=\frac15(1-p)+\frac15p=\frac15$, so the bound is attained:
+\[\boxed{C(p)=\log_25-h(p)\ \text{bit per use}.}\]
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_lec_typewriterp}
+\caption{Capacity $\log_25-h(p)$ of the five-letter noisy typewriter (black) against the probability $p$ of printing the next letter. Circles: Blahut--Arimoto iteration on the transition matrix (it agrees with the formula to four digits). The curve never goes below $1.322$ bit; the dashed blue line is the zero-error capacity $\frac12\log_25=1.161$ bit and the dotted green line is the single-letter zero-error rate of $1$ bit. Read: the capacity falls as $p$ grows from $0$ to $\tfrac12$ and rises again symmetrically up to $p=1$; the lowest point is at $p=\tfrac12$.}\label{ch09:fig-lec-typewriterp}\end{figure}
+
+\textbf{Behaviour.}
+\begin{itemize}
+\item $p=0$ (or $p=1$): noiseless (a fixed relabelling of letters), $C=\log_25=2.322$ bit.
+\item $C(p)=C(1-p)$: swapping ``correct'' and ``next'' just renames the outputs.
+\item The minimum is at $p=\tfrac12$ where $h=1$: $C=\log_2\frac52=1.322$ bit, the value of the $p=\tfrac12$ question. Numbers: $p=0.1$ gives $h=0.469$, $C=1.853$; $p=0.25$ gives $h=0.811$, $C=1.511$.
+\end{itemize}
+
+\textbf{Zero-error capacity.} For every $0<p<1$ the output set of letter $x$ is $\{x,x+1\}$, independent of $p$. Two letters can be confused iff their output sets intersect, so the \glossa{confusability graph}{Draw one dot per input letter and join two dots by a line when the two letters could produce the same output (so the receiver might mix them up). Here letter $x$ can print $x$ or $x+1$, so $x$ and $x+1$ share the output $x+1$: the five dots $0,\dots,4$ are joined in a ring, a pentagon. A zero-error code may only use letters that are pairwise unconnected; in a pentagon at most $2$ letters (e.g.\ $0$ and $2$) can be chosen, which gives $1$ bit per use. Using longer blocks does better: $\frac12\log_25$ bit per use.} is the pentagon for every $p$, and the \glossa{zero-error capacity}{The largest rate at which messages can be sent with error probability exactly $0$ (not merely tending to $0$ as the block length grows). It depends only on which letters can be confused, not on how likely the confusions are, which is why it does not depend on $p$ here.} is $\frac12\log_25=1.161$ bit for all $p\in(0,1)$. Only the ordinary capacity feels $p$; the gap $C(p)-C_0\ge0.16$ bit is the price of insisting that the error probability be exactly $0$ instead of tending to $0$.
+
+\emph{What to remember:} $C=\log|\mathcal Y|-h(p)$ for a symmetric channel with uniform optimal output, and $C$ depends on the noise only through its entropy. \emph{Common mistake:} thinking that capacity is smallest when $p$ is largest; the worst case is $p=\tfrac12$.
+\end{qa}
+
+\begin{qa}[PP\#8]{Two noisy observations $Y_1$ and $Y_2$ of an input $X$ are conditionally independent given $X$ and have the same conditional law $p(y\mid x)$. (a) Show that $I(X;Y_1,Y_2)=2I(X;Y_1)-I(Y_1;Y_2)$. (b) Conclude that the capacity of the channel $X\to(Y_1,Y_2)$ is smaller than twice the capacity of the single-look channel $X\to Y_1$.}\label{ch09:pp-8}
+\textbf{Intuition.} Two looks at the same quantity, with independent noises, can never be twice as informative as one, because they are \glossa{not independent of each other}{``Conditionally independent given $X$'' means that once $X$ is fixed, the noises in the two looks are unrelated. But if $X$ is not fixed, a large $Y_1$ suggests a large $X$, hence a large $Y_2$ too: the two looks are correlated through $X$. Example: two thermometers with independent errors both read high on a hot day. Knowing $Y_1$ already tells you something about $Y_2$, so $Y_2$ adds less than a completely fresh measurement would.}: both are driven by the same $X$ and so share information, and that shared part, $I(Y_1;Y_2)$, is counted twice if one simply doubles.
+
+\textbf{(a)} Write the mutual information as a difference of entropies and use the conditional independence $H(Y_1,Y_2\mid X)=H(Y_1\mid X)+H(Y_2\mid X)$:
+\begin{align*}
+I(X;Y_1,Y_2)&=H(Y_1,Y_2)-H(Y_1,Y_2\mid X)\\
+&=\big[H(Y_1)+H(Y_2)-I(Y_1;Y_2)\big]-H(Y_1\mid X)-H(Y_2\mid X)\\
+&=\big[H(Y_1)-H(Y_1\mid X)\big]+\big[H(Y_2)-H(Y_2\mid X)\big]-I(Y_1;Y_2)\\
+&=I(X;Y_1)+I(X;Y_2)-I(Y_1;Y_2)=2I(X;Y_1)-I(Y_1;Y_2),
+\end{align*}
+the last step because $Y_2$ has the same conditional law (and the same marginal) as $Y_1$. For continuous outputs replace $H$ by the differential entropy $h$ throughout; the algebra is identical.
+
+\textbf{(b)} Let $C_1=\max_{p(x)}I(X;Y_1)$ and $C_2=\max_{p(x)}I(X;Y_1,Y_2)$. Since $I(Y_1;Y_2)\ge0$,
+\[
+C_2=\max_{p(x)}\big[2I(X;Y_1)-I(Y_1;Y_2)\big]\le\max_{p(x)}2I(X;Y_1)=2C_1 .
+\]
+The inequality is strict whenever $C_1>0$. Indeed $I(Y_1;Y_2)=0$ would require $p(y_1,y_2)=\sum_xp(x)p(y_1|x)p(y_2|x)$ to factorise; taking the diagonal, this says $\mathrm{Var}_x\,[p(y\mid x)]=0$ for every $y$, i.e.\ $p(y\mid x)$ does not depend on $x$, and then $I(X;Y_1)=0$. So for any input law with $I(X;Y_1)>0$ the penalty $I(Y_1;Y_2)$ is strictly positive. Now let $p^*(x)$ be an input law attaining $C_2$. If $C_2=2C_1$ held, then $2I(X;Y_1)-I(Y_1;Y_2)=2C_1$ at $p^*$ would force $I(X;Y_1)=C_1>0$ and $I(Y_1;Y_2)=0$ simultaneously, which was just shown impossible; hence $C_2<2C_1$.
+
+\textbf{Gaussian example.} $Y_i=X+Z_i$, independent noises of variance $N$, $X\sim\mathcal N(0,P)$, $P/N=3$. Correlation of the two looks: $\rho=P/(P+N)=0.75$, so $I(Y_1;Y_2)=-\frac12\log_2(1-0.5625)=0.596$ bit. One look: $I(X;Y_1)=\frac12\log_2(1+3)=1$ bit. Then $I(X;Y_1,Y_2)=2\cdot1-0.596=1.404$ bits, which agrees with the direct formula $\frac12\log_2(1+2\cdot3)=1.404$. With the Gaussian input optimal for both channels, the capacity ratio $C_2/(2C_1)=\frac{\log_2(1+2P/N)}{2\log_2(1+P/N)}$ is $0.956$ at $P/N=0.1$, $0.792$ at $1$, $0.702$ at $3$ and $0.635$ at $10$; it tends to $1$ only for $P/N\to0$ (e.g.\ $0.995$ at $0.01$), where the looks are so noisy that they share almost no information.
+
+\textbf{What to remember.} $I(X;Y_1,Y_2)=2I(X;Y_1)-I(Y_1;Y_2)$ for conditionally i.i.d.\ looks, so two looks are worth strictly less than twice one look. Common mistake: assuming conditionally independent observations give additive information: they are independent only \emph{given} $X$.
+\end{qa}
+
+\begin{qa}[PP\#15]{A binary i.i.d.\ source $V_1,V_2,\dots$ with $\Pr(V_i=1)=\alpha$ is to be sent, one source symbol per channel use, over a binary symmetric channel with crossover probability $p$, and the decoder outputs $\hat V^n$. Find the condition on $\alpha$ and $p$ under which $\Pr(\hat V^n\ne V^n)$ can be made to go to zero as $n\to\infty$, and write it in a form without logarithms.}\label{ch09:pp-15}
+\textbf{Intuition.} The source produces $H(\alpha)=h_b(\alpha)$ bits of information per symbol after ideal compression, and the channel can reliably carry at most $C=1-h_b(p)$ bits per use. Reliable communication is possible when the supply is smaller than the capacity.
+
+\textbf{Derivation.} By Shannon's \glossa{source--channel separation theorem}{It says that, for a source and a channel (with the usual assumptions), nothing is lost by treating the two problems separately: first compress the source to its entropy rate (about $nh_b(\alpha)$ bits for $n$ symbols), then protect those bits with a channel code. Reliable transmission is possible exactly when the entropy produced per channel use is below the capacity. Picture a pipe: the source is the water you need to push per second, the capacity is the pipe's cross-section, and you need water rate $<$ cross-section.} a source of entropy rate $H$ can be sent at one source symbol per channel use with vanishing error probability if $H<C$ (achieved by a source code followed by a channel code, designed separately) and cannot be sent reliably if $H>C$ (converse). With $H=h_b(\alpha)$ and $C=1-h_b(p)$:
+\[
+h_b(\alpha)<1-h_b(p)\iff h_b(\alpha)+h_b(p)<1 .
+\]
+Without logarithms: $h_b(\alpha)+h_b(p)=-\log_2\big[\alpha^\alpha(1-\alpha)^{1-\alpha}p^p(1-p)^{1-p}\big]<1$ means $\log_2[\dots]>-1$, that is
+\[
+\alpha^\alpha(1-\alpha)^{1-\alpha}\,p^p(1-p)^{1-p}\ >\ \tfrac12 .
+\]
+Note the direction of the inequality: the product must exceed $\frac12$ (the product is the base-$2$ exponential of minus the entropy sum). The reverse inequality (product $<\frac12$) would say that the entropy sum is larger than $1$, i.e.\ that the transmission is \emph{impossible}. The boundary $h_b(\alpha)+h_b(p)=1$ is excluded from the achievability statement (finer analysis is needed there).
+
+\textbf{Numbers} (taking $p\le\frac12$; for $p>\frac12$ the receiver flips every bit and the same condition holds with $1-p$, and $\alpha$ may likewise be replaced by $1-\alpha$). $\alpha=0.1$ ($h_b=0.469$) requires $h_b(p)<0.531$, i.e.\ $p<0.1206$; $\alpha=0.05$ allows $p<0.196$; $\alpha=0.01$ allows $p<0.334$. For $\alpha=0.1$, $p=0.05$: entropy sum $0.755<1$, product $0.592>\frac12$: possible. For $\alpha=0.1$, $p=0.15$: sum $1.079>1$, product $0.473<\frac12$: impossible. For $\alpha=p=\frac12$: sum $2$, product $\frac14$: impossible. If $\kappa$ source symbols must be sent per channel use the condition becomes $\kappa h_b(\alpha)<1-h_b(p)$.
+
+\textbf{What to remember.} Separation: compress to $nh_b(\alpha)$ bits, then use a capacity-approaching code of rate below $1-h_b(p)$; the condition is $h_b(\alpha)+h_b(p)<1$, equivalently $\alpha^\alpha(1-\alpha)^{1-\alpha}p^p(1-p)^{1-p}>\frac12$. Common mistake: sending the source bits uncoded, which leaves a bit-error probability $p$ that does not vanish.
+\end{qa}
+
+\begin{qa}[interview; IQ09\#1]{An analogue telephone line has a usable bandwidth of about $B=3.1$ kHz. Using the Shannon--Hartley formula $C=B\log_2(1+\mathrm{SNR})$, what bit rate is possible at a signal-to-noise ratio of $35$ dB, and what SNR would a $33.6$ kbit/s modem need? Why could ``$56$k'' modems exceed these figures on the downstream direction?}\label{ch09:iq-1}
+\textbf{Intuition.} The capacity formula says that bandwidth buys bit rate linearly while signal-to-noise ratio buys it only logarithmically: at high SNR every extra $3$ dB of \glossa{SNR}{Signal-to-noise ratio: signal power divided by noise power. Engineers quote it in decibels, $\mathrm{SNR}_{\rm dB}=10\log_{10}\mathrm{SNR}$, so $35$ dB means a power ratio $10^{3.5}\approx3162$, and every $3$ dB doubles the ratio. In the formula $C=B\log_2(1+\mathrm{SNR})$ one needs the plain ratio, not the dB value. Doubling a large SNR adds $\log_2 2=1$ bit per second for each hertz of bandwidth: logarithmic returns for a lot of extra power.} adds about one bit per second for each hertz of bandwidth. A modem was therefore a race to squeeze the last decibels and the last hertz out of a channel designed for speech.
+
+\textbf{Mathematics.} An SNR of $35$ dB is $10^{3.5}=3162$, so $C=3100\log_2(3163)=3100\times11.63=36.0$ kbit/s. For $R=33.6$ kbit/s: $2^{33600/3100}-1=2^{10.84}-1=1.83\times10^3$, i.e.\ $32.6$ dB. So $33.6$ kbit/s (the top rate of the V.34 family of analogue modem standards, quoted from memory) works at the top of what good lines allow, within a few decibels of the limit. Rates above $\approx36$ kbit/s are impossible on the full analogue path of this quality. The ``$56$'' kbit/s modems did not violate this: the server end is \emph{digital}, connected directly to the telephone exchange's analogue-to-digital codec, so the downstream path contains only one analogue segment (the local loop) and no quantisation-noise accumulation from an earlier conversion. The signal is sent as one of $128$ levels at $8000$ symbols/s, and the available bandwidth is about $4$ kHz (the Nyquist limit for $8000$ samples/s). With $B=4$ kHz the formula gives $46.5$ kbit/s at $35$ dB and $53.2$ kbit/s at $40$ dB; $56$ kbit/s would need $2^{14}-1$, i.e.\ $42.1$ dB. In practice the achievable rate was about $50$ kbit/s on good lines. The upstream direction (from the user's analogue modem) still went through an analogue-to-digital conversion at the exchange, whose quantisation noise limited it to about $33.6$ kbit/s.
+
+\textbf{What to remember.} Shannon--Hartley gives the ceiling; modem speed history is the story of operating closer to it and of removing noise sources (not of beating the formula). Common mistake: saying the $56$k modem ``broke Shannon''; it changed the channel (one analogue hop, wider effective bandwidth, higher SNR).
+\end{qa}
+
+\begin{qa}[interview; IQ09\#2]{A Gaussian source $X\sim\mathcal N(0,\sigma^2)$ is to be sent, one sample per channel use, over the Gaussian channel $Y=aX+Z$ with noise $Z\sim\mathcal N(0,N)$ and power constraint $\E(aX)^2=P$, with the receiver minimising the mean-square error. Show that simply scaling $X$ and sending it \emph{uncoded} achieves the same distortion as the best possible digital scheme (a source code followed by a channel code), and say when this stops being true.}\label{ch09:iq-2}
+\textbf{Intuition.} Source and channel here are \emph{matched}: the best way to describe a Gaussian source at a given distortion (the optimal ``test channel'' of rate--distortion theory) has exactly the form of a Gaussian channel with a Gaussian input, so the channel itself can play the role of the compressor, and a simple linear map (a scaling) is all that is needed. A digital scheme first discards detail (to $R$ bits), then adds redundancy (to fight the noise); the analogue scheme does neither and still arrives at the same place. It resembles a pipe whose diameter is exactly that of the hose it is connected to: no adapter is needed.
+
+\textbf{Mathematics.} Uncoded: transmit $aX$ with $a=\sqrt{P/\sigma^2}$. The receiver forms the \glossa{linear MMSE estimate}{MMSE stands for minimum mean square error. Given the received value $Y$, the best guess of $X$ that is a straight-line function $cY$ is the one that minimises $\E(X-cY)^2$; the optimal $c=\E[XY]/\E[Y^2]$ is the regression slope of $X$ on $Y$. It shrinks $Y$ towards $0$ because $Y$ contains noise: the noisier the channel, the more it shrinks. For jointly Gaussian variables this linear guess is in fact the best of all guesses.} $\hat X=\frac{a\sigma^2}{a^2\sigma^2+N}Y$, with error
+\[D_{\rm unc}=\frac{\sigma^2N}{a^2\sigma^2+N}=\frac{\sigma^2}{1+P/N}.\]
+Digital: the rate--distortion function of the Gaussian source is $R(D)=\frac12\log_2(\sigma^2/D)$ and the channel capacity is $C=\frac12\log_2(1+P/N)$ bit per use. Separation (reliable transmission requires $R(D)\le C$) gives the best possible
+\[D_{\rm sep}=\sigma^22^{-2C}=\frac{\sigma^2}{1+P/N}=D_{\rm unc}.\]
+They coincide for every SNR. Example, $P/N=10$: $D=0.0909\,\sigma^2$ with $C=1.73$ bit/use. The scalar Lloyd--Max quantiser at $1$ bit has $D=0.363\,\sigma^2$, and at $2$ bits $0.1175\,\sigma^2$ (Max, 1960), but $2$ bits per use exceed $C=1.73$, so any digital scheme with $1$-bit quantisation is four times worse than the uncoded one. A sign of the matching: a digital system designed for $P/N=10$ \emph{collapses} when the channel degrades (cliff effect) while the uncoded system degrades gracefully ($D=0.5\sigma^2$ at $P/N=1$).
+
+\textbf{When it fails.} The coincidence needs a Gaussian source, a Gaussian channel, squared-error distortion and exactly one source sample per channel use. For a non-Gaussian source the rate--distortion function is smaller, so the digital scheme wins; for a bandwidth mismatch ($m$ samples per use, $m\ne1$) the uncoded scheme is no longer optimal.
+
+\textbf{What to remember.} Separation is optimal in general, but not unique: in matched cases the trivial uncoded scheme is also optimal (and has zero delay), which is why analogue links survive in sensor networks.
+\end{qa}
+
+\begin{qa}[interview; IQ09\#3]{A Gaussian, a Laplace and a uniform random variable all have unit variance. Compute their differential entropies, and explain why the Gaussian wins this comparison but the Laplace law wins if the constraint is on $\E|X|$ instead of the variance.}\label{ch09:iq-3}
+\textbf{Intuition.} \glossa{Differential entropy}{For a continuous variable with density $f$, $h(X)=-\int f(x)\log_2f(x)\,\dd x$. It is not a count of bits (it can be negative), but it orders laws by spread: $2^{h}$ is roughly the width of the interval over which the density is effectively spread. A uniform density on an interval of length $L$ has $h=\log_2L$; squeezing the density to half the width lowers $h$ by one bit. In fluid terms it is like the log of the thickness of a blob of dye.} measures the logarithm of the effective volume the variable occupies. The question ``which law is the most random?'' has no answer until one says what is held fixed: with a fixed variance the Gaussian spreads its mass most evenly in the squared-distance sense; with a fixed mean absolute value the Laplace law does, because that constraint penalises large excursions only linearly and so permits heavier tails.
+
+\textbf{Mathematics (bit).} Gaussian: $h=\frac12\log_2(2\pi\mathrm e\sigma^2)=2.047$. Laplace with density $\frac1{2b}\mathrm e^{-|x|/b}$: variance $2b^2=1$ gives $b=1/\sqrt2$ and $h=\log_2(2b\mathrm e)=\log_2(2\mathrm e/\sqrt2)=1.943$. Uniform on $[-\sqrt3,\sqrt3]$ (variance $1$): $h=\log_2(2\sqrt3)=1.792$. The ordering $2.047>1.943>1.792$ follows from the theorem: for fixed variance, $0\le D(f\|g)=-h(f)-\int f\ln g=-h(f)+h(g)$ where $g$ is the Gaussian of the same (zero mean and) variance, because $\ln g$ is quadratic in $x$ and thus integrates to the same value, $-h(g)$, against every $f$ with that mean and variance; the relative entropy $D(f\|g)\ge0$ then gives $h(f)\le h(g)$.
+
+Under the constraint $\E|X|=c$ the same argument works with the Laplace law $g\propto\ee^{-|x|/c}$, whose logarithm is linear in $|x|$, so the maximum entropy is $h=\log_2(2\mathrm ec)$. Take $c=\E|X|$ of the unit-variance Gaussian, $c=\sqrt{2/\pi}=0.798$: the Laplace law gives $2.117$ bit, larger than the Gaussian's $2.047$ bit. The three unit-variance laws have $\E|X|=0.798,\ 0.707,\ 0.866$ respectively.
+
+\textbf{What to remember.} ``Maximum entropy'' is always relative to constraints: variance $\to$ Gaussian, mean absolute value $\to$ Laplace, bounded support $\to$ uniform, positive support with fixed mean $\to$ exponential. For a Gaussian channel the noise being Gaussian is the \emph{worst case} for the same reason. Common mistake: concluding that the Gaussian is intrinsically the most random law.
+\end{qa}
+
+\begin{qa}[interview; IQ09\#4]{Compare the binary symmetric channel (each bit flipped with probability $\varepsilon$) and the binary erasure channel (each bit replaced by an erasure symbol with probability $\varepsilon$). Why is the second at least as good for $\varepsilon\le\frac12$, how large is the gap for $\varepsilon=0.11$, and what is the capacity of a binary symmetric channel with flip probability $0.9$?}\label{ch09:iq-4}
+\textbf{Intuition.} An erasure \emph{tells the receiver where the damage is}; a flip hides it. Compare a letter smudged beyond reading (you know a word is missing and can guess it from context) with a letter silently replaced by a wrong one (you do not even know where to look).
+
+\textbf{Mathematics.} BEC: the output is $X$ with probability $1-\varepsilon$ and ``?'' otherwise, independently of $X$. $I(X;Y)=H(X)-H(X|Y)=H(X)-\varepsilon H(X)$ because only erased outputs leave uncertainty; maximised by uniform input: $C_{\rm BEC}=1-\varepsilon$. BSC: $C_{\rm BSC}=1-h_b(\varepsilon)$ because the noise entropy $h_b(\varepsilon)$ is paid on \emph{every} use. Since $h_b(\varepsilon)=\varepsilon\log_2\frac1\varepsilon+(1-\varepsilon)\log_2\frac1{1-\varepsilon}\ge\varepsilon$ for $\varepsilon\le\frac12$ (the first term alone is already $\ge\varepsilon$), the BEC is the better channel for $\varepsilon\le\frac12$ (for flip probabilities above $\frac12$ the comparison is meaningless, see below). Numbers: $\varepsilon=0.11$: $C_{\rm BEC}=0.89$ and $C_{\rm BSC}=0.500$ bit per use, a gap of $0.39$ bit (\cref{ch09:fig-audit-bscbec}). An erasure probability of $0.5$ is needed to bring the BEC down to the BSC's $0.50$. At $\varepsilon=0.05$: $0.95$ against $0.714$; at $\varepsilon=0.2$: $0.80$ against $0.278$.
+
+For flip probability $0.9$ the receiver can simply invert every output bit and obtain a BSC with flip probability $0.1$, so $C=1-h_b(0.9)=1-h_b(0.1)=0.531$ bit. In general $C_{\rm BSC}(\varepsilon)=C_{\rm BSC}(1-\varepsilon)$, with a minimum of $0$ at $\varepsilon=\frac12$ where the output is independent of the input. A channel is only useless when it is \emph{unpredictable}, not when it is unreliable.
+\begin{figure}[htbp]\centering\includegraphics[width=0.8\textwidth]{ch09_audit_bscbec}
+\caption{Capacities of the binary erasure channel (solid red, $1-\varepsilon$) and the binary symmetric channel (dashed blue, $1-h_b(\varepsilon)$) against the common parameter $\varepsilon$. For $\varepsilon\le\frac12$ the erasure channel is better; the gap is $0.39$ bit at $\varepsilon=0.11$ (dotted segment). The BSC curve is symmetric about $\varepsilon=\frac12$, where it vanishes, while the BEC capacity keeps falling to $0$ at $\varepsilon=1$.}\label{ch09:fig-audit-bscbec}
+\end{figure}
+
+\textbf{What to remember.} Knowing where the errors are is worth a lot (and is why LDPC and fountain codes are first analysed on the BEC). Common mistake: reading a flip probability above $\frac12$ as a bad channel.
+\end{qa}
+
+\begin{qa}[interview; IQ09\#5]{Binary phase-shift keying over the Gaussian channel $Y=\sqrt{s}\,X+Z$, $X=\pm1$ equally likely, $Z\sim\mathcal N(0,1)$ and received signal-to-noise ratio $s$. How much capacity is lost if the receiver makes a hard decision $\hat X=\operatorname{sign}Y$ before decoding instead of using the real-valued output (soft decision)? Compute at several values of $s$ and explain the limiting factor $\pi/2$ (about $2$ dB) at low SNR.}\label{ch09:iq-5}
+\textbf{Intuition.} A hard decision throws away \emph{how sure} the receiver was. A sample very close to zero and a sample far from it both become a single bit, although the first is almost a coin flip and the second is nearly certain. By the \glossa{data-processing inequality}{Any processing of the received signal, here rounding $Y$ to its sign, can only destroy information about $X$, never create it: $I(X;\hat X)\le I(X;Y)$ whenever $\hat X$ is computed from $Y$ alone. It is like blurring a photograph: you cannot recover detail by post-processing the blurred copy.} the loss can never be negative; the question is how big it is. In a \glossa{hard decision}{The receiver rounds each real-valued sample $Y$ to a single bit (here $+1$ if $Y>0$, $-1$ otherwise) and the decoder sees only these bits. In a soft decision the decoder is given $Y$ itself, so it also knows how confident each reading is. Think of a thermometer that only says ``warm'' or ``cold'' versus one that gives the temperature.} the decoder sees only $\operatorname{sign}Y$; in a soft decision it sees $Y$ itself.
+
+\textbf{Mathematics.} Soft output: $C_{\rm soft}(s)=1-\E\log_2\!\big(1+\ee^{-2\sqrt s\,Y}\big)$ with $Y\sim\mathcal N(\sqrt s,1)$ given $X=+1$ (the average of the log-likelihood ratio term), evaluated numerically. Hard output: the channel from $X$ to $\hat X$ is a BSC with flip probability $p=Q(\sqrt s)$ (here $Q(u)=\Pr\{Z>u\}$ is the Gaussian tail probability, the chance that the noise pushes the sample across zero), so $C_{\rm hard}=1-h_b(Q(\sqrt s))$. Results (bit per use):
+\begin{center}\begin{tabular}{c|cccccc}$s$&0.01&0.1&0.5&1&2&4\\\hline $C_{\rm soft}$&0.0072&0.0687&0.2905&0.4859&0.7215&0.9128\\$C_{\rm hard}$&0.0046&0.0449&0.2054&0.3689&0.6026&0.8434\\ ratio&0.64&0.65&0.71&0.76&0.84&0.92\end{tabular}\end{center}
+At low SNR expand: $C_{\rm soft}\approx s/(2\ln2)$, while $p\approx\frac12-\sqrt{s/2\pi}$ and $1-h_b(\frac12-\delta)\approx2\delta^2/\ln2$ give $C_{\rm hard}\approx s/(\pi\ln2)$; the ratio tends to $2/\pi=0.637$. Equivalently, to reach the same capacity a hard-decision system needs $\pi/2$ more power, $10\log_{10}(\pi/2)=1.96$ dB at very low SNR (solving $C_{\rm hard}(s_h)=C_{\rm soft}(s)$ numerically: $1.96$, $1.90$, $1.74$, $1.60$ dB at $s=0.01,\,0.1,\,0.5,\,1$). At high SNR the loss disappears because both approach $1$ bit (\cref{ch09:fig-audit-bpsk}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{ch09_audit_bpsk}
+\caption{Left: capacity of BPSK over the Gaussian channel with soft decision (solid red) and hard decision (dashed blue) against the received SNR $s$, with their low-SNR approximations $s/(2\ln2)$ and $s/(\pi\ln2)$ (dotted). Right: the ratio $C_{\rm hard}/C_{\rm soft}$, which tends to $2/\pi=0.637$ as $s\to0$ and to $1$ at high SNR.}\label{ch09:fig-audit-bpsk}
+\end{figure}
+
+\textbf{What to remember.} Soft-decision decoding is worth about $2$ dB in power at low rate, which is why modern codes (LDPC, turbo, convolutional with Viterbi) are fed log-likelihood ratios and not bits. Common mistake: ignoring the receiver quantiser when quoting a capacity-based link budget.
+\end{qa}
+
+\begin{qa}[interview; IQ09\#6]{A channel first passes each input bit through a binary symmetric channel with flip probability $p$ and then, independently, erases the result with probability $e$. What is its capacity? A student proposes to replace each erasure by a random guess; how much capacity does this cost?}\label{ch09:iq-6}
+\textbf{Intuition.} The erasure pattern carries no information about the data (it is independent of the input), and the receiver sees it. It is therefore a side channel that simply throws away a fraction $e$ of the uses; on the remaining fraction $1-e$ the receiver sees a clean BSC. Capacity should then be $(1-e)$ times the BSC capacity.
+
+\textbf{Mathematics.} Let $Y\in\{0,1,?\}$. With $E=\mathbf 1\{Y={?}\}$,
+\[I(X;Y)=I(X;E)+I(X;Y|E)=0+(1-e)\,I(X;Y\,|\,E=0)+e\cdot0=(1-e)\,I_{\rm BSC}(X;Y),\]
+using that $E$ is independent of $X$. The maximum over input laws is at uniform $X$, so $C=(1-e)\,(1-h_b(p))$. For $e=0.1,\,p=0.05$: $C=0.9\times0.7136=0.642$ bit per use.
+
+\emph{Replacing erasures by guesses.} A random guess is correct half of the time, so the cascade is a BSC with flip probability $p'=(1-e)p+e/2=0.095$ and capacity $1-h_b(0.095)=0.547$ bit, i.e.\ $0.095$ bit less than the true capacity. For $e=0.2$, $p=0.1$: $C=0.425$ against $0.320$ after guessing (a loss of a quarter). The guess is a deterministic function of the output and an independent coin, so by data processing it cannot help, and it destroys the knowledge of \emph{where} the unreliable positions are.
+
+\textbf{What to remember.} Capacity of a channel with independent, observed erasures is $(1-e)$ times the capacity of the remaining channel; the erasure flag is information worth keeping. Common mistake: adding the two noise sources, $h_b(p)+e$, in the formula.
+\end{qa}
+
+\begin{qa}[interview; JQ09\#1]{A magnetic or optical recording channel requires that, in the binary sequence written to the medium, consecutive $1$'s are separated by at least $d$ and at most $k$ zeros (a $(d,k)$ run-length-limited, RLL, constraint). Show how to compute the maximum number of bits per symbol such sequences can carry (the noiseless capacity of the constraint) with a transfer matrix, compute it for $(d,k)=(0,1),(1,7),(2,7),(3,7),(2,10)$, and decide whether a rate-$\frac12$ code exists for $(2,7)$.}\label{ch09:jq-1}
+\textbf{Intuition.} Too few zeros between ones makes pulses merge on the medium (intersymbol interference), and too many zeros leaves the receiver's clock without transitions to lock on. The constraint forbids some sequences; the question is how much freedom is left. It is a counting problem, like the Fibonacci and telegraph problems: the number $N(n)$ of allowed sequences of length $n$ grows like $\lambda^n$, and the capacity is $\log_2\lambda$ bit per symbol.
+
+\textbf{Transfer matrix.} Use as state the number $s\in\{0,1,\dots,k\}$ of zeros written since the last $1$. From state $s$ one may write a $0$ (go to $s+1$, allowed if $s<k$) or a $1$ (go to state $0$, allowed if $s\ge d$). Let $A$ be the $(k+1)\times(k+1)$ $0$--$1$ \glossa{transfer matrix}{A table whose entry $A_{st}$ is $1$ if the state $s$ can be followed by the state $t$ in one step and $0$ otherwise. The entry $(s,t)$ of the power $A^n$ counts the allowed paths of $n$ steps from $s$ to $t$, so the sum of all entries of $A^n$ counts all allowed sequences of length $n$. Example for $(d,k)=(0,1)$ with states $0,1$ (number of zeros just written): from $0$ one may write $0$ (go to $1$) or $1$ (go to $0$), from $1$ only a $1$ (go to $0$), so $A=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$, the Fibonacci matrix, with largest eigenvalue $\varphi=1.618$.} of allowed transitions. The number of allowed sequences of length $n$ is the sum of all entries of $A^n$ (any starting state, any end state); it grows like $\lambda_{\max}(A)^n$, where $\lambda_{\max}$ is the largest eigenvalue (Perron--Frobenius theorem: a matrix with non-negative entries has a real largest eigenvalue that dominates the powers). Hence $C_{d,k}=\log_2\lambda_{\max}(A)$. For $k=\infty$ the characteristic equation is $\lambda^{d+1}=\lambda^d+1$; for $(d,k)=(0,\infty)$ no constraint, $\lambda=2$; for $(1,\infty)$ (no two adjacent ones) $\lambda^2=\lambda+1$, so $\lambda=\varphi$ and $C=0.6942$ bit, the Fibonacci result.
+
+\textbf{Numbers (computed from the largest eigenvalue).} $(0,1)$ (no two adjacent zeros): $0.6942$; $(1,7)$: $0.6793$; $(2,7)$: $0.5174$; $(3,7)$: $0.4057$; $(2,10)$: $0.5418$ bit per symbol. Cross-check by brute counting for $(2,7)$ at $n=200$: $\log_2N(200)/200=0.5324$, slightly above the asymptotic value $0.5174$ because the finite count contains a constant prefactor ($N(n)\approx c\,\lambda^n$ with $c>1$), whose logarithm divided by $n$ vanishes like $1/n$ (count taken over all sequences of length $200$ that obey the run-length rule inside the word, with free start and end).
+
+\textbf{Rate-$\frac12$ code for $(2,7)$?} Capacity $0.5174>0.5$, so by the constrained-coding theorem (Shannon's noiseless-channel theorem) a rate-$\frac12$ block or finite-state code exists in principle; the slack $0.0174$ is small, which is why such codes are intricate (finite-state encoders with sliding-block decoders). A rate-$\frac23$ code is impossible for $(2,7)$ since $\frac23>0.5174$.
+
+\textbf{Link with noise.} The constraint handles the \emph{channel's} physics; it is combined with an error-correcting code in the usual way, and the net rate is bounded by the capacity of the noisy channel with the constrained inputs, which has no simple closed form (the optimum is a constrained Markov input).
+
+\textbf{What to remember.} Capacity of a constraint $=\log_2$ of the Perron--Frobenius eigenvalue of its transfer matrix; larger $d$ lowers the rate, larger $k$ raises it. Common mistake: counting sequences by hand with boundary terms and quoting the finite-$n$ ratio.
+\end{qa}
+
+\begin{qa}[interview; JQ09\#2]{A channel flips bits in bursts: a two-state Markov chain moves between a ``good'' state (flip probability $\delta_G$) and a ``bad'' state (flip probability $\delta_B$) with transition probabilities $\Pr(G\to B)=0.01$ and $\Pr(B\to G)=0.09$ (Gilbert--Elliott channel), $\delta_G=0$, $\delta_B=\frac12$. Find the capacity when the receiver knows the state at every time, and when it does not. Compare both with a memoryless binary symmetric channel with the same average flip probability, and explain why an interleaver that scrambles the bursts can hurt if the decoder ignores memory.}\label{ch09:jq-2}
+\textbf{Intuition.} Real channels (fading wireless links, scratched discs, packet networks) err in bursts. A burst channel with the same average error rate as a memoryless one is \emph{better}, because errors concentrate in a few blocks and leave long clean stretches that can be used at full rate. Knowing when the bad periods occur is even better.
+
+\textbf{Set-up.} The stationary probability of the bad state is $\pi_B=\frac{0.01}{0.01+0.09}=0.1$ (mean bad burst $1/0.09=11.1$ uses), so the average flip probability is $0.1\times0.5=0.05$. The noise is additive modulo $2$: $Y_i=X_i\oplus Z_i$.
+
+\textbf{State known to the receiver.} Given the state sequence the channel is a time-varying BSC; the capacity is the average of the state capacities: $C=\pi_G(1-h_b(0))+\pi_B(1-h_b(\frac12))=0.9\times1+0.1\times0=0.9$ bit per use. It is the intuitive answer: the bad state carries nothing, the good state carries one bit.
+
+\textbf{State unknown.} For an additive channel with a stationary ergodic noise sequence the capacity is $1-\bar H(Z)$, where $\bar H(Z)=\lim\frac1nH(Z^n)$ is the entropy rate of the noise (the uniform i.i.d.\ input is optimal). The noise is a hidden Markov process; its entropy rate has no closed form but is computed by the forward algorithm: I simulated $2\times10^5$ steps and averaged $-\log_2$ of the one-step predictive probability, getting $\bar H(Z)=0.177$ bit and $C\approx0.823$ bit per use (a Monte Carlo estimate; it is accurate to about two decimals). The receiver lost $0.077$ bit per use by not knowing the state, since it must learn it from the flips.
+
+\textbf{Memoryless comparison.} A BSC with the same average flip probability $0.05$ has $C=1-h_b(0.05)=0.7136$ bit. Hence $0.7136<0.823<0.9$: memory helps (burstiness improves capacity), and state knowledge helps more. Other parameters (computed the same way): $(\delta_G,\delta_B)=(0.01,0.3)$ with the same transition probabilities: $0.839$ (state known), $0.796$ (unknown, Monte Carlo, $\pm0.002$), $0.762$ (memoryless equivalent); a symmetric chain with $\Pr(G\to B)=\Pr(B\to G)=0.1$ and $(0,\frac12)$: $0.500,0.280,0.189$.
+
+\textbf{Interleaving.} A random \glossa{interleaver}{A device that shuffles the order of the transmitted symbols according to a fixed pseudo-random permutation known to both ends; the de-interleaver at the receiver undoes the shuffle. A burst of $10$ consecutive channel errors then lands, after de-interleaving, on $10$ symbols that are far apart, so the decoder sees isolated errors instead. It is like shuffling a deck so that a spilled coffee stain on the top few cards ends up as one small spot on many cards.} at the transmitter and de-interleaver at the receiver scatters the bursts so that the effective noise looks i.i.d.\ with flip probability $0.05$; a decoder designed for a BSC then achieves at best $0.7136$, which is \emph{less} than the $0.823$ obtainable by exploiting the memory. Interleaving is used because standard codes (convolutional, block) are designed for independent errors and the interleaver makes the channel match them, accepting the loss; modern decoders that estimate the channel state (soft information, state estimation) recover most of it.
+
+\textbf{What to remember.} Burst channel with known state: average of state capacities; unknown state: $1-\bar H(Z)$ (hidden Markov entropy rate); both exceed the memoryless value at equal average error rate. Common mistake: using the average error probability to compute the capacity of a channel with memory.
+\end{qa}
+
+\begin{qa}[JQ09\#3]{Two independent channels $W_1(y_1|x_1)$ and $W_2(y_2|x_2)$ are used simultaneously, in parallel, so that $(x_1,x_2)$ is the input and $(y_1,y_2)$ the output of the product channel $W_1W_2$. Prove that its capacity is $C_1+C_2$, and discuss why coding across the two channels, or correlated inputs, does not help. Evaluate for a $\mathrm{BSC}(0.11)$ used together with a $\mathrm{BEC}(0.2)$, and contrast with the sum channel and the cascade of two channels.}\label{ch09:jq-3}
+\textbf{Intuition.} Two parallel pipes with separate pumps carry the sum of what each carries. Capacity adds because the noise in each channel is independent of the other's input, so there is nothing a joint code can exploit; it is different from ``either-or'' (sum channel, $2^C=2^{C_1}+2^{C_2}$) and from ``one after the other'' (cascade, the capacity is smaller than each).
+
+\textbf{Proof.} \emph{Achievability:} choose the inputs independent, $X_1\perp X_2$, each with its own optimal law. Then $I(X_1X_2;Y_1Y_2)=I(X_1;Y_1)+I(X_2;Y_2)=C_1+C_2$. \emph{Converse:} for any joint input law,
+\[I(X_1X_2;Y_1Y_2)=H(Y_1Y_2)-H(Y_1Y_2|X_1X_2)\le H(Y_1)+H(Y_2)-H(Y_1|X_1)-H(Y_2|X_2)=I(X_1;Y_1)+I(X_2;Y_2),\]
+because $H(Y_1Y_2)\le H(Y_1)+H(Y_2)$ (\glossa{subadditivity}{The joint entropy of two variables is at most the sum of their separate entropies, with equality exactly when they are independent: if the two outputs overlap in what they tell you, the pair carries less than twice the information. It is the same fact as $I(Y_1;Y_2)\ge0$.}) and, since the channels are independent, $H(Y_1Y_2|X_1X_2)=H(Y_1|X_1)+H(Y_2|X_2)$. Each term on the right is at most $C_k$, so $C(W_1W_2)\le C_1+C_2$. The inequality loses only when the inputs are correlated and thereby makes the outputs more dependent, which gives a smaller joint entropy and hence a lower information.
+
+\textbf{Example.} $C_1=1-h_b(0.11)=0.5001$ bit and $C_2=1-0.2=0.8$ bit, so $C(W_1W_2)=1.3001$ bit per joint use. For comparison, built from the same two components: the \emph{sum} channel (at each use the sender picks \emph{one} of the two channels and the receiver sees which one was used, so the input alphabets are pooled) has $C=\log_2(2^{0.5001}+2^{0.8})=\log_2(1.4144+1.7411)=1.6586$ bit per use, and the \emph{cascade} (the output of the BSC is fed into the BEC, both used once per bit) has $C=(1-0.2)(1-h_b(0.11))=0.4001$ bit. So the three ways of combining the same channels (product $1.300$, sum $1.659$, cascade $0.400$ bit) give three different capacities with three different formulae.
+
+\textbf{Remarks.} (i) The result is a property of mutual information of independent channels; the same additivity holds for parallel Gaussian channels, where with a \emph{joint} power constraint the allocation becomes water-filling and the capacities add for the optimal split. (ii) Additivity is special: for the zero-error capacity (no errors at all, not even vanishing ones) it is known to fail for some pairs of channels; I do not reproduce the example here. (iii) With feedback, the two channels still add; nothing changes.
+
+\textbf{What to remember.} $C(W_1W_2)=C_1+C_2$ (product), $2^C=\sum2^{C_k}$ (alternate use), $C\le\min C_k$ (cascade). Common mistake: using the product formula for the sum channel or vice versa.
+\end{qa}
+
+\begin{qa}[interview; JQ09\#4]{Four parallel Gaussian channels have noise variances $1,2,4,8$. What is the minimum total power needed to send $R=1,2,3$ and $4$ bit per joint use (per set of four channel uses) reliably, and how much more power does a naive equal split need? What is the marginal cost of an extra bit?}\label{ch09:jq-4}
+\textbf{Intuition.} \glossa{Water-filling}{Picture a vessel whose floor has steps at the heights $n_i$ (the noise variances of the channels). Pour the available power into it as water: the water settles to one flat level $\nu$, and channel $i$ receives the depth $P_i=\nu-n_i$ if the step is below the water, and nothing if the step sticks out above it. Quiet channels (low steps) get the most power, very noisy ones none. This allocation maximises the total rate $\frac12\sum_i\log_2(1+P_i/n_i)$ (the figure below draws the case $R=3$).} answers ``how much can I send with power $P$''; here the question is inverted: the minimum power for a target rate. The best strategy is still to fill the quietest channels first, and the cost of rate rises steeply because the level $\nu$ rises, bringing in noisier channels.
+
+\textbf{Method.} With $m$ active channels (the quietest), the rate is $R=\frac12\sum_{i\le m}\log_2\frac\nu{n_i}$, so $\nu^m=2^{2R}\prod_{i\le m}n_i$, and the power is $P=m\nu-\sum_{i\le m}n_i$. Increase $m$ until $\nu\ge n_m$ and the next channel would start at $\nu<n_{m+1}$. I verified every result against a numerical root-finder on the water-filling rate function.
+\begin{center}\begin{tabular}{cccc}\hline $R$ (bit)&minimum $P$&level $\nu$&powers on channels $(1,2,4,8)$\\\hline $1$&$2.657$&$2.828$&$(1.83,0.83,0,0)$\\ $2$&$8.119$&$5.040$&$(4.04,3.04,1.04,0)$\\ $3$&$17.000$&$8.000$&$(7,6,4,0)$\\ $4$&$30.255$&$11.314$&$(10.31,9.31,7.31,3.31)$\\\hline\end{tabular}\end{center}
+For $R=3$: three channels active, $\nu^3=2^6\cdot1\cdot2\cdot4=512$, $\nu=8$ exactly, $P=3\cdot8-7=17$; the fourth channel ($n=8$) is just at the threshold. An \emph{equal} split of the power over the four channels needs $P=18.57$ for $R=3$: $9\%$ more ($0.39$ dB), because power is wasted on the channel with $n=8$ (\cref{ch09:fig-audit-wf}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\textwidth]{ch09_audit_wf}
+\caption{Water-filling for the target $R=3$ bit: grey bars are the noise variances $n_i=1,2,4,8$, hatched parts are the powers $P_i=(\nu-n_i)^+=7,6,4,0$ added up to the common water level $\nu=8$ (dashed). The noisiest channel just touches the water surface and gets no power; $P=7+6+4=17$.}\label{ch09:fig-audit-wf}
+\end{figure}
+
+\textbf{Marginal cost.} From $R=\frac12\sum\log_2(\nu/n_i)$ one finds $\dd R/\dd P=\frac1{2\ln2\,\nu}$ per active-channel set (all active channels share the level), so one extra bit costs about $2\ln2\,\nu=1.386\nu$ units of power at the margin: $11.1$ at $R=3$ and $15.7$ at $R=4$. Actual differences $P(4)-P(3)=13.25$ lie between, as expected. So rate is cheap at the start (low $\nu$) and expensive later: each additional bit costs power proportional to the current water level, i.e.\ the total power grows \emph{exponentially} with $R$. With $m$ channels active, $\nu\propto2^{2R/m}$, so $\nu$ (and the marginal cost) rises by $6.02/m$ dB per extra bit; for a single channel this is the familiar $6$ dB-per-bit rule.
+
+\textbf{What to remember.} Minimum power for rate $R$: pick $m$ active channels, $\nu^m=2^{2R}\prod n_i$, $P=m\nu-\sum n_i$; marginal cost $2\ln2\,\nu$ per bit. Common mistake: splitting power equally, or confusing the water level $\nu$ (a total of noise plus signal power) with the power.
+\end{qa}

@@ -1,0 +1,16 @@
+\section{Flow past a rotating cylinder, Mittal and Kumar (2003)}
+\begin{qa}[Mittal Kumar 2003]{A cylinder of diameter $D$ rotates about its axis with surface speed $\omega D/2$ in a stream of speed $U$; the rotation rate is $\alpha=\omega D/(2U)$. What happens to vortex shedding at $Re=200$ as $\alpha$ increases?}\label{ch42:p101-q1}
+The paper (J. Fluid Mech. 476, 303-334) is a two-dimensional computation with a stabilised finite element method for the incompressible Navier--Stokes equations at $Re=UD/\nu=200$ ($\nu$ viscosity), validated by the Hopf bifurcation of the non-rotating cylinder. Shedding is suppressed at a moderate $\alpha$ of order 2 (from memory of the paper), and the authors argue that earlier work reporting shedding persisting at $\alpha=3.25$ was not run long enough. A second, low-frequency shedding mode appears in a narrow band of larger $\alpha$ (of order 4.5 to 5, values from memory), with large mean lift, and beyond that the flow is steady again. Later global linear analyses confirmed a secondary instability at high $\alpha$ but not a strictly 2D periodic shedding at $\alpha=4.5$.
+
+Remember: rotation suppresses shedding and then re-excites a low-frequency mode in a narrow window.
+\end{qa}
+\begin{qa}[Mittal Kumar 2003]{What happens to the lift and the stagnation points as $\alpha$ increases?}\label{ch42:p101-q2}
+(From memory of the paper.) At $\alpha=0$ the mean lift is zero. As $\alpha$ increases, the rotating wall drags fluid, the stagnation points move around the cylinder and then, at high $\alpha$, the two stagnation points merge and detach into the stream, forming a closed region of fluid circulating with the cylinder. The mean lift coefficient $C_L=L/(\tfrac12\rho U^2D)$ ($L$ lift per unit span, $\rho$ density) rises strongly. For a potential-flow vortex of circulation $\Gamma=\pi D^2\omega/2$ (the rotating surface), the Kutta--Joukowski lift gives $C_L=2\pi\alpha$, a reference value, and Prandtl argued the maximum lift of a spinning cylinder is $4\pi$; Mittal (2004) found that this limit does not hold. These formulas are reference values, not results of the 2003 paper.
+
+Remember: lift grows with $\alpha$ and is compared with the potential-flow benchmark $2\pi\alpha$.
+\end{qa}
+\begin{qa}[Mittal Kumar 2003]{Why does this paper matter for the later three-dimensional studies?}\label{ch42:p101-q3}
+It established the picture of a steady flow for $\alpha$ above the suppression threshold except for the narrow second window, and it flagged that the 2D low-frequency mode may differ in 3D, which Mittal (2004) pursued: at $Re=200$ and $\alpha=5$ the 2D flow is stable, yet a 3D computation shows centrifugal instability along the span. It also showed that long integration times are needed to decide whether weak shedding persists. (Connection between the two papers is from the abstract of Mittal 2004; the rest from memory of the 2003 paper.)
+
+Remember: stable 2D flow does not guarantee stable 3D flow at high rotation.
+\end{qa}

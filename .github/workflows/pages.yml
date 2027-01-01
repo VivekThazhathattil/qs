@@ -1,0 +1,67 @@
+name: Build and deploy site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
+      - name: System packages (poppler for PDF to SVG)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: npm ci
+        run: npm ci
+        working-directory: web
+      - name: Restore build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            web/cache
+            site/assets/fig
+          key: webcache-${{ hashFiles('preamble.tex') }}-${{ github.run_id }}
+          restore-keys: webcache-${{ hashFiles('preamble.tex') }}-
+      - run: python scripts/assemble_papers.py
+      - name: build_model
+        run: set -o pipefail; python -u web/convert/build_model.py 2>&1 | grep -av 'Syntax Error' | tee build.log
+      - name: Report build errors
+        if: failure()
+        run: |
+          { echo "## build_model tail"; tail -n 60 build.log; } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=build_model failed::$(grep -aE 'ERR|fail|Error|Traceback' build.log | head -15 | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g')%0A$(tail -n 8 build.log | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g')"
+      - name: Save build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            web/cache
+            site/assets/fig
+          key: webcache-${{ hashFiles('preamble.tex') }}-${{ github.run_id }}
+      - run: python web/render.py
+      - run: touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

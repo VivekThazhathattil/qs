@@ -1,0 +1,21 @@
+\section{A global stability analysis of the steady and periodic cylinder wake, Noack and Eckelmann (1994)}
+\begin{qa}[Noack Eckelmann 1994]{In a global stability analysis the stability of the whole flow field, not of local velocity profiles, is computed. What did Noack and Eckelmann do for the steady and the periodic wake of a circular cylinder?}\label{ch42:p21-q1}
+(From memory of the paper.) They computed the steady two-dimensional flow past a circular cylinder and the periodic limit cycle at higher Reynolds numbers, linearised the Navier-Stokes equations about each of them and computed the leading eigenvalues (growth rate and frequency of the global modes). For the steady flow, the leading eigenvalue pair crosses the imaginary axis at the onset of shedding. For the periodic flow, the stability is measured by Floquet multipliers, and they analysed the stability to two-dimensional and three-dimensional disturbances.
+
+Remember: the periodic base flow requires Floquet theory; the steady base flow requires only a standard eigenproblem.
+\end{qa}
+\begin{qa}[Noack Eckelmann 1994]{What does the global stability analysis say about the three-dimensional instability of the periodic cylinder wake?}\label{ch42:p21-q2}
+The authors found (abstract-level, verified) that the periodic two-dimensional wake is only neutrally stable for $54<Re<170$ and becomes unstable at $Re=170$ to a perturbation with spanwise wavelength of about $1.8$ cylinder diameters, a three-dimensional near-wake instability; this anticipates the mode A transition later analysed by Barkley and Henderson (1996). The role of the symmetry of the base flow in the classification of the modes was emphasised.
+
+Remember: the exact critical values of this early analysis differ somewhat from the later more refined ones.
+\end{qa}
+\begin{qa}[Noack Eckelmann 1994]{At what Reynolds number $Re=UD/\nu$ (free-stream speed $U$, cylinder diameter $D$, kinematic viscosity $\nu$) does the steady cylinder wake lose stability, and what kind of bifurcation is it according to Noack and Eckelmann?}\label{ch42:p21-q3}
+Using a low-dimensional Galerkin method, the authors found the steady flow to be asymptotically stable to all perturbations for $Re<54$. Beyond this value the transition to the periodic vortex street is a supercritical Hopf bifurcation, i.e. the oscillation amplitude grows smoothly from zero as $\sqrt{Re-Re_c}$ and can be modelled by a Landau equation $\dot A=(\sigma+i\omega)A-l|A|^2A$, where $A$ is the complex amplitude of the shedding mode, $\sigma$ the linear growth rate and $l$ the Landau constant. Physically, a pair of complex eigenvalues of the linearised Navier-Stokes operator crosses the imaginary axis. The authors also related the instability of the steady flow to a discrete two-dimensional eigenmode together with a continuum of three-dimensional eigenmodes (a conference summary of the same work).
+
+Remember: the value 54 comes from a truncated Galerkin model; later fully resolved computations give about 47.
+\end{qa}
+\begin{qa}[Noack Eckelmann 1994]{Why does the periodic cylinder wake not become unstable to two-dimensional disturbances between the onset of shedding and the three-dimensional transition?}\label{ch42:p21-q4}
+For a periodic limit cycle, perturbations that shift the oscillation phase along the cycle neither grow nor decay, so one Floquet multiplier equals one exactly (a neutral direction). The authors report that the periodic solution is only neutrally stable in $54<Re<170$, meaning all other multipliers lie inside the unit circle: the two-dimensional limit cycle is a stable attractor for two-dimensional perturbations. Instability appears first not as a two-dimensional secondary bifurcation but as a three-dimensional near-wake mode at $Re=170$, with spanwise wavelength about $1.8D$.
+
+Remember: a Floquet multiplier $\mu$ is the factor by which a perturbation is multiplied after one shedding period; $|\mu|<1$ means decay.
+\end{qa}

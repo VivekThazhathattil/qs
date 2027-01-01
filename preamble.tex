@@ -1,0 +1,67 @@
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,amssymb}\let\openbox\relax\usepackage{newpxtext,newpxmath}\renewcommand{\ttdefault}{lmtt}
+\usepackage{mathtools,bm}
+\usepackage{microtype,graphicx,xcolor,booktabs,array,multicol,enumitem,needspace,float,caption,subcaption,upgreek,cancel}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,patterns,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,pdflscape}
+\usepackage[plainpages=false,pdfpagelabels,colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\graphicspath{{figures/}}
+% ---------- notation ----------
+\DeclareMathOperator*{\argmax}{arg\,max}\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}\DeclareMathOperator{\Cov}{Cov}\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\E}{\mathbb{E}}\newcommand{\R}{\mathbb{R}}\newcommand{\N}{\mathbb{N}}\newcommand{\Z}{\mathbb{Z}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\D}[2]{D\!\left(#1\,\middle\|\,#2\right)}      % KL divergence
+\newcommand{\Hent}{H}\newcommand{\I}[2]{I(#1;#2)}
+\newcommand{\abs}[1]{\left|#1\right|}\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\mean}[1]{\overline{#1}}                         % Reynolds mean
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}           % ensemble average
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\dd}{\mathrm{d}}\newcommand{\ee}{\mathrm{e}}\newcommand{\ii}{\mathrm{i}}
+\newcommand{\uu}{\bm{u}}\newcommand{\UU}{\bm{U}}\newcommand{\xx}{\bm{x}}\newcommand{\nablab}{\bm{\nabla}}
+\newcommand{\Dt}[1]{\frac{\mathrm{D}#1}{\mathrm{D}t}}
+\renewcommand{\Re}{\mathrm{Re}}
+\newcommand{\bits}{\text{ bits}}\newcommand{\Hb}{h_b}        % binary entropy function
+\newcommand{\1}{\mathbb{1}}
+\newcommand{\eps}{\varepsilon}
+% ---------- colours / boxes ----------
+\definecolor{cdef}{RGB}{0,70,140}\definecolor{cthm}{RGB}{150,30,30}\definecolor{cex}{RGB}{20,110,60}
+\definecolor{cint}{RGB}{140,90,0}\definecolor{ccor}{RGB}{110,40,140}\definecolor{cqa}{RGB}{30,50,110}
+\tcbset{boxsep=3pt,left=5pt,right=5pt,top=3pt,bottom=3pt,fonttitle=\bfseries\small,breakable,enhanced jigsaw,sharp corners=downhill,arc=2pt}
+\newtcolorbox{definition}[1][]{colback=cdef!5,colframe=cdef,title={Definition\ifx\relax#1\relax\else\ (#1)\fi},boxrule=0.6pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{theorem}[1][]{colback=cthm!5,colframe=cthm,title={Theorem\ifx\relax#1\relax\else\ (#1)\fi},boxrule=0.6pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{lemma}[1][]{colback=cthm!3,colframe=cthm!80!black,title={Lemma\ifx\relax#1\relax\else\ (#1)\fi},boxrule=0.5pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{example}[1][]{colback=cex!5,colframe=cex,title={Example\ifx\relax#1\relax\else\ --- #1\fi},boxrule=0.6pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{intuition}[1][]{colback=cint!6,colframe=cint,title={\ifx\relax#1\relax Intuition\else #1\fi},boxrule=0.6pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{corrnote}{colback=ccor!5,colframe=ccor,title={Correction to the original notes},boxrule=0.5pt,fontupper=\small,before skip=6pt,after skip=6pt}
+\newtcolorbox{pitfall}{colback=red!5,colframe=red!60!black,title={Common pitfall},boxrule=0.5pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{keybox}[1][Key result]{colback=black!4,colframe=black!70,title={#1},boxrule=0.8pt,before skip=6pt,after skip=6pt}
+\renewenvironment{proof}[1][Proof]{\par\noindent\textbf{#1.}\ }{\hfill$\blacksquare$\par\medskip}
+\newcommand{\remark}[1]{\par\noindent\textit{Remark.}\ #1\par}
+% ---------- question registry ----------
+\makeatletter
+\newcounter{qn}[chapter]\newwrite\qfile
+\AtBeginDocument{\immediate\openout\qfile=\jobname.qout\relax}
+\newcommand{\qchapter}[1]{\chapter{#1}\protected@write\qfile{}{\string\qchap{\thechapter}{#1}}}
+\newcommand{\qsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\qlistpart}[1]{\protected@write\qfile{}{\string\qpart{#1}}}
+\newenvironment{qa}[2][]{%
+ \refstepcounter{qn}\edef\qlab{Q\thechapter.\theqn}%
+ \Needspace{6\baselineskip}\par\vspace{8pt}\hypertarget{q:\thechapter.\theqn}{}%
+ \protected@write\qfile{}{\string\qent{\thechapter}{\theqn}{#1}{#2}{\thepage}}%
+ \begin{tcolorbox}[colback=cqa!7,colframe=cqa,boxrule=0.6pt,sharp corners,left=4pt,right=4pt,top=3pt,bottom=3pt,breakable,enhanced jigsaw,
+   title={\textbf{\qlab}\ifx\relax#1\relax\else\hfill{\footnotesize\ttfamily[#1]}\fi},fonttitle=\small,coltitle=white,colbacktitle=cqa,attach boxed title to top left={yshift*=-\tcboxedtitleheight/2},boxed title style={sharp corners},toptitle=2pt,bottomtitle=2pt]
+ \textbf{#2}\end{tcolorbox}\nopagebreak\vspace{-4pt}%
+}{\par\vspace{4pt}\hrule height 0.3pt\vspace{6pt}}
+% reader of the registry (used at the start of the book)
+\newcommand{\qpart}[1]{\par\bigskip{\Large\bfseries\color{cqa}#1}\par\smallskip\hrule\medskip}
+\newcommand{\qchap}[2]{\par\medskip\noindent{\large\bfseries Chapter #1. #2}\par\smallskip}
+\newcommand{\qent}[5]{\par\noindent\hangindent=1.75cm\hangafter=1\makebox[1.75cm][l]{\hyperlink{q:#1.#2}{\textbf{\small Q#1.#2}}}#4\ \dotfill\ \hyperlink{q:#1.#2}{\small p.\,#5}\par}
+\newcommand{\printquestions}{\IfFileExists{build/\jobname.qlist}{\begingroup\small\setlength{\parskip}{1.5pt}\makeatletter\input{build/\jobname.qlist}\makeatother\endgroup}{\textit{(run LaTeX again)}}}
+\makeatother

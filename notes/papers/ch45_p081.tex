@@ -1,0 +1,10 @@
+\section{Multifractality in combustion noise: predicting an impending combustion instability, Nair and Sujith (2014)}
+\begin{qa}[Nair 2014b]{What is the main finding of the paper?}\label{ch45:p81-q1}
+In stable operation of a turbulent combustor, the low-amplitude irregular pressure fluctuations (combustion noise) show scale invariance, with a multifractal signature (a range of local scaling exponents). As the combustor approaches combustion instability, the multifractality is lost, until the signal at instability is monofractal-like (periodic). The paper (J. Fluid Mech. 747, 635--655) defines measures of this, such as the Hurst exponent, that can serve as early-warning signals of an impending instability in combustors in the field.
+\end{qa}
+\begin{qa}[Nair 2014b]{How is multifractality of a time series measured?}\label{ch45:p81-q2}
+(From memory of the paper; the usual method is multifractal detrended fluctuation analysis, MFDFA.) The signal is integrated to a profile, divided into segments of length $s$, detrended by a polynomial in each segment, and the fluctuation function $F_q(s)=\left[\frac{1}{N_s}\sum_\nu\left(F^2(\nu,s)\right)^{q/2}\right]^{1/q}$ is computed for several moments $q$, where $F^2(\nu,s)$ is the variance about the trend in segment $\nu$ and $N_s$ the number of segments. If $F_q\sim s^{h(q)}$ with $h$ depending on $q$ the signal is multifractal; $h(2)$ is the Hurst-like exponent. A monofractal signal has $h(q)$ constant.
+\end{qa}
+\begin{qa}[Nair 2014b]{Why does a Hurst-type exponent work as a precursor?}\label{ch45:p81-q3}
+(From memory of the paper.) The exponent changes in a monotonic way from a low value for noisy, anti-persistent fluctuations toward the value characteristic of a periodic signal as the system approaches instability, so a threshold on it (or on the width of the multifractal spectrum) warns well before the pressure amplitude grows. The advantage over amplitude thresholds is the early warning; the limitations are the need for long, stationary windows and for calibrating thresholds for each combustor.
+\end{qa}

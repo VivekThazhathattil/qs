@@ -1,0 +1,29 @@
+\section{Nonlinear mechanism of the self-sustaining process in the buffer and logarithmic layer of wall-bounded flows, Bae et al. (2021)}
+\begin{qa}[Bae 2021]{What is the question of the paper regarding the self-sustaining process (SSP) and what was the classic explanation of the streak breakdown?}\label{ch44:p57-q1}
+In the classic picture the streaks become unstable by a linear instability (Kelvin--Helmholtz-type, with the streaks as basic flow), the unstable wave grows, and its nonlinear interaction regenerates the rolls. The paper asks if the linear instability of the streaks is really necessary, or if nonlinear mechanisms are sufficient, and studies this in the buffer layer and the logarithmic layer. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Bae 2021]{How did the authors test the necessity of the linear instability of the streaks?}\label{ch44:p57-q2}
+Numerical experiments in channel flow in which the linear instability is removed or the relevant terms are modified in the equation, for example by removing the linear coupling that makes the streak unstable, were performed and it was checked whether the turbulence is sustained. As I recall, the turbulence persisted, indicating that the streak breakdown can be sustained by nonlinear transient growth and not only by exponential linear instability. (From memory of the paper; I am not certain of the numerical experiment.)
+\end{qa}
+\begin{qa}[Bae 2021]{What is concluded about the SSP in the logarithmic layer compared with the buffer layer?}\label{ch44:p57-q3}
+The same nonlinear mechanism is found at both heights: in the logarithmic layer the cycle is scaled with the distance from the wall, as expected for the attached-eddy picture, so the SSP is a self-similar process across the layers; the streaks are not necessarily subject to a modal instability but are broken by nonlinear processes at finite amplitude. (From memory of the abstract.)
+\end{qa}
+\begin{qa}[Bae 2021]{What does this imply for the modelling of the dynamics of wall turbulence?}\label{ch44:p57-q4}
+Models based on the linear instability of streaks (Floquet analysis of streaks) might not be necessary or sufficient; models should include the nonlinear transient growth of the perturbations. It also suggests that reduced-order models of the cycle should be formulated through nonlinear interaction of a few modes. (From memory; interpretation.)
+\end{qa}
+
+\begin{qa}[Bae 2021]{What is resolvent analysis and how did the authors use it to define the experiments?}\label{ch44:p57-q5}
+Write the Navier--Stokes equations for the fluctuations as $\partial_t\mathbf u=\mathcal L\mathbf u+\mathbf f$, with $\mathcal L$ the linearised operator about the mean profile and $\mathbf f$ the nonlinear term treated as forcing. For a Fourier mode with frequency $\omega$, the response is $\hat{\mathbf u}=\mathcal H(\omega)\hat{\mathbf f}$, where $\mathcal H$ is the resolvent. Its singular value decomposition gives forcing modes ranked by the amplification of the response. The authors compute the principal forcing mode (the one with the largest amplification) for the fundamental wavenumber of a minimal channel and remove its projection from the nonlinear term in direct numerical simulation, thereby testing its role in the cycle.
+\end{qa}
+
+\begin{qa}[Bae 2021]{What did removing the principal forcing mode do to the turbulence, according to the abstract?}\label{ch44:p57-q6}
+Per the abstract found in the literature, removing the principal forcing mode of the fundamental wavenumber can inhibit turbulence in both the buffer layer and the logarithmic layer, with the effect being greater in the buffer layer. Hence the mode is essential to sustain turbulence, which supports the existence of a self-sustaining mechanism based on the nonlinear forcing of the resolvent response.
+\end{qa}
+
+\begin{qa}[Bae 2021]{Which structures are responsible for the nonlinear interaction that sustains the cycle?}\label{ch44:p57-q7}
+The paper identifies the flow structures responsible for the nonlinear interaction as spanwise rolls interacting with oblique streaks, from the abstract. The quadratic interaction between them forces the streamwise vortices, which closes the cycle; the arXiv v1 title referred to a vortex regeneration mechanism. This is a different explanation from a modal instability of the streaks.
+\end{qa}
+
+\begin{qa}[Bae 2021]{What are the limitations of using minimal channels and the resolvent in this analysis?}\label{ch44:p57-q8}
+The minimal channel restricts the flow to a few Fourier modes, so the findings apply to the fundamental structures in the box; interactions with larger structures are excluded, so a comparison with unconstrained flow is needed. The resolvent operator relies on the mean profile and on a chosen eddy viscosity or none, and the forcing identified is a closure-independent object but the choice of principal mode as a stand-in for the actual forcing is an approximation (from memory of the paper).
+\end{qa}

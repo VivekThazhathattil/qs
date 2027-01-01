@@ -1,0 +1,25 @@
+\section{True and false forbidden patterns in deterministic and random dynamics, Amig\'o, Zambrano and Sanju\'an (2007)}
+\begin{qa}[Amigo 2007]{What is a forbidden ordinal pattern, and why does its existence signal determinism?}\label{ch44:p96-q1}
+A pattern of length $m$ (a permutation of $\{1,\dots,m\}$) is forbidden if it never occurs in the ordinal analysis of any orbit of a deterministic map. For a random sequence of independent values all patterns appear with positive probability, so a finite, systematic absence of patterns in a long record is evidence of determinism (the dynamics restricts the order relations). (From memory of the paper.)
+\end{qa}
+\begin{qa}[Amigo 2007]{Give a concrete example of forbidden patterns for a one-dimensional map and count them for the logistic map $x\to4x(1-x)$ with $m=3$.}\label{ch44:p96-q2}
+Simulating $3\times10^5$ iterations of $x_{n+1}=4x_n(1-x_n)$ and ranking each window of three consecutive values gives only $5$ of the $6$ possible patterns for $m=3$: the missing one is the strictly decreasing triple $x_n>x_{n+1}>x_{n+2}$. For $m=4$ only $12$ of the $24$ patterns occur. (Computed here by simulation; the reason is that the map is unimodal, so a decreasing step from $x>1/2$ is followed by an increase.) The pattern counts for longer windows keep growing more slowly than $m!$.
+\end{qa}
+\begin{qa}[Amigo 2007]{What is the distinction between true and false forbidden patterns?}\label{ch44:p96-q3}
+A true forbidden pattern is absent because of the dynamics (it cannot occur for any orbit). A false forbidden pattern is a pattern that is allowed but has such a low probability that it does not occur in a finite sample of the length considered; such patterns occur in random sequences as well and are due to finite length. The paper gives statistical criteria to separate them, for example by the expected number of occurrences under the null hypothesis of a random series, so that a pattern is true if its absence is highly improbable for a random series. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Amigo 2007]{How does noise affect the forbidden patterns of a deterministic signal, and how does this allow noise-level estimation?}\label{ch44:p96-q4}
+Observational or dynamical noise fills the forbidden patterns with a small probability, since it can reverse the order of two nearby values. The number of occurrences of a forbidden pattern relative to a random expectation measures the noise amplitude, and the pattern disappears when the noise is of the order of the differences between neighbours. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Amigo 2007]{How many ordinal patterns of length $L$ exist, and how fast do they grow?}\label{ch44:p96-q5}
+A pattern of length $L$ is a permutation of $L$ ranks, so there are $L!$ of them: $3!=6$, $4!=24$, $5!=120$, $6!=720$. A random series, given enough data, visits all patterns, while a deterministic one leaves many unvisited. (Computed.)
+\end{qa}
+\begin{qa}[Amigo 2007]{Why is the number of missing patterns a measure of determinism, and how does it grow with $L$?}\label{ch44:p96-q6}
+For a deterministic one-dimensional map with finite topological entropy $h_{\rm top}$ the number of allowed patterns grows only as $e^{h_{\rm top}L}$ at most, while $L!$ grows faster than any exponential, so the fraction of forbidden patterns tends to one as $L$ increases. A stochastic series has no such growth restriction. (Reasoning from the known result of the field; from memory of the paper.)
+\end{qa}
+\begin{qa}[Amigo 2007]{What would a practical test for determinism with forbidden patterns look like?}\label{ch44:p96-q7}
+Count the patterns that never appear in a long record for increasing $L$; if some patterns remain absent when the number of samples is much larger than $L!$ and when the missing patterns are those expected for a deterministic map (the same patterns in different samples), the series is likely deterministic. If observational noise is present, the forbidden patterns appear with small frequency, so one tests for patterns with very low frequency, and uses a significance threshold against surrogates. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Amigo 2007]{What is the main message of the paper for the analysis of time series from fluids?}\label{ch44:p96-q8}
+A deterministic origin of an apparently irregular signal can be detected without reconstruction of the attractor, with only the ordering of values, and it is robust against monotonic distortions of the measurement; but a finite record and noise limit the order $L$ at which forbidden patterns are statistically significant. (From memory of the paper.)
+\end{qa}
