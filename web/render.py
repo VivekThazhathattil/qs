@@ -41,7 +41,7 @@ def plain(h):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
 
 
-WM = ('<svg class="%s" viewBox="0 0 176 64" role="img" aria-label="inflo" xmlns="http://www.w3.org/2000/svg">'
+WM = ('<svg class="%s" viewBox="0 -2 176 72" overflow="visible" role="img" aria-label="inflo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wmg" x1="0" x2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".25" stop-color="#0891b2"/><stop offset=".5" stop-color="#16a34a"/><stop offset=".75" stop-color="#ca8a04"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs>'
       '<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
       '<path d="M10 26V46"/><path d="M10 10V10.1"/><path d="M28 46V27M28 35C28 24 48 22 48 35V46"/>'
       '<path d="M66 46V20C66 9 77 6 86 11"/><path d="M56 28C66 22 74 34 88 28"/><path d="M104 7V37C104 47 114 49 120 41"/>'
@@ -104,9 +104,8 @@ class Site:
         write(rel, out)
 
     # ---------- shared fragments
-    def ring(self, n, big=False):
-        return (f'<span class="ring{" big" if big else ""}" data-ring="{n}" role="img"><svg viewBox="0 0 36 36" aria-hidden="true">'
-                '<circle class="bg" cx="18" cy="18" r="16"/><circle class="fg" cx="18" cy="18" r="16"/></svg><span>0%</span></span>')
+    def ring(self, n, big=False, row=False):
+        return (f'<span class="ring{" big" if big else ""}{" row" if row else ""}" data-ring="{n}" role="img"><span class="trk"><i></i></span><span>0%</span></span>')
 
     def pills(self, q):
         return ''.join(f'<em>{lab}</em>' for k, b, lab in FLAGS if q['flags'].get(k) and k != 'key')
@@ -120,18 +119,15 @@ class Site:
     def index(self):
         m, first = self.m, self.m['order'][0]
         parts = ''
-        for p in m['parts']:
+        for pi, p in enumerate(m['parts']):
             cards = ''.join(
-                f'<a class="chcard" href="chapters/{self.chs[n]["slug"]}.html">{self.ring(n)}<span><b>{n}. {self.chs[n]["title"]}</b>'
-                f'<small>{len(self.chs[n]["questions"])} questions</small></span></a>' for n in p['chapters'] if n in self.chs)
-            parts += (f'<section class="part" id="part-{p["id"]}"><h2>{esc(p["title"])}</h2>'
-                      f'<p>{esc(p.get("subtitle", ""))}</p><div class="chgrid">{cards}</div></section>')
+                f'<li><a class="chrow" href="chapters/{self.chs[n]["slug"]}.html"><span class="cn">{n}</span><span class="ct">{self.chs[n]["title"]}</span>'
+                f'<span class="cq">{len(self.chs[n]["questions"])} questions</span>{self.ring(n, row=True)}</a></li>' for n in p['chapters'] if n in self.chs)
+            parts += (f'<section class="part" id="part-{p["id"]}" style="--pc:var(--c{(pi % 8) + 1})"><h2>{esc(p["title"])}</h2>'
+                      f'{"<p>" + esc(p.get("subtitle", "")) + "</p>" if p["id"] != "papers" else ""}<ol class="chlist">{cards}</ol></section>')
         cs = ''.join(f'<a class="btn" href="cheatsheets/{c["id"]}.html">{esc(c["title"])}</a>' for c in m['cheatsheets'])
         body = f'''<div class="wide"><section class="hero">
-<p class="eyebrow">Study notes &middot; first-year PhD</p>
 <h1 class="wmh">{WM % "wm"}</h1>
-<p class="eyebrow">Information theory, turbulent shear flows and fluid mechanics</p>
-<p class="lead">{len(self.qs)} questions, each with a worked answer. Try first, reveal, then mark what you understood.</p>
 <div id="resume" class="resume"></div>
 <div class="btns"><a class="btn pri" href="q/{first}.html">Start at the beginning</a><button class="btn" data-act="quiz">Quiz me</button><a class="btn" href="questions.html">Browse all questions</a></div>
 <div class="stats"><div>{self.ring("all", True)}</div><div><b>{len(self.qs)}</b>questions</div><div><b data-count="u">0</b>understood</div><div><b data-count="r">0</b>to review</div><div><b data-count="b">0</b>bookmarked</div></div>
@@ -274,12 +270,25 @@ def copy_assets(m, ver):
     fd = SITE / 'assets' / 'fonts'
     fd.mkdir(parents=True, exist_ok=True)
     fs = NM / '@fontsource-variable'
-    for src, dst in (('source-serif-4/files/source-serif-4-latin-wght-normal.woff2', 'serif.woff2'),
-                     ('source-serif-4/files/source-serif-4-latin-wght-italic.woff2', 'serif-italic.woff2'),
-                     ('inter/files/inter-latin-wght-normal.woff2', 'inter.woff2')):
+    for src, dst in (('literata/files/literata-latin-wght-normal.woff2', 'serif.woff2'),
+                     ('literata/files/literata-latin-wght-italic.woff2', 'serif-italic.woff2'),
+                     ('inter/files/inter-latin-wght-normal.woff2', 'inter.woff2'),
+                     ('source-serif-4/files/source-serif-4-latin-wght-normal.woff2', 'ss4.woff2'),
+                     ('source-serif-4/files/source-serif-4-latin-wght-italic.woff2', 'ss4-italic.woff2'),
+                     ('newsreader/files/newsreader-latin-wght-normal.woff2', 'newsreader.woff2'),
+                     ('newsreader/files/newsreader-latin-wght-italic.woff2', 'newsreader-italic.woff2'),
+                     ('lora/files/lora-latin-wght-normal.woff2', 'lora.woff2'),
+                     ('lora/files/lora-latin-wght-italic.woff2', 'lora-italic.woff2'),
+                     ('fraunces/files/fraunces-latin-wght-normal.woff2', 'fraunces.woff2'),
+                     ('fraunces/files/fraunces-latin-wght-italic.woff2', 'fraunces-italic.woff2'),
+                     ('open-sans/files/open-sans-latin-wght-normal.woff2', 'opensans.woff2'),
+                     ('open-sans/files/open-sans-latin-wght-italic.woff2', 'opensans-italic.woff2')):
         if not (fs / src).exists():
             die(f'missing font {src}; run npm install in web/')
         shutil.copyfile(fs / src, fd / dst)
+    for w in ('400', '600', '700'):
+        shutil.copyfile(NM / '@fontsource' / 'ibm-plex-sans' / 'files' / f'ibm-plex-sans-latin-{w}-normal.woff2', fd / f'plex-{w}.woff2')
+    shutil.copyfile(NM / '@fontsource' / 'ibm-plex-sans' / 'files' / 'ibm-plex-sans-latin-400-italic.woff2', fd / 'plex-400-italic.woff2')
     shutil.copyfile(STATIC / 'fonts' / 'anek-malayalam.woff2', fd / 'anek-malayalam.woff2')
     shutil.copyfile(STATIC / 'fonts' / 'AnekMalayalam-OFL.txt', fd / 'AnekMalayalam-OFL.txt')
     kd = NM / 'katex' / 'dist'

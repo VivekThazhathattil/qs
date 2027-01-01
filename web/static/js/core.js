@@ -21,6 +21,7 @@ function resolveTheme() { var t = prefs.theme || 'auto'; return t === 'auto' ? (
 function applyPrefs() {
   H.dataset.theme = resolveTheme();
   H.style.fontSize = prefs.fs ? prefs.fs + '%' : '';
+  if (prefs.font) H.dataset.font = prefs.font; else delete H.dataset.font;
   if (prefs.w) H.dataset.w = prefs.w; else delete H.dataset.w;
   H.classList.toggle('tf', prefs.tf !== false);
 }
@@ -90,6 +91,7 @@ function settings() {
   var d = dialog('set', '<div class="dlg"><h2>Settings ' + closeBtn() + '</h2>' +
     '<h3>Theme</h3>' + seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], prefs.theme || 'auto') +
     '<h3>Text size</h3><div class="row2"><button class="btn sm" data-fs="-5" aria-label="Smaller text">A&minus;</button><b id="fsv">' + (prefs.fs || 100) + '%</b><button class="btn sm" data-fs="5" aria-label="Larger text">A+</button><button class="btn sm" data-fs="0">Reset</button></div>' +
+    '<h3>Font</h3>' + seg('font', [['', 'Literata'], ['source', 'Source Serif'], ['newsreader', 'Newsreader'], ['lora', 'Lora'], ['fraunces', 'Fraunces'], ['inter', 'Inter'], ['system', 'System UI'], ['charter', 'Charter'], ['plex', 'IBM Plex Sans'], ['opensans', 'Open Sans']], prefs.font || '') +
     '<h3>Reading width</h3>' + seg('w', [['narrow', 'Narrow'], ['', 'Default'], ['wide', 'Wide']], prefs.w || '') +
     '<h3>Study</h3><label><input type="checkbox" id="tfc"' + (prefs.tf !== false ? ' checked' : '') + '> Try first: hide answers until I reveal them</label>' +
     '<h3>Progress <span class="mut">(kept in this browser; share to move it)</span></h3><div class="row2"><button class="btn sm" data-act="exp">Export</button><button class="btn sm" data-act="imp">Import</button><button class="btn sm" data-act="share">Share link / QR</button><button class="btn sm" data-act="reset">Reset</button><input type="file" accept="application/json" hidden id="impf"></div>' +

@@ -11,8 +11,14 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.3",
     "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/literata": "^6.0.3",
+    "@fontsource-variable/lora": "^6.0.2",
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource-variable/open-sans": "^6.0.2",
     "@fontsource-variable/source-serif-4": "^6.0.0",
+    "@fontsource/ibm-plex-sans": "^6.0.2",
     "katex": "^0.19.2",
     "minisearch": "^7.3.0",
     "svgo": "^4.1.0"

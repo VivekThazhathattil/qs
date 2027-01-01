@@ -17,7 +17,7 @@ PARTS = [dict(id='it', title='Information Theory', subtitle='Source coding, hypo
          dict(id='cn', title='Complex Network Analysis and Graph Theory', subtitle='Graphs, spectra, random walks, centrality, communities, scale-free and small-world networks, networks from flow data', chapters=[35, 36]),
          dict(id='misc', title='Miscellaneous', subtitle='Computing, software and networking; mathematics, physics and engineering odds and ends', chapters=[37, 38]),
          dict(id='math', title='Mathematics for Fluids and Information', subtitle='Ordinary and partial differential equations, finite-difference methods and their stability', chapters=[39, 40, 41]),
-         dict(id='papers', title='Papers', subtitle='Ten key questions from each must-read paper: bluff-body flows, hydrodynamic stability, information theory in turbulence, complex networks', chapters=[42, 43, 44, 45])]
+         dict(id='papers', title='Papers', subtitle='', chapters=[42, 43, 44, 45])]
 PARTS = [dict(p, chapters=[c for c in p['chapters'] if c <= int(os.environ.get('BUILD_MAXCH', 99))]) for p in PARTS]; PARTS = [p for p in PARTS if p['chapters']]
 rd = lambda p: open(p, encoding='utf8').read()
 
