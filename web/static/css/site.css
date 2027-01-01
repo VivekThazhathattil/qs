@@ -308,3 +308,4 @@ h1 .katex,.ttl .katex{font-size:1em}
 .hero h1.wmh{margin:.1em 0 .15em;max-width:none;line-height:1}.hero .wm{height:clamp(4.2rem,15vw,7.5rem);width:auto;display:block;color:var(--fg)}.hero .wm .wv{stroke-dasharray:190;animation:wmflow 2.4s ease-out both}
 @keyframes wmflow{from{stroke-dashoffset:190}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.hero .wm .wv{animation:none}}
+.math.display:not(.kx){min-height:2.6em}.math:not(.display):not(.kx){display:inline-block;min-width:1.4em}

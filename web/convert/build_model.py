@@ -111,23 +111,21 @@ def parse_chapter(cv, f, n, order):
 
 
 def run_node(items, macros):
+    """Validate every formula by parsing it with KaTeX (the browser renders them); a hash of each passing formula is cached."""
     os.makedirs(CACHE, exist_ok=True)
-    cf = os.path.join(CACHE, 'math_cache.json'); cache = json.load(open(cf, encoding='utf8')) if os.path.exists(cf) else {}
+    cf = os.path.join(CACHE, 'math_ok.json'); ok = set(json.load(open(cf, encoding='utf8'))) if os.path.exists(cf) else set()
     mh = hashlib.sha1(json.dumps(macros, sort_keys=True).encode()).hexdigest()[:8]
     keys = [hashlib.sha1((mh + ('D' if d else 'I') + t).encode()).hexdigest() for t, d in items]
-    todo = [i for i, k in enumerate(keys) if k not in cache]
+    todo = [i for i, k in enumerate(keys) if k not in ok]; errs = []
     if todo:
         fin, fout = os.path.join(CACHE, 'math_in.json'), os.path.join(CACHE, 'math_out.json')
         json.dump(dict(macros=macros, items=[dict(tex=items[i][0], display=items[i][1]) for i in todo]), open(fin, 'w', encoding='utf8'))
-        subprocess.run(['node', os.path.join(W, 'convert', 'mathrender.js'), fin, fout], check=True)
-        res = json.load(open(fout, encoding='utf8'))
-        for i, h in zip(todo, res['html']): cache[keys[i]] = h
-        json.dump(cache, open(cf, 'w', encoding='utf8'))
-        errs = [(items[todo[i]][0], m) for i, m in res['errors']]
-        for k in [keys[todo[i]] for i, _ in res['errors']]: cache.pop(k, None)
-        json.dump(cache, open(cf, 'w', encoding='utf8'))
-    else: errs = []
-    return [cache.get(k, '<span class="math-error">?</span>') for k in keys], errs
+        subprocess.run(['node', os.path.join(W, 'convert', 'mathcheck.js'), fin, fout], check=True)
+        bad = {todo[i]: m for i, m in json.load(open(fout, encoding='utf8'))['errors']}
+        errs = [(items[i][0], m) for i, m in bad.items()]
+        ok.update(keys[i] for i in todo if i not in bad)
+        json.dump(sorted(ok), open(cf, 'w', encoding='utf8'))
+    return errs
 
 
 def resolve_refs(h, cv, qmap, chap_of_q, errs):
@@ -163,16 +161,30 @@ def svgo(p):
     subprocess.run([os.path.join(W, 'node_modules', '.bin', 'svgo.cmd' if os.name == 'nt' else 'svgo'), p, '--precision', '2', '-q'], check=False, capture_output=True)
 
 
+def svgo_many(ps):
+    subprocess.run([os.path.join(W, 'node_modules', '.bin', 'svgo.cmd' if os.name == 'nt' else 'svgo'), *ps, '--precision', '2', '-q'], check=False, capture_output=True)
+
+
 def build_assets(cv, macros, used_figs, tikz, no_assets):
     figdir, tkdir = os.path.join(SITE, 'assets', 'fig'), os.path.join(SITE, 'assets', 'tikz'); os.makedirs(figdir, exist_ok=True); os.makedirs(tkdir, exist_ok=True)
     dims, fails = {}, []
+    fcf = os.path.join(CACHE, 'figs.json'); fhash = json.load(open(fcf)) if os.path.exists(fcf) else {}
     def svgdim(p):
         t = open(p, encoding='utf8', errors='ignore').read(600); mm = re.search(r'width="([\d.]+)(?:pt)?"\s+height="([\d.]+)(?:pt)?"', t)
         return (round(float(mm.group(1)) * 4 / 3), round(float(mm.group(2)) * 4 / 3)) if mm else None
+    todo = []
     for nme in sorted(used_figs):
         src = os.path.join(R, 'figures', nme + '.pdf'); dst = os.path.join(figdir, nme + '.svg')
         if not os.path.exists(src): fails.append('missing figure ' + nme); continue
-        if not no_assets and (not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src)): subprocess.run(['pdftocairo', '-svg', src, dst], check=True); svgo(dst)
+        if not no_assets:
+            fh = hashlib.sha1(open(src, 'rb').read()).hexdigest()
+            if not os.path.exists(dst) or fhash.get(nme) != fh: todo.append((nme, src, dst, fh))
+    if todo:
+        with ThreadPoolExecutor(os.cpu_count() or 4) as ex: list(ex.map(lambda t: subprocess.run(['pdftocairo', '-svg', t[1], t[2]], check=True), todo))
+        for i in range(0, len(todo), 150): svgo_many([t[2] for t in todo[i:i + 150]])
+        for t in todo: fhash[t[0]] = t[3]
+    for nme in sorted(used_figs):
+        dst = os.path.join(figdir, nme + '.svg')
         if os.path.exists(dst): dims['fig/' + nme] = svgdim(dst)
     pre = rd(os.path.join(R, 'preamble.tex')); a = pre.index('% ---------- notation'); b = pre.index('% ---------- colours')
     head = pre[:a]
@@ -182,16 +194,19 @@ def build_assets(cv, macros, used_figs, tikz, no_assets):
     def one(h):
         dst = os.path.join(tkdir, h + '.svg')
         if os.path.exists(dst) or no_assets: return h, None
+        pre = os.path.join(W, 'prebuilt', 'tikz', h + '.svg')
+        if os.path.exists(pre): shutil.copyfile(pre, dst); return h, None
         wd = os.path.join(CACHE, 'tikz', h); os.makedirs(wd, exist_ok=True)
         open(os.path.join(wd, 't.tex'), 'w', encoding='utf8').write(pre_t + tikz[h] + '\n\\end{document}\n')
         r = subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', '-output-directory', wd, os.path.join(wd, 't.tex')], capture_output=True, text=True, cwd=R)
         if not os.path.exists(os.path.join(wd, 't.pdf')): return h, 'tikz %s failed: %s' % (h, ' '.join(re.findall(r'^!.*', r.stdout, re.M)[:2]))
-        subprocess.run(['pdftocairo', '-svg', os.path.join(wd, 't.pdf'), dst], check=True); svgo(dst); return h, None
+        subprocess.run(['pdftocairo', '-svg', os.path.join(wd, 't.pdf'), dst], check=True); svgo(dst); os.makedirs(os.path.dirname(pre), exist_ok=True); shutil.copyfile(dst, pre); return h, None
     with ThreadPoolExecutor(6) as ex:
         for h, e in ex.map(one, list(tikz)):
             if e: fails.append(e)
             p = os.path.join(tkdir, h + '.svg')
             if os.path.exists(p): dims['tikz/' + h] = svgdim(p)
+    json.dump(fhash, open(fcf, 'w'))
     return dims, fails
 
 
@@ -243,12 +258,13 @@ def main():
         k = L['kind']; q = L.get('qid')
         return {'fig': 'Figure ' + str(L.get('num')), 'tab': 'Table ' + str(L.get('num')), 'sec': 'Section ' + str(L.get('num')), 'eq': '(' + str(L.get('num')) + ')'}.get(k, qlab.get(q, '??'))
     cv.math = [(re.sub(r'\\(cref|Cref|ref|eqref|qref)\{([^}]*)\}', mref, t), d, ids) for t, d, ids in cv.math]
-    rendered, merrs = run_node([(t, d) for t, d, _ in cv.math], kmac)
+    merrs = run_node([(t, d) for t, d, _ in cv.math], kmac)
     for t, m in merrs: errs.append('KaTeX: %s :: %s' % (t[:80].replace('\n', ' '), m))
     def fill(h):
         def sm(m):
-            i = int(m.group(1)); tex, disp, ids = cv.math[i]
-            return '<div class="math display"%s data-tex="%s">%s</div>' % (''.join(' id="%s"' % ids[:1]) if ids else '', html.escape(tex, quote=True), (''.join('<span id="%s"></span>' % x for x in ids[1:]) + rendered[i])) if disp else '<span class="math">%s</span>' % rendered[i]
+            i = int(m.group(1)); tex, disp, ids = cv.math[i]; dt = html.escape(tex, quote=True)
+            if disp: return '<div class="math display"%s data-tex="%s">%s</div>' % (''.join(' id="%s"' % ids[:1]) if ids else '', dt, ''.join('<span id="%s"></span>' % x for x in ids[1:]))
+            return '<span class="math" data-tex="%s"></span>' % dt
         return re.sub(MPH[0] + r'(\d+)' + MPH[1], sm, h)
     qmap = {q: qd_all[q] for q in qd_all}
     dims, afails = build_assets(cv, macros, Conv.used_figs, cv.tikz, a.no_assets)
@@ -283,7 +299,7 @@ def main():
             b = re.sub(r'<p><strong>(.*?)</strong>\s+(.*?)</p>', item, cv.finish(body), flags=re.S)
             cards.append('<section class="cs-card" id="s%d"><h3>%s</h3>%s</section>' % (k, t, b))
         cheat.append(dict(id=cid, title=title, html=fin('\n'.join(cards))))
-    model = dict(parts=PARTS, chapters=chapters, questions=questions, order=order, cheatsheets=cheat, corrections=corrections_html())
+    model = dict(macros=kmac, parts=PARTS, chapters=chapters, questions=questions, order=order, cheatsheets=cheat, corrections=corrections_html())
     model = json.loads(json.dumps(model))
     os.makedirs(CACHE, exist_ok=True)
     json.dump(model, open(os.path.join(CACHE, 'site_model.json' if not only else 'site_model.partial.json'), 'w', encoding='utf8'), ensure_ascii=False)

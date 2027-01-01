@@ -268,7 +268,7 @@ class Site:
 def copy_assets(m, ver):
     for d in ('css', 'js', 'fonts', 'katex'):
         shutil.rmtree(SITE / 'assets' / d, ignore_errors=True)
-    for f in ('css/site.css', 'js/core.js', 'js/pages.js', 'js/list.js'):
+    for f in ('css/site.css', 'js/core.js', 'js/pages.js', 'js/list.js', 'js/math.js'):
         (SITE / 'assets' / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(STATIC / f, SITE / 'assets' / f)
     fd = SITE / 'assets' / 'fonts'
@@ -289,6 +289,8 @@ def copy_assets(m, ver):
     css = re.sub(r',url\(fonts/[^)]+\.woff\) format\("woff"\),url\(fonts/[^)]+\.ttf\) format\("truetype"\)', '', css)
     (SITE / 'assets' / 'katex' / 'fonts').mkdir(parents=True, exist_ok=True)
     (SITE / 'assets' / 'katex' / 'katex.min.css').write_text(css, encoding='utf-8')
+    shutil.copyfile(kd / 'katex.min.js', SITE / 'assets' / 'katex' / 'katex.min.js')
+    (SITE / 'assets' / 'js' / 'macros.js').write_text('window.ITSF_MACROS=' + json.dumps(m.get('macros', {}), ensure_ascii=False) + ';', encoding='utf-8')
     for f in sorted((kd / 'fonts').glob('*.woff2')):
         shutil.copyfile(f, SITE / 'assets' / 'katex' / 'fonts' / f.name)
     write('assets/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f4e8c"/><path d="M14 44c8 0 8-24 18-24s10 24 18 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>')
@@ -343,7 +345,7 @@ def main():
     s.index(); s.chapter_pages(); s.question_pages(); s.questions_page(); s.cheatsheets(); s.corrections(); s.about()
     write('manifest.webmanifest', json.dumps({'name': 'inflo', 'short_name': 'inflo', 'start_url': 'index.html', 'display': 'standalone',
                                               'background_color': '#fdfdfb', 'theme_color': '#1f4e8c', 'icons': [{'src': 'assets/icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}]}, indent=1))
-    shell = ['index.html', 'questions.html', 'about.html', f'assets/css/site.css?v={ver}', f'assets/js/data.js?v={ver}', f'assets/js/core.js?v={ver}', f'assets/js/pages.js?v={ver}',
+    shell = ['index.html', 'questions.html', 'about.html', f'assets/css/site.css?v={ver}', f'assets/js/data.js?v={ver}', f'assets/js/core.js?v={ver}', f'assets/js/math.js?v={ver}', f'assets/js/macros.js?v={ver}', f'assets/katex/katex.min.js?v={ver}', f'assets/js/pages.js?v={ver}',
              f'assets/js/list.js?v={ver}', *[f'assets/js/{f}?v={ver}' for f in LIST_FILES], 'assets/katex/katex.min.css', 'assets/icon.svg'] + [f'assets/fonts/{f}' for f in ('serif.woff2', 'serif-italic.woff2', 'inter.woff2', 'anek-malayalam.woff2')]
     write('sw.js', (STATIC / 'sw.js').read_text(encoding='utf-8').replace('__VERSION__', ver).replace('__SHELL__', json.dumps(shell)))
     flush()
