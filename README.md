@@ -1,4 +1,4 @@
-# Arivozhukku (qs)
+# inflo (qs)
 Sources of the study site, built and deployed by GitHub Actions (`.github/workflows/pages.yml`).
 - `chapters/*.tex`: chapters 1-45 (chapters 42-45 are generated from `notes/papers/*.tex` by `scripts/assemble_papers.py`; edit the fragments).
 - `figures/`: figure PDFs; `notes/`: corrections and paper-fragment sources and coverage maps.

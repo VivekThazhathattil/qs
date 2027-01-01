@@ -41,6 +41,14 @@ def plain(h):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
 
 
+WM = ('<svg class="%s" viewBox="0 0 176 64" role="img" aria-label="inflo" xmlns="http://www.w3.org/2000/svg">'
+      '<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
+      '<path d="M10 26V46"/><path d="M10 10V10.1"/><path d="M28 46V27M28 35C28 24 48 22 48 35V46"/>'
+      '<path d="M66 46V20C66 9 77 6 86 11"/><path d="M56 28C66 22 74 34 88 28"/><path d="M104 7V37C104 47 114 49 120 41"/>'
+      '<circle cx="142" cy="36" r="11.5"/></g>'
+      '<path class="wv" d="M4 59C16 53 24 65 36 59S56 53 68 59 88 65 100 59 120 53 132 59 152 65 172 57" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-linecap="round"/></svg>')
+
+
 def fill(tpl, **kw):
     return re.sub(r'\[\[(\w+)\]\]', lambda m: str(kw.get(m.group(1), '')), tpl)
 
@@ -91,7 +99,7 @@ class Site:
         root = '../' * depth
         sc = ''.join(f'<script src="{root}assets/js/{s}?v={self.ver}"></script>\n' for s in scripts)
         nav_kw = {f'n_{nav}': ' aria-current="page"'} if nav else {}
-        out = fill(self.base, root=root, page=page, title=esc(title), desc=esc(desc), v=self.ver, sprite=self.sprite,
+        out = fill(self.base, root=root, page=page, title=esc(title), desc=esc(desc), v=self.ver, sprite=self.sprite, wm=WM % 'wm',
                    body=self.R(body, root), scripts=sc, **nav_kw)
         write(rel, out)
 
@@ -121,7 +129,7 @@ class Site:
         cs = ''.join(f'<a class="btn" href="cheatsheets/{c["id"]}.html">{esc(c["title"])}</a>' for c in m['cheatsheets'])
         body = f'''<div class="wide"><section class="hero">
 <p class="eyebrow">Study notes &middot; first-year PhD</p>
-<h1 class="ml" lang="ml">അറിവൊഴുക്ക്</h1>
+<h1 class="wmh">{WM % "wm"}</h1>
 <p class="eyebrow">Information theory, turbulent shear flows and fluid mechanics</p>
 <p class="lead">{len(self.qs)} questions, each with a worked answer. Try first, reveal, then mark what you understood.</p>
 <div id="resume" class="resume"></div>
@@ -130,7 +138,7 @@ class Site:
 </section>
 <div id="chapters">{parts}</div>
 <section class="part"><h2>Quick reference</h2><p>One-page summaries of the main formulas.</p><div class="cs-links">{cs}<button class="btn" data-act="quiz-review">Quiz my review pile</button></div></section></div>'''
-        self.page('index.html', 'അറിവൊഴുക്ക് · Information theory and turbulent shear flows', body, 'home',
+        self.page('index.html', 'inflo · Information theory and turbulent shear flows', body, 'home',
                   'Question-and-answer study notes on information theory and turbulent shear flows.', 'chapters', ['pages.js'])
 
     # ---------- chapters
@@ -163,7 +171,7 @@ class Site:
 <div class="btns"><a class="btn pri" id="cont" href="../q/{c["questions"][0]}.html">Start chapter</a><button class="btn" data-act="quiz" data-ch="{n}">Quiz this chapter</button></div>
 {glance}{intro_c}{secs}
 <nav class="pn" aria-label="Chapters">{pn}</nav></div>'''
-            self.page(f'chapters/{c["slug"]}.html', f'Chapter {n}: {plain(c["title"])} · അറിവൊഴുക്ക്', body, 'chapter',
+            self.page(f'chapters/{c["slug"]}.html', f'Chapter {n}: {plain(c["title"])} · inflo', body, 'chapter',
                       f'Chapter {n}: {plain(c["title"])}. {len(c["questions"])} questions.', 'chapters', ['pages.js'])
 
     # ---------- questions
@@ -215,7 +223,7 @@ class Site:
             t = plain(q['title_html'])
             body_plain = q.get('plain', '')
             desc = body_plain[len(t):].strip()[:155] if body_plain.startswith(t) else body_plain[:155]
-            self.page(f'q/{qid}.html', f'{q["label"]} · {t} · അറിവൊഴുക്ക്', body, 'question', desc or t, '', ['pages.js'])
+            self.page(f'q/{qid}.html', f'{q["label"]} · {t} · inflo', body, 'question', desc or t, '', ['pages.js'])
 
     # ---------- list, cheatsheets, corrections, about
     def questions_page(self):
@@ -223,7 +231,7 @@ class Site:
         body = f'''<div class="tb"><div class="in"><div class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search {len(self.qs)} questions and answers" autocomplete="off" spellcheck="false" aria-label="Search questions"></div><button class="btn" id="fbtn" aria-expanded="false" aria-controls="fp" type="button">Filters</button></div><div class="fp" id="fp"></div></div>
 <div class="wide"><div class="rc" id="count" aria-live="polite"></div><div id="res"></div><div id="more"></div>
 <noscript><p>Search needs JavaScript. Browse by chapter instead:</p><ul>{noscript}</ul></noscript></div>'''
-        self.page('questions.html', 'All questions · അറിവൊഴുക്ക്', body, 'list', 'Search and filter every question.', 'questions', [*LIST_FILES, 'list.js'])
+        self.page('questions.html', 'All questions · inflo', body, 'list', 'Search and filter every question.', 'questions', [*LIST_FILES, 'list.js'])
 
     def cheatsheets(self):
         for c in self.m['cheatsheets']:
@@ -232,7 +240,7 @@ class Site:
             body = f'''<div class="wide"><p class="eyebrow" style="margin-top:2.5rem">Cheatsheet</p><h1>{esc(c["title"])}</h1>
 <div class="tabs">{tabs}<button class="btn" onclick="print()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg>Print</button></div>
 {nav}<div class="cs-grid">{c["html"]}</div></div>'''
-            self.page(f'cheatsheets/{c["id"]}.html', c['title'] + ' · അറിവൊഴുക്ക്', body, 'cheat', c['title'], 'cheatsheets')
+            self.page(f'cheatsheets/{c["id"]}.html', c['title'] + ' · inflo', body, 'cheat', c['title'], 'cheatsheets')
 
     def corrections(self):
         tagmap = {}
@@ -251,10 +259,10 @@ class Site:
             out += f'<h2>Chapter {g["chapter"]}{": " + c["title"] if c else ""}</h2>{items}'
         n = sum(len(g['items']) for g in self.m['corrections'])
         body = f'<div class="wrap"><p class="eyebrow" style="margin-top:2.5rem">Errata</p><h1>Corrections to the original notes</h1><p class="mut">{n} places where the lecture notes were wrong or unclear and these pages say something different. Each is flagged on its question page as a correction.</p>{out}</div>'
-        self.page('corrections.html', 'Corrections · അറിവൊഴുക്ക്', body, 'corr', 'Corrections to the original lecture notes.', 'corrections')
+        self.page('corrections.html', 'Corrections · inflo', body, 'corr', 'Corrections to the original lecture notes.', 'corrections')
 
     def about(self):
-        self.page('about.html', 'About · അറിവൊഴുക്ക്', (TPL / 'about.html').read_text(encoding='utf-8').replace('[[root]]', '{{ROOT}}'), 'about', 'How to use these notes.', 'about')
+        self.page('about.html', 'About · inflo', (TPL / 'about.html').read_text(encoding='utf-8').replace('[[root]]', '{{ROOT}}'), 'about', 'How to use these notes.', 'about')
 
 
 def copy_assets(m, ver):
@@ -333,7 +341,7 @@ def main():
     s = Site(m, ver)
     data_files(s, m)
     s.index(); s.chapter_pages(); s.question_pages(); s.questions_page(); s.cheatsheets(); s.corrections(); s.about()
-    write('manifest.webmanifest', json.dumps({'name': 'അറിവൊഴുക്ക് · Arivozhukku', 'short_name': 'അറിവൊഴുക്ക്', 'start_url': 'index.html', 'display': 'standalone',
+    write('manifest.webmanifest', json.dumps({'name': 'inflo', 'short_name': 'inflo', 'start_url': 'index.html', 'display': 'standalone',
                                               'background_color': '#fdfdfb', 'theme_color': '#1f4e8c', 'icons': [{'src': 'assets/icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}]}, indent=1))
     shell = ['index.html', 'questions.html', 'about.html', f'assets/css/site.css?v={ver}', f'assets/js/data.js?v={ver}', f'assets/js/core.js?v={ver}', f'assets/js/pages.js?v={ver}',
              f'assets/js/list.js?v={ver}', *[f'assets/js/{f}?v={ver}' for f in LIST_FILES], 'assets/katex/katex.min.css', 'assets/icon.svg'] + [f'assets/fonts/{f}' for f in ('serif.woff2', 'serif-italic.woff2', 'inter.woff2', 'anek-malayalam.woff2')]

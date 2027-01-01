@@ -303,3 +303,8 @@ h1 .katex,.ttl .katex{font-size:1em}
 
 .qrbox{display:flex;justify-content:center;margin:.8rem 0}.qrbox svg{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
 .plink{width:100%;font:.72rem/1.4 ui-monospace,monospace;word-break:break-all;resize:vertical;background:var(--surf);color:var(--fg);border:1px solid var(--rule);border-radius:6px;padding:.4rem;margin:.4rem 0}
+
+.brand .wm{height:1.9rem;width:auto;display:block}.brand .wm .wv{stroke-width:3.6}
+.hero h1.wmh{margin:.1em 0 .15em;max-width:none;line-height:1}.hero .wm{height:clamp(4.2rem,15vw,7.5rem);width:auto;display:block;color:var(--fg)}.hero .wm .wv{stroke-dasharray:190;animation:wmflow 2.4s ease-out both}
+@keyframes wmflow{from{stroke-dashoffset:190}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.hero .wm .wv{animation:none}}
