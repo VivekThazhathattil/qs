@@ -1,0 +1,32 @@
+\section{The minimal flow unit in near-wall turbulence, Jim\'enez and Moin (1991)}
+\begin{qa}[Jimenez 1991]{What is the minimal flow unit and how was it identified in channel simulations?}\label{ch44:p52-q1}
+It is the smallest periodic computational box in which wall turbulence is sustained (statistically indefinitely). Jim\'enez and Moin simulated channel flow at low Reynolds number in boxes of decreasing size, and observed that below a certain size the turbulence decays and relaminarises. The box that just sustains the turbulence contains essentially one pair of streaks and a few vortices, so one can study the near-wall cycle with a minimum of structures. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Jimenez 1991]{What are the sizes of the minimal box in wall units, and what limits each dimension?}\label{ch44:p52-q2}
+In wall units (lengths scaled with $\nu/u_\tau$) the minimal spanwise width is $L_z^+\approx100$ (the typical spacing of streaks), and the minimal streamwise length is $L_x^+$ of order $250$--$350$. The spanwise width must be at least the spacing of the streaks (about $100$ wall units) and the streamwise length must be enough to accommodate the streamwise vortices and the streak breakdown (the typical length of the structures is a few hundred wall units). (From memory of the paper; of order.)
+\end{qa}
+\begin{qa}[Jimenez 1991]{What is the physical significance of the result that turbulence cannot survive in a smaller box?}\label{ch44:p52-q3}
+It shows that the near-wall turbulence does not require large-scale structures from the outer region: the near-wall layer is autonomous and the structures (streaks and vortices) have a typical size that is fixed in wall units and a cycle that needs a certain horizontal space to complete. Reducing the box suppresses the cycle by constraining the streak instability or the vortex regeneration. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Jimenez 1991]{How do the statistics in the minimal box compare with those of a full channel?}\label{ch44:p52-q4}
+In the near-wall region (up to $y^+$ of about $40$--$60$) the mean velocity profile and the root-mean-square velocity fluctuations agree reasonably well with those of the large box, since that region is controlled by the near-wall cycle. Away from the wall the box is too small to contain the larger structures and the statistics depart from the reference. (From memory of the paper; qualitative.)
+\end{qa}
+\begin{qa}[Jimenez 1991]{Why has the minimal-box approach become widely used?}\label{ch44:p52-q5}
+It reduces the cost of simulation enormously and isolates the cycle for analysis, which led to the study of the self-sustaining process, of exact coherent states in small boxes, and to the use of causality and intervention experiments. Later work extended it to the logarithmic layer with boxes whose size increases with distance from the wall (Flores and Jim\'enez), and to the study of invariant solutions. (From memory of the literature.)
+\end{qa}
+
+\begin{qa}[Jimenez 1991]{How was the minimal box found by trial, and what was the criterion for "survival"?}\label{ch44:p52-q6}
+Jim\'enez and Moin ran direct numerical simulations of turbulent channel flow at low Reynolds numbers in periodic boxes of progressively smaller streamwise length $L_x$ and spanwise width $L_z$, with the wall-normal height fixed by the channel. The criterion was whether turbulence persisted indefinitely, as judged by the wall shear stress and mean statistics staying at turbulent values rather than decaying to laminar. They found that below a certain box size the turbulence simply relaminarises, giving a sharp bound, instead of a gradual degradation of the statistics (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Jimenez 1991]{Which statistics deviate first as the box shrinks, and why?}\label{ch44:p52-q7}
+Statistics of the flow close to the wall, such as the mean velocity profile and the rms fluctuation profiles up to about $y^+\approx 40$, were reproduced well. Deviations appear in the outer part of the box and in the streamwise rms velocity far from the wall, because the large-scale motions are truncated by the box. The mean profile in the buffer layer is the most robust quantity. This ordering shows which statistics are controlled by the near-wall cycle alone and which are not (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Jimenez 1991]{What does the minimal box tell us about the scale of near-wall structures?}\label{ch44:p52-q8}
+The spanwise minimal width of order $100$ wall units agrees with the mean streak spacing; the streamwise length is a few times larger, in line with the streak length. In the minimal box there is a single streak and a pair of vortices at any time, so the box effectively contains one structure and its regeneration cycle. The result implies that the structure is intrinsic to the near-wall region and scales in wall units, as opposed to being a remnant of the outer flow (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Jimenez 1991]{What are the limitations of the minimal-box approach?}\label{ch44:p52-q9}
+(a) It is restricted to the near-wall region; the box is unrepresentative at larger distances where large-scale structures matter; (b) at higher $Re_\tau$ the minimal box must be changed to cover the region of interest, as in the minimal flow units of the logarithmic layer (Flores and Jim\'enez 2010); (c) turbulence in the small box is intermittent, with bursts and quiescent periods, making statistics converge slowly; (d) the box excludes interactions between neighbouring streaks, so its time scales can differ from the full channel (from memory of the paper).
+\end{qa}

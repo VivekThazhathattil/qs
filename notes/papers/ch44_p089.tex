@@ -1,0 +1,25 @@
+\section{Characteristic Lyapunov exponents and smooth ergodic theory, Pesin (1977)}
+\begin{qa}[Pesin 1977]{State Pesin's entropy formula and the setting in which it holds.}\label{ch44:p89-q1}
+For a $C^{1+\alpha}$ diffeomorphism $f$ of a compact manifold preserving a probability measure $\mu$ that is absolutely continuous with respect to the volume (Lebesgue), the Kolmogorov--Sinai entropy is the sum of the positive Lyapunov exponents counted with multiplicity: $h_\mu(f)=\int\sum_i\lambda_i^+(x)\,\mathrm d\mu(x)$, and equal to $\sum_i\lambda_i^+$ for ergodic $\mu$. For dissipative systems the SRB measure (smooth along unstable manifolds) satisfies the same formula (Ledrappier--Young). (Standard statement.)
+\end{qa}
+\begin{qa}[Pesin 1977]{Illustrate the formula with the doubling map and the logistic map.}\label{ch44:p89-q2}
+The doubling map $x\to2x\bmod1$ with the Lebesgue measure has Lyapunov exponent $\ln2$ (slope $2$ everywhere), and the KS entropy is $\ln2$ (one bit per iteration: the binary expansion is shifted by one digit). The logistic map $x\to4x(1-x)$ has the invariant density $1/(\pi\sqrt{x(1-x)})$ and Lyapunov exponent $\ln2$, the same as the entropy. In both cases the formula holds. (Standard examples.)
+\end{qa}
+\begin{qa}[Pesin 1977]{What does the theory say about the structure of chaotic systems (stable and unstable manifolds)?}\label{ch44:p89-q3}
+Pesin theory gives, for almost every point with non-zero Lyapunov exponents, the existence of local stable and unstable manifolds, tangent to the Oseledets subspaces with negative and positive exponents, which are smooth and have absolute continuity properties, allowing a statistical description (the measure is smooth along the unstable manifolds). These manifolds are the geometric version of the stretching and contracting directions. (From the theory.)
+\end{qa}
+\begin{qa}[Pesin 1977]{What is the significance of Pesin's formula for turbulence and predictability?}\label{ch44:p89-q4}
+It connects the geometric instability (exponents) to the information production (entropy), so the rate at which a turbulent flow generates information that is not contained in the initial condition equals the total rate of stretching. For fully developed turbulence this means a Kolmogorov--Sinai entropy that grows with the number of unstable directions and so with the Reynolds number. (Standard interpretation.)
+\end{qa}
+\begin{qa}[Pesin 1977]{What is the Kolmogorov--Sinai entropy and why does it measure information production?}\label{ch44:p89-q5}
+Partition the state space and watch which cell the trajectory visits at each time step; $h(T,\mathcal P)=\lim_n\frac1nH(\mathcal P\vee T^{-1}\mathcal P\vee\dots\vee T^{-(n-1)}\mathcal P)$, with $H$ the Shannon entropy of the partition, is the rate at which new information on the initial condition is needed to specify the symbolic history. The KS entropy is the supremum over partitions. It is zero for regular motion and positive for chaos, being the number of bits per unit time with which the dynamics generates information. (Standard definition; context from memory of the paper.)
+\end{qa}
+\begin{qa}[Pesin 1977]{State the formula and the conditions precisely: what must hold for equality?}\label{ch44:p89-q6}
+For a $C^{1+\alpha}$ diffeomorphism $f$ of a compact manifold with an invariant measure $\mu$ that is absolutely continuous with respect to the volume (or an SRB measure), the KS entropy equals the sum of the positive Lyapunov exponents, $h_\mu=\int\sum_{\lambda_i>0}\lambda_i\,m_i\,d\mu$. In general (Ruelle's inequality) $h_\mu\le\sum_{\lambda_i>0}\lambda_i$ holds for any invariant measure. (Standard statement; from memory of the paper.)
+\end{qa}
+\begin{qa}[Pesin 1977]{What is the Pesin set or nonuniform hyperbolicity and why is it needed?}\label{ch44:p89-q7}
+Lyapunov exponents exist only almost everywhere with respect to an invariant measure, and the contraction and expansion are not uniform in time or along the orbit. Pesin theory shows that for points with nonzero exponents there are local stable and unstable manifolds of size depending on the point, which can shrink along the orbit. This ``nonuniform hyperbolicity'' is the minimal condition for the entropy formula and for chaotic behaviour in systems like those in fluid mechanics that are not uniformly hyperbolic. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Pesin 1977]{How does the formula fit with the estimation of entropy from a turbulent time series?}\label{ch44:p89-q8}
+For a flow with an SRB measure, the sum of positive Lyapunov exponents, which can be estimated from the divergence of neighbouring trajectories or from the rate of growth of tangent vectors, gives the entropy production rate, hence also the rate of loss of predictive information: $\sum\lambda^+$ bits (divided by $\ln2$) per unit time. In turbulence the largest Lyapunov exponent scales with the Kolmogorov time as $\lambda_1\sim\tau_\eta^{-1}$, a result of the phenomenology discussed in the literature (Ruelle 1979). (Last statement from memory of the literature, not of Pesin's paper.)
+\end{qa}

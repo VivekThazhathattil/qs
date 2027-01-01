@@ -1,0 +1,24 @@
+# Corrections, chapter 09 (IT Assignments 7.3-10.10)
+- [Assignment-7.10#366] notes' "lim C(eps)/eps = e^-1" is true only in nats -> in bits it is log2(e)/e = 0.531; also added the exact C = ln(1+eps(1-eps)^((1-eps)/eps)) and a rigorous uniform O(eps^2) expansion.
+- [Assignment-7.4#360, 7.5#361, 7.6#362, 7.7#363, 7.9#365] source had only the statement (no solution): solved (C=log2(5/2); zero-error code (i,2i) with rate 0.5 log2 5; Hamming (7,4) perfect code C=4 bits; averaging proof of Perron-Frobenius growth; C0(BSC)=0).
+- [Assignment-7.8#364] no solution in notes: N_n=N_{n-1}+N_{n-2}, C=log2(phi)=0.694 bit/unit time, verified by max-entropy p_dot=1/phi, p_dash=1/phi^2.
+- [Assignment-8.1#367] part (c) final line wrote 2^{nh(X)nδ} (missing minus) -> 2^{n(h-δ)}; part (a) had a muddled inequality-reversal passage, cleaned up; assumptions (finite h, E|log f|<inf) stated.
+- [Assignment-8.2#368] final Laplace expression garbled ("ln 2eλ") -> ln(2e/λ) = 1 - ln(λ/2) nats.
+- [Assignment-8.5#371, 8.6#372, 8.7#373, 8.8#374, 8.10#376, 9.5#381] statements only or minimal solutions; 8.7: both inequalities are true (KKT + compensation identity); 8.6: proof of the second inequality supplied (LMMSE argument).
+- [Assignment-9.2#378] notes wrote Psi_{X+Y}=Psi_X+Psi_Y (sum of characteristic functions) -> independent sums MULTIPLY characteristic functions; also the optimal law is for the INPUT X (mass mu/(lambda+mu) at 0 + Exp(lambda+mu)), not for Y; non-negativity of the input must be assumed; units (ln vs log) made consistent.
+- [Assignment-9.3#379] chain-rule proof kept (it was right, typos fixed); added numerical example for on-off fading.
+- [Assignment-9.4#380] notes gave threshold P > sigma1^2 - sigma2^2 -> with the total power constraint 2P the threshold is 2P = sigma1^2 - sigma2^2, i.e. P* = (sigma1^2 - sigma2^2)/2.
+- [Assignment-9.5#381] solution implicitly assumed the same X on both paths (X1=X2=X); made explicit; it is the same channel as 9.1 (Y1+Y2 sufficient statistic).
+- [Assignment-9.6#382] notes gave no solution for the cost-weighted water-filling: derived P_i=(nu/beta_i - N_i)^+, threshold beta*=|beta1 N1 - beta2 N2| = 1, optimum P1=5.5, P2=2.25, C=1.295 bit.
+- [Assignment-9.7#383] no solution: K singular (Z3=Z1+Z2), C=infinity.
+- [Assignment-9.8#384] no solution: Fano + Jensen-split argument (the per-codeword average constraint allows front-loading energy, so the naive sum bound with equal P_i is not enough).
+- [Assignment-9.9#385] no solution: C = infinity (Z=0 atom is detectable because Z* is continuous).
+- [Assignment-9.10#386] no solution: I = h_b(p)/a, C = 1/a (BEC equivalent with erasure prob (a-1)/a).
+- [Assignment-10.2#388] convexity proof had an invalid step mixing H(X|Y) and H(Y|X) ("I <= H(X) - [lambda H(Y1|X)+...]") -> proper argument: linearity of distortion in channel + convexity of I(P_X, W) in W (joint convexity of KL); assumption d>=0 not needed for monotonicity.
+- [Assignment-10.1#387] proof reorganised (D* = min_y E d(X,y) defined explicitly, R(D*)=0, R>0 below D*), same idea as notes.
+- [Assignment-10.3#389] fine; added dB/bit gaps (1.62 dB, 0.27 bit) and uniqueness (log-concavity) justification for symmetric optimum.
+- [Assignment-10.5#391] notes claimed f''(y)=+m^2x^2 e^{-mxy} (convex) -> f''=-m^2x^2 e^{-mxy} (concave); conclusion unchanged since a concave function nonnegative at the endpoints is nonnegative inside. Added the convexity-based proof for integer m.
+- [Assignment-10.6#392] formula verified (R(D)=1-(1/2+D)h_b(2D/(1+2D)), D<=1/2); optimal q=2D justified by monotonicity of I.
+- [Assignment-10.7#393] both forms of I verified numerically equivalent; added a more compact form.
+- [Assignment-10.9#395] result verified by brute-force minimisation; constraints on q stated clearly (the notes' inequality chain was hard to follow).
+- [Assignment-10.10#396] added the exact identity E_Q log X - D(Q||P) = log E_P X - D(Q||Q*).

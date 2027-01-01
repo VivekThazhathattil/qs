@@ -1,0 +1,20 @@
+# Corrections, chapter 06 (Gaussian channel, differential entropy)
+- [20250325#222/#223] shell thickness "epsilon becomes smaller as n increases" -> absolute thickness of ||Z|| tends to the constant sigma/sqrt(2) (checked numerically: 0.603, 0.698, 0.706 sigma for n=1,10,100); only the relative thickness ~1/sqrt(2n) vanishes.
+- [20250325#224] "in low dimensions Gaussian noise may show directional bias" -> iid Gaussian noise is isotropic in every dimension; direction uniform on S^{n-1} and independent of length for all n.
+- [20250325#230] achievability definition (one code with Pe<=eps and rate>=R-eta) -> sequence of codes with Pe->0 and rate -> R.
+- [20250325#229] summation index i -> w (typo).
+- [20250325#233] "M_n grows exponentially with P" -> log M_n grows only logarithmically in P; M_n exponential in n. Sphere-packing is a heuristic upper bound; rigorous version via Gaussian isoperimetry or Fano converse.
+- [20250325#234] vague input-space argument made precise via posterior variance P sigma^2/(P+sigma^2); it is consistency (I symmetric), not a second proof.
+- [20250325#240] Cantor CDF "not differentiable at many points" -> differentiable a.e. with derivative 0, so F != integral of F'.
+- [20250325#241] "differential spaces" in game theory remark removed (nonstandard/unsupported).
+- [20250327#251/#252] "independent gaussian" guess/proof -> holds for arbitrary positive-definite K (determinant form); proof clarified.
+- [20250327#254] "Case 2: mu = 0" -> mu != 0; requirement K positive definite added.
+- [20250327#255] D(P||Q) <= D([P]||[Q]) -> reversed: D([P]_A||[Q]_A) <= D(P||Q) (data processing); hence the supremum definition.
+- [20250327#256] absolute continuity P<<Q needed for density form; D=infinity otherwise.
+- [20250327#258] chain rule printed as product -> sum; I=h-h only when the h's are finite.
+- [20250327#259] converse stopped at I(W;What) bound, omitting Fano (needed to connect to rate and Pe->0); dropped factors 1/2 and n in displays; second-moment (not variance) version of max-entropy used for Y_i.
+- [20250401#260/#261] "50% of components may exceed P", "power constraint holds in expectation" -> it is the per-codeword sum ||x||^2/n that concentrates at P' < P (LLN); with P'=P about half of the codewords would violate the constraint (CLT).
+- [20250401#262] joint typical set defined without marginal conditions -> Lemma 2 needs all three conditions; expurgation threshold "lambda>eps" -> discard worst half (lambda > 2 x average error), which also removes codewords violating the power constraint.
+- [20250401#264] basis function sqrt(2) cos(.) W sinc(W(t-m/W)) has norm^2 W -> correct unit-norm function is sqrt(2W) cos(.) sinc(W(t-m/W)); "bandwidth 2W" is the two-sided passband width; sign convention x1 psi1 - x2 psi2 used consistently (notes mix + and -).
+- [20250401#267] energy "2(x1^2+x2^2)W" -> x1^2+x2^2 with a normalised basis (notes' later result agrees); SNR per real dimension P/(N0 W) confirmed.
+- [20250401#267] numerical example: C=0.5 log2(11) x 2W = 1.73 x 2e6 = 3.46 Mbit/s (was written 1.73 Mbit/s; consistent with W log2(1+P/N0W) at W=1 MHz).

@@ -1,0 +1,21 @@
+\section{A numerical and theoretical study of the first Hopf bifurcation in a cylinder wake, Dusek, Le Gal and Fraunie (1994)}
+\begin{qa}[Dusek 1994]{What do Dusek, Le Gal and Fraunie compute to characterise the first Hopf bifurcation of the cylinder wake?}\label{ch42:p95-q1}
+(From memory of the paper.) By direct numerical simulation of the 2D flow they follow the growth and saturation of the oscillation near the critical Reynolds number $Re_c$, fit the coefficients of a Landau equation $dA/dt=(\sigma+i\omega)A-l(1+ic)|A|^2A$ for the complex amplitude $A$ (the real linear growth rate $\sigma\propto Re-Re_c$ and a cubic saturation term), and confirm that the bifurcation is supercritical, with squared amplitude proportional to $Re-Re_c$. They also analyse the spatial structure of the global mode and relate it to local stability.
+
+Remember: Landau coefficients are the quantitative benchmark for the wake's global stability theory.
+\end{qa}
+\begin{qa}[Dusek 1994]{What does a Landau equation say about the amplitude and the frequency near the threshold?}\label{ch42:p95-q2}
+Writing the oscillation as $A(t)e^{i\omega_0 t}$ with the complex amplitude obeying $dA/dt=\sigma A-l(1+ic)|A|^2A$ (here $\sigma$ linear growth rate, $l>0$ for supercritical, $c$ a frequency-shift coefficient), the saturated amplitude is $|A|^2=\sigma/l$, which is proportional to $Re-Re_c$ since $\sigma\approx\sigma'(Re-Re_c)$. The frequency changes with amplitude: $\omega=\omega_0-c\sigma$ (since $|A|^2=\sigma/l$), a linear variation of frequency with $Re-Re_c$ in addition to the dependence of the linear frequency itself. For the cylinder the frequency scale is the Strouhal number, which varies slowly above onset. The critical value $Re_c\approx47$ is the known onset in unconfined flow (a widely quoted value, not Dusek's own number).
+
+Remember: supercritical Hopf: amplitude $\propto\sqrt{Re-Re_c}$, frequency shifts linearly.
+\end{qa}
+\begin{qa}[Dusek 1994]{What are the practical consequences of the supercritical nature of the cylinder wake bifurcation?}\label{ch42:p95-q3}
+Because the Hopf bifurcation is supercritical there is no hysteresis: shedding appears continuously as $Re$ exceeds $Re_c$, with small amplitude, and it disappears reversibly when $Re$ is lowered below it. The wake can therefore be controlled near threshold by modest actuation, as in the experiments with a small control cylinder. The amplitude equation also provides the framework for weakly nonlinear modelling (Landau, Stuart) and for comparison with experiments in which lift fluctuation amplitude is observed to scale as $\sqrt{Re-Re_c}$ over a limited range. (General consequences; the paper's own numbers are not quoted.)
+
+Remember: supercritical means a smooth, reversible onset.
+\end{qa}
+\begin{qa}[Dusek 1994]{How do the Landau-equation results compare with experiments and with other numerical work?}\label{ch42:p95-q4}
+(From memory of the paper.) Experiments by Le Gal and co-workers on the wake of cylinders in a controlled set-up show the square of the amplitude varying linearly with $Re-Re_c$ and give a critical $Re$ depending on end conditions (end plates, aspect ratio), which is above or below the 2D value depending on confinement; the 2D simulations give the intrinsic coefficients. The agreement of the exponents is good, whereas the 3D finite-length experiments need slight corrections to reach the 2D numbers. I do not give the value of $l$, $c$ or the threshold they report.
+
+Remember: end conditions shift the experimental threshold and need to be controlled.
+\end{qa}

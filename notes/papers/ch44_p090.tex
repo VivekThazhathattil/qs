@@ -1,0 +1,22 @@
+\section{Information transfer in continuous processes, Kaiser and Schreiber (2002)}
+\begin{qa}[Kaiser 2002]{What is the problem of defining transfer entropy for continuous-time processes, and how do Kaiser and Schreiber address it?}\label{ch44:p90-q1}
+For a continuous-time process sampled at interval $\Delta t$ the transfer entropy per sample tends to zero as $\Delta t\to0$ for a smooth process (each new sample adds almost no information), so one needs a rate. The paper studies the limit $\Delta t\to0$ of the transfer entropy for Markov-type continuous processes and shows that for stochastic processes driven by noise (diffusions) it is proportional to $\Delta t$, so that the transfer entropy rate $T/\Delta t$ is finite, while for smooth deterministic processes the limit is different. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{What is the form of the transfer entropy rate for a diffusion process, and how does it depend on the coupling?}\label{ch44:p90-q2}
+For two coupled stochastic differential equations the transfer entropy rate is determined by the part of the drift of the target that depends on the source, through an expression involving the average of the squared difference between the drift with and without the source, divided by the noise intensity; it is zero if the drift does not depend on the source. (From memory of the paper; I do not reproduce the exact expression.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{Why is the case of time-resolved measurement different from the continuous-time limit in practice?}\label{ch44:p90-q3}
+In practice there is a finite sampling interval and finite resolution, which restricts the observable transfer to the scales above the noise; and with very fast sampling the successive samples are strongly correlated so that the history lengths needed to capture the memory grow, which makes the estimation difficult. The paper recommends the choice of the sampling and of the embedding with these considerations. (From memory.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{Why is the naive transfer entropy not a good measure of coupling in a continuous process with fine sampling?}\label{ch44:p90-q4}
+With fine sampling, the next value $y_{t+\Delta t}$ is very close to the present value $y_t$ and the source $x$ changes it only slightly. The transfer entropy $T_{X\to Y}=I(y_{t+\Delta t};x_t\mid y_t)$ then tends to zero or is of an order given by the ratio of the drift to the noise, vanishing with $\Delta t$ for a diffusion; however the dependence on the choice of the history length and the discretisation of the variables makes the estimate vary with the resolution. The paper discusses the limit and its pitfalls. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{What are the main kinds of estimator discussed, and what is their problem?}\label{ch44:p90-q5}
+Estimates of the entropies from time series use the histogram (box counting) with partitions, or the kernel and nearest neighbour approaches in the embedding space. Histograms for continuous variables are sensitive to the bin size and lead to a bias; the dimension of the joint space of history vectors is high, requiring a large amount of data. The paper's formulation using the continuous limit gives a more precise way of choosing resolution. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{How does the asymmetry of transfer entropy identify the direction of coupling, and when can it mislead?}\label{ch44:p90-q6}
+In unidirectionally coupled $X\to Y$ the transfer entropy $T_{X\to Y}$ is positive while $T_{Y\to X}$ is near zero, so the difference indicates the direction. It can mislead if a hidden common driver acts with different delays on the two variables, if the signals are strongly synchronised (the information is redundant), or if the estimator bias is different in the two directions, making a nonzero value appear. (From memory of the paper and general knowledge.)
+\end{qa}
+\begin{qa}[Kaiser 2002]{What is the connection to Granger causality?}\label{ch44:p90-q7}
+For jointly Gaussian processes the transfer entropy is half the log of the ratio of the residual variances with and without the source (Barnett et al. 2009), so it is equivalent to Granger causality. For nonlinear non-Gaussian processes, transfer entropy captures nonlinear dependence that the linear Granger test misses. (Statement of Barnett et al. from memory of the literature; relevance to this paper from memory.)
+\end{qa}

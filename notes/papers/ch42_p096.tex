@@ -1,0 +1,21 @@
+\section{Stochastic modelling and feedback control of bistability in a turbulent bluff body wake, Brackston et al. (2016)}
+\begin{qa}[Brackston 2016]{How can the random switching between the two asymmetric states of a turbulent bluff-body wake be modelled, and how was it controlled?}\label{ch42:p96-q1}
+The wake of a three-dimensional bluff body flips randomly between two asymmetric states, which is thought to add to pressure drag. The authors extend the stochastic approach that Rigas et al. (2015) proposed for axisymmetric bodies to the reflectional symmetry-breaking modes of a rectilinear body. A coordinate $y$ describing the wake asymmetry (e.g. from base-pressure measurements) obeys a Langevin equation $\dot y=-dV/dy+\sigma\xi(t)$, with $V$ a double-well potential for the two states and $\xi$ white noise of intensity $\sigma$ representing the turbulence; switching is noise-induced crossing of the barrier. The model was validated with time-resolved base-pressure measurements and was found independent of Reynolds number. Oscillating flaps then suppressed the symmetry-breaking modes using feedback; the controller removed the bistability and reduced both lateral and streamwise forces, with the actuator requiring only 24\% of the aerodynamic power saving.
+
+Remember: the symmetric state is an unstable equilibrium, which feedback stabilises.
+\end{qa}
+\begin{qa}[Brackston 2016]{Why is a Langevin equation with a double-well potential appropriate, and what are its ingredients?}\label{ch42:p96-q2}
+The slow variable $y$ (the lateral wake position or the lateral centre-of-pressure) evolves on a time scale much longer than the turbulent fluctuations, which then act as random forcing. For the Ahmed-body type wake, the probability density of $y$ is bimodal with peaks at $\pm y_0$. A noise-driven gradient system gives the stationary density $p(y)\propto\exp(-2V(y)/\sigma^2)$, so the potential can be read off from the measured histogram. The switching rate follows a Kramers-type law, increasing with the noise and decreasing exponentially with the barrier height $\Delta V$ divided by $\sigma^2/2$. (Form of the functions fitted is from memory of the paper; details like the exact polynomial form are not quoted.)
+
+Remember: the histogram of the asymmetry gives the potential; the noise level gives the switching rate.
+\end{qa}
+\begin{qa}[Brackston 2016]{What does the feedback controller do, and why is it efficient?}\label{ch42:p96-q3}
+Oscillating flaps on the base edges generate a lateral force on the wake, and the controller uses the measured base-pressure asymmetry as feedback so as to push $y$ towards zero, i.e. it stabilises the unstable symmetric equilibrium of the potential. In the model this amounts to adding a restoring term to the drift, making the potential single-well. Because it suppresses a large-scale structure whose switching is slow, only a modest control effort is needed: the reported actuator power was 24\% of the aerodynamic power saved, so the net gain is positive. The authors conclude that suppressing large-scale structures is a fundamentally efficient route to bluff-body drag reduction.
+
+Remember: control effort is small because the controller acts on a slow, low-dimensional variable.
+\end{qa}
+\begin{qa}[Brackston 2016]{What are the limits of the stochastic model approach?}\label{ch42:p96-q4}
+The model reduces the wake to one or two slow variables, so it cannot describe the shedding dynamics or the shear-layer instabilities, which act as the noise. The noise is assumed white and independent of the state, although the real turbulent forcing is coloured and probably amplitude dependent. The experiment is for a rectilinear body at one aspect ratio, so the potential has to be re-identified for other shapes (and for yaw, ground proximity). The drag benefit depends on the actuator and the body, and I do not quote exact drag figures.
+
+Remember: the model is a low-order surrogate for slow dynamics and needs identification per body.
+\end{qa}

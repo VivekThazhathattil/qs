@@ -1,0 +1,22 @@
+\section{Symbolic transfer entropy, Staniek and Lehnertz (2008)}
+\begin{qa}[Staniek 2008]{What is symbolic transfer entropy and how are the symbols defined?}\label{ch44:p93-q1}
+Each series is converted into ordinal-pattern symbols as in permutation entropy: the delay vector $(x_t,x_{t+\ell},\dots,x_{t+(m-1)\ell})$ is replaced by the permutation $\hat x_t$ that sorts it. The transfer entropy is then computed on the symbol series: $T^S_{X\to Y}=\sum p(\hat y_{t+\delta},\hat y_t,\hat x_t)\log\frac{p(\hat y_{t+\delta}\mid\hat y_t,\hat x_t)}{p(\hat y_{t+\delta}\mid\hat y_t)}$, with $\delta$ the prediction horizon. (From the paper.)
+\end{qa}
+\begin{qa}[Staniek 2008]{What are the advantages of the symbolic version over the standard version?}\label{ch44:p93-q2}
+The ordinal-pattern symbols are invariant to monotonic transformations of the amplitude and robust to noise and non-stationarity, the number of symbols is $m!$ (for $m=3$, six) which keeps the estimation of probabilities feasible for short records, and no assumptions on the amplitude distribution or on the bin sizes are needed. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Staniek 2008]{What is the limitation of ordinal symbolisation for transfer-entropy estimates?}\label{ch44:p93-q3}
+It discards the information on the amplitudes, so couplings that act on amplitudes without changing the order patterns may be missed, and weak dynamical coupling can be masked by the pattern distribution of the target alone; also, ties and the choice of $m$ and $\ell$ matter. (General limitation, from the logic of the method.)
+\end{qa}
+\begin{qa}[Staniek 2008]{Write the definition of symbolic transfer entropy in terms of the symbols.}\label{ch44:p93-q4}
+Let $\hat x_t$ and $\hat y_t$ be the ordinal symbols (permutation patterns of embedding vectors) of the two series. The symbolic transfer entropy is $T^S_{X\to Y}=\sum p(\hat y_{t+\delta},\hat y_t,\hat x_t)\log\frac{p(\hat y_{t+\delta}\mid\hat y_t,\hat x_t)}{p(\hat y_{t+\delta}\mid\hat y_t)}$, where $\delta$ is the prediction time. The symbols take at most $m!$ values for embedding dimension $m$, so the probabilities are estimated by counting. (From memory of the paper; formula follows by replacing the variables with symbols.)
+\end{qa}
+\begin{qa}[Staniek 2008]{How many symbols and how much data are needed?}\label{ch44:p93-q5}
+For embedding dimension $m$ there are $m!$ symbols (for $m=3$ six, for $m=5$ 120). The joint distribution of three symbols has $(m!)^3$ states, so for $m=3$ there are $216$ states and for $m=4$ there are $13\,824$. A reliable estimate needs a number of samples much larger than the number of states, which restricts $m$ to small values (3 or 4 for typical records of thousands of points). (Arithmetic computed; guideline standard.)
+\end{qa}
+\begin{qa}[Staniek 2008]{What was demonstrated on test systems and on real data?}\label{ch44:p93-q6}
+The paper shows that the symbolic version detects the direction of coupling in coupled chaotic model systems with and without noise and is robust against the observational noise and the non-stationarity, and applied it to EEG recordings of epilepsy patients for the interaction between brain regions. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Staniek 2008]{What is the typical interpretation of the net direction index?}\label{ch44:p93-q7}
+Define the normalised asymmetry $\hat T=(T^S_{X\to Y}-T^S_{Y\to X})/(T^S_{X\to Y}+T^S_{Y\to X})$, which lies between $-1$ and $1$: values near $1$ mean that $X$ drives $Y$, near $-1$ the opposite, near $0$ no preferred direction or bidirectional. The normalisation lets one compare pairs of channels. (Index as I recall from the paper; the range follows from the definition.)
+\end{qa}

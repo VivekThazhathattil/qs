@@ -1,0 +1,28 @@
+\section{Applied Koopmanism, Budi\v{s}i\'c, Mohr and Mezi\'c (2012)}
+\begin{qa}[Budisic 2012]{What is the purpose of the review "Applied Koopmanism"?}\label{ch44:p81-q1}
+It collects, for practitioners, the theory of the Koopman operator and the numerical methods derived from it: the spectral decomposition of nonlinear systems, the connection with the dynamic mode decomposition, the generalised Laplace analysis for computing eigenfunctions from data (time averages weighted by exponentials), and applications to fluid flows, power systems and others. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What is the harmonic (Fourier) average and how does it compute Koopman eigenfunctions?}\label{ch44:p81-q2}
+For an observable $g$ along a trajectory, the harmonic average at the frequency $\omega$ is $g^*(\omega,x)=\lim_{T\to\infty}\frac1T\int_0^Tg(\varphi^t(x))\,e^{-i\omega t}\,\mathrm dt$. If $\omega$ is the frequency of an eigenvalue $i\omega$ of the Koopman generator, then this average is the projection of $g$ on the corresponding eigenfunction, and it is non-zero only at such frequencies, so scanning $\omega$ finds the discrete spectrum. For a decaying or growing eigenvalue $\lambda$ the weight $e^{-\lambda t}$ is used (the generalised Laplace analysis). (Standard construction, as in the review.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What is the relation of the Koopman spectrum to the global stability of an attractor, and why is the Koopman operator useful in that context?}\label{ch44:p81-q3}
+Eigenfunctions of the Koopman operator associated with eigenvalues of negative real part and their level sets define the basins of attraction (isochrons and isostables) of an attracting fixed point or limit cycle, so the operator provides a global, not only local, description of stability, extending the linear stability analysis beyond a neighbourhood. (From the review's theory.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What numerical difficulties of the Koopman analysis are pointed out?}\label{ch44:p81-q4}
+The choice of observables (they must lie in a space invariant under the operator, or approximately so), the infinite dimension and truncation, spurious eigenvalues from noise and finite data, and the need to distinguish the discrete spectrum from a continuous spectrum when the dynamics are chaotic. (From memory.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What is the Koopman operator and what basic properties does the review state for it?}\label{ch44:p81-q5}
+For a map $x\mapsto T(x)$ the Koopman operator on observables $f$ is $Uf=f\circ T$. The review notes that it is linear, that it is a composition operator whose spectrum depends on the function space chosen (for example $L^2$ of an invariant measure versus analytic functions), and that for a measure-preserving $T$ on $L^2$ it is unitary. It also lists the property that products of eigenfunctions are eigenfunctions: if $U\phi_1=\lambda_1\phi_1$ and $U\phi_2=\lambda_2\phi_2$ then $U(\phi_1\phi_2)=\lambda_1\lambda_2\phi_1\phi_2$. (Standard properties; from memory of the review.)
+\end{qa}
+\begin{qa}[Budisic 2012]{How are the eigenvalues and eigenfunctions of the Koopman operator related to a known linearisation near a fixed point?}\label{ch44:p81-q6}
+Near a hyperbolic fixed point the Hartman--Grobman conjugacy $h$ maps the nonlinear system to its linearisation $y\mapsto Ay$ with eigenvalues $\mu_j$. Koopman eigenfunctions are then $\phi_j=w_j^{\!*}h(x)$ with eigenvalues $\mu_j$, so the Koopman eigenfunctions give the linearising coordinates. Principal eigenvalues $\mu_j$ and their integer combinations generate the whole point spectrum near the fixed point. (From memory of the review; relation standard.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What is the Koopman mode and how is it used to compute spatial patterns of a flow from snapshots?}\label{ch44:p81-q7}
+For a vector observable $f$ (the velocity field), a Koopman mode associated with an eigenvalue $e^{i\omega}$ on the unit circle is obtained from the harmonic average $v_\omega=\lim\frac1N\sum_{n<N}e^{-i\omega n}f(x_n)$ of snapshots, a discrete Fourier transform of the snapshot sequence at the frequency $\omega$. For a periodic flow it is the Fourier coefficient of the field at that frequency. For other eigenvalues with $|\lambda|\neq1$ the average is replaced by the Krylov-type decomposition used in DMD. (From memory of the review.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What does the review say about the relation between Koopman analysis and proper orthogonal decomposition?}\label{ch44:p81-q8}
+Proper orthogonal decomposition orders modes by energy and ignores time ordering, so each mode generally mixes several frequencies; Koopman analysis orders by dynamics, each mode having a single frequency and growth rate but not a ranking by energy. The two answer different questions and can be combined, for example by performing the Koopman/DMD analysis in the proper-orthogonal-decomposition subspace. (From memory of the review.)
+\end{qa}
+\begin{qa}[Budisic 2012]{What applications are listed in the review, and what is the take-home message?}\label{ch44:p81-q9}
+The review covers examples of periodic and quasi-periodic dynamics, the use of eigenfunctions to define isostables and isochrons, mixing in fluid flows (where Koopman eigenfunctions with eigenvalue 1 identify invariant sets of the advection and the level sets reveal the ergodic partition), and the connection to dynamic mode decomposition. The message is that the operator-theoretic picture gives a rigorous basis for data-driven decompositions, but that practical computation requires care about the function space and the convergence of the approximation. (From memory of the review.)
+\end{qa}

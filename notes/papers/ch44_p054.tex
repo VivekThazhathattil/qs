@@ -1,0 +1,29 @@
+\section{The turbulent cascade in five dimensions, Cardesa, Vela-Mart\'in and Jim\'enez (2017)}
+\begin{qa}[Cardesa 2017]{What is meant by studying the turbulent cascade "in five dimensions"?}\label{ch44:p54-q1}
+The three dimensions of space, time, and scale: instead of describing the energy transfer as a flux through wavenumbers averaged over the whole flow (the classical Fourier picture), the authors identify individual three-dimensional structures of the flow at a given scale, follow them in time and study how they interact with structures of other scales, so each structure is a point in a space-time-scale description. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Cardesa 2017]{How were the structures defined and followed in the simulations of homogeneous isotropic turbulence?}\label{ch44:p54-q2}
+Using direct numerical simulation of forced isotropic turbulence, the velocity field was filtered at a set of scales and structures of intense energy transfer (or of the filtered field) were identified as connected regions above a threshold. Structures at successive times and at neighbouring scales were connected through the overlap criterion, giving a tracking graph in space, time and scale. (From memory of the paper; details such as the filter and threshold not claimed.)
+\end{qa}
+\begin{qa}[Cardesa 2017]{What is the main conclusion of the paper on the nature of the cascade?}\label{ch44:p54-q3}
+The paper finds evidence that the cascade is a causal process in which structures of one scale are born from the larger ones, and that the energy transfer between scales is mediated by structures that are advected and interact in a way that has a net direction from large to small but with significant backscatter in individual events; the authors argue that the cascade is observed as the result of the interaction of coherent structures rather than as a smooth process. (From memory of the abstract; I am not certain of the specific claims.)
+\end{qa}
+\begin{qa}[Cardesa 2017]{Why is a Lagrangian or object-based description of the cascade complementary to the spectral flux?}\label{ch44:p54-q4}
+The spectral flux $\Pi(k)$ is an average over space and time and reveals the net direction and rate of transfer; it does not tell how it is achieved: through a few intense events or many weak ones, by which structures and with what time delays. The object description gives the typical life of the structures, the delay between the formation of structures at different scales (an indication of the causal sequence) and the geometry of the transfer. (Conceptual comparison; from memory of the motivation.)
+\end{qa}
+
+\begin{qa}[Cardesa 2017]{Which five dimensions are used, and what is the definition of the structures that carry energy?}\label{ch44:p54-q5}
+The five dimensions are the three spatial coordinates, the scale (size) of the structure, and time. Structures are defined as connected regions of space where the filtered velocity-gradient or the energy transfer between scales exceeds a threshold, computed in a band of scales, and are tracked in time through overlap of the regions at successive snapshots. The arXiv abstract states that to each scale corresponds a fraction of the total energy resulting from a cascade in five dimensions. This yields for each object a scale, a position, a birth and a death, which a spectral description cannot provide.
+\end{qa}
+
+\begin{qa}[Cardesa 2017]{What does the paper conclude about the time of energy transfer between scales?}\label{ch44:p54-q6}
+Energy transfer from a structure at scale $\ell$ to smaller scales is tied to the lifetime of that structure, which is of the order of the eddy turnover time $\ell/u_\ell$ at that scale, in agreement with the Kolmogorov--Richardson picture. The authors find that the transfer between scales is mediated by the interaction of structures that overlap in space and time, and that the cascade is approximately local in scale (from memory of the paper; precise numbers are not quoted here).
+\end{qa}
+
+\begin{qa}[Cardesa 2017]{How does the five-dimensional picture relate to inverse transfer (backscatter) and to intermittency?}\label{ch44:p54-q7}
+Because individual structures can be followed, one can see that both forward and inverse transfers occur between the same pairs of overlapping eddies at different times, and that the intense events are concentrated in a small fraction of the volume. This links the cascade to the intermittent small-scale structure: the net forward transfer is the small difference of larger positive and negative contributions. The work gave the starting point for later studies by Vela-Mart\'in and Jim\'enez on backscatter (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Cardesa 2017]{What are the data and limitations of the study?}\label{ch44:p54-q8}
+The study uses direct numerical simulations of forced homogeneous isotropic turbulence at a moderate Taylor-scale Reynolds number, in a periodic box, with snapshots stored frequently enough to track structures (from memory of the paper; the exact $Re_\lambda$ is not reproduced here). Limitations: the structure definitions depend on thresholds and filters; the tracking is limited by the resolution in time; the results at moderate $Re$ may not extrapolate to the inertial range of high $Re$; and the isotropic result needs verifying in wall-bounded turbulence, where the cascade interacts with the shear.
+\end{qa}

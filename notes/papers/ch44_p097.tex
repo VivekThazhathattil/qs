@@ -1,0 +1,28 @@
+\section{The information bottleneck method, Tishby, Pereira and Bialek (2000)}
+\begin{qa}[Tishby 2000]{State the information bottleneck problem and the meaning of its Lagrangian.}\label{ch44:p97-q1}
+Given a source variable $X$ and a relevance variable $Y$ with joint distribution $p(x,y)$, find a compressed representation $T$ of $X$ (a stochastic map $p(t\mid x)$) that keeps as much information about $Y$ as possible. This is posed as minimising $\mathcal L=I(X;T)-\beta\,I(T;Y)$ over $p(t\mid x)$, where $I(X;T)$ measures the compression (how much of $X$ is kept), $I(T;Y)$ the relevance preserved and $\beta\ge0$ the trade-off parameter. $T$ is a minimal sufficient statistic of $X$ for $Y$ in the limit $\beta\to\infty$. (From the paper.)
+\end{qa}
+\begin{qa}[Tishby 2000]{What are the self-consistent equations satisfied by the optimal encoder?}\label{ch44:p97-q2}
+The stationarity of the Lagrangian under the constraint of normalisation gives three coupled equations: $p(t\mid x)=\frac{p(t)}{Z(x,\beta)}\exp\big[-\beta\,D_{KL}\big(p(y\mid x)\,\|\,p(y\mid t)\big)\big]$, $p(t)=\sum_xp(x)p(t\mid x)$, and $p(y\mid t)=\frac1{p(t)}\sum_xp(x)p(t\mid x)p(y\mid x)$, where $Z$ is a normalisation. They are solved by iterating the three equations, as in the Blahut--Arimoto algorithm, and each iteration decreases the Lagrangian. (From the paper.)
+\end{qa}
+\begin{qa}[Tishby 2000]{How does the information bottleneck relate to rate-distortion theory?}\label{ch44:p97-q3}
+It is a rate-distortion problem where the distortion measure is not chosen in advance but is the loss of information about $Y$: $d(x,t)=D_{KL}\big(p(y\mid x)\,\|\,p(y\mid t)\big)$, whose average is $I(X;Y)-I(T;Y)$. Minimising the rate $I(X;T)$ at fixed average distortion gives the curve of the optimal trade-off, the information curve in the plane $(I(X;T),I(T;Y))$, which is concave and has slope $\beta^{-1}$. (From the paper.)
+\end{qa}
+\begin{qa}[Tishby 2000]{What happens as the parameter $\beta$ is increased, and what are "phase transitions" in the paper?}\label{ch44:p97-q4}
+For small $\beta$ the optimum is trivial ($T$ independent of $X$, no information). At critical values of $\beta$ the representation splits (the number of effective clusters in $T$ increases) in a manner similar to phase transitions in deterministic annealing; the critical values depend on the joint distribution and are not derived here. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Tishby 2000]{Why is the method of interest for analysing turbulence data or neural networks?}\label{ch44:p97-q5}
+It gives a principled way of extracting from a high-dimensional state the features that matter for a target (for example a velocity field compressed to the information relevant for the wall shear stress), and has been used to interpret the training of deep networks as a compression-prediction trade-off, though that interpretation is debated. (From the literature.)
+\end{qa}
+\begin{qa}[Tishby 2000]{How do the authors define the ``relevant'' part of a signal?}\label{ch44:p97-q6}
+According to the abstract, the useful part of a signal $X$ is whatever it reveals about a second, related signal $Y$ (examples: what face images show about identity, what speech sounds reveal about the words). The relevant information is therefore a property of the pair, defined by the joint distribution $p(x,y)$, not by a distortion measure fixed beforehand. The goal is a compressed representation $T$ of $X$ that keeps as much information about $Y$ as possible. (Verified from the arXiv abstract.)
+\end{qa}
+\begin{qa}[Tishby 2000]{Which algorithm solves the self-consistent equations?}\label{ch44:p97-q7}
+The abstract states that the equations are solved by a convergent iterative procedure that generalises the Blahut--Arimoto algorithm of rate-distortion theory. The iteration alternates between updating the encoder $p(t|x)$, the marginal $p(t)$ and the decoder $p(y|t)$ until it converges, to a local optimum of the functional. (Verified from the abstract; the alternation structure is the standard form.)
+\end{qa}
+\begin{qa}[Tishby 2000]{What is the information curve and what shape does it have?}\label{ch44:p97-q8}
+Plot the relevant information $I(T;Y)$ against the compression cost $I(T;X)$ for the optimal encoders at different $\beta$. The curve is concave and increasing, with slope $dI(T;Y)/dI(T;X)=1/\beta$, starting at the origin (no information kept) and saturating at $I(X;Y)$, the maximum relevant information. Every representation lies on or below it, so it is the bound of what is possible. (Standard result of the information bottleneck framework; from memory of the paper.)
+\end{qa}
+\begin{qa}[Tishby 2000]{What is the Markov condition that underlies the data-processing bound?}\label{ch44:p97-q9}
+The compressed variable $T$ depends on $Y$ only through $X$, i.e. $Y\leftrightarrow X\leftrightarrow T$ is a Markov chain. By the data-processing inequality $I(T;Y)\le I(X;Y)$ so no compression can create information about $Y$; the problem is to lose as little as possible while reducing $I(T;X)$. (Standard; follows from the definition used in the paper.)
+\end{qa}

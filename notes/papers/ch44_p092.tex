@@ -1,0 +1,25 @@
+\section{Analysing the information flow between financial time series, Marschinski and Kantz (2002)}
+\begin{qa}[Marschinski 2002]{What is the effective transfer entropy and why was it introduced?}\label{ch44:p92-q1}
+The estimate of the transfer entropy from finite data is biased upward, so a nonzero value does not prove information flow. Marschinski and Kantz define the effective transfer entropy $T^{\mathrm{eff}}_{X\to Y}=T_{X\to Y}-T_{X_{\mathrm{shuffled}}\to Y}$, the difference between the value for the data and the value obtained when the source series is randomly shuffled (which destroys the relation to the target but keeps the marginal distribution of the source), averaged over several shuffles. The result removes the finite-sample bias and the effect of the estimation errors, and can be negative within the noise. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{Why is the shuffled-source subtraction needed, and what does the null value represent?}\label{ch44:p92-q2}
+In the estimation, finite-sample fluctuations of the probabilities produce an apparent dependence of the target on the source even for independent series; its average is the bias of the estimator. The shuffled-source transfer entropy is the estimate of this bias under the null hypothesis of no transfer, so that subtraction gives an unbiased estimate and the spread of the shuffled values tells the significance. (From the paper's logic.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{Which data did they analyse and what was the finding?}\label{ch44:p92-q3}
+They analysed the information flow between the Dow Jones index and the German DAX index (high-frequency data of the two stock indices), which they found to be mostly from the US to the German market, with the reverse flow much smaller (on the time scales studied), which was in agreement with the assumed dominance of the US market. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{How were continuous returns turned into discrete variables for the estimate?}\label{ch44:p92-q4}
+The returns were symbolised by dividing their range into a small number of bins (three symbols or so), such as large negative, small, and large positive, with bin edges chosen by quantiles so that the bins have comparable occupation, to estimate the probabilities from finite series. (From memory of the paper; I am not certain of the exact number of bins.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{Write the transfer entropy used in the paper and state its relation to mutual information.}\label{ch44:p92-q5}
+For discrete series $X$ (source) and $Y$ (target) with history length $k$ for the target and $l$ for the source, $T_{X\to Y}=\sum p(y_{n+1},y_n^{(k)},x_n^{(l)})\log\frac{p(y_{n+1}\mid y_n^{(k)},x_n^{(l)})}{p(y_{n+1}\mid y_n^{(k)})}$, which is the conditional mutual information $I(y_{n+1};x_n^{(l)}\mid y_n^{(k)})$ and the Kullback--Leibler distance between the transition probabilities with and without the source. (Standard form; used in the paper, from memory.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{What is the effective transfer entropy $T^{\rm eff}$?}\label{ch44:p92-q6}
+The estimate of $T_{X\to Y}$ from finite data is biased upward, and the bias depends on the number of bins and on the sample length. The effective transfer entropy subtracts the estimate obtained when the source series is randomly shuffled: $T^{\rm eff}_{X\to Y}=T_{X\to Y}-T_{X_{\rm shuffled}\to Y}$. The shuffle destroys any real dependence but preserves the marginal distribution, so the subtracted quantity is the finite-sample bias. Values near zero indicate no significant flow. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{What does the paper conclude about the information flow between the Dow Jones and the DAX?}\label{ch44:p92-q7}
+The authors analysed the financial indices (the German DAX and the American Dow Jones), reported in the abstract of the paper, and found a net information flow from the Dow Jones to the DAX, with a much weaker flow in the reverse direction, consistent with the time lag due to the time zones. The magnitudes are of small percent of the entropy, as I recall. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Marschinski 2002]{Why was the transfer entropy preferred to the linear cross-correlation here?}\label{ch44:p92-q8}
+Returns of financial indices are almost linearly uncorrelated, but the volatilities are correlated, so cross-correlation of returns between the two indices does not reveal a clear direction, while the transfer entropy is sensitive to nonlinear and asymmetric dependences and gives a directed measure. The same reasoning applies to turbulent signals, where the linear correlation of velocity is not informative about the nonlinear energy transfer. (From memory of the paper; second sentence my transfer of the argument.)
+\end{qa}

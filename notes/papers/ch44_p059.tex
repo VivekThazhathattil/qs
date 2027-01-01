@@ -1,0 +1,22 @@
+\section{Subgrid-scale models of isotropic turbulence need not produce energy backscatter, Vela-Mart\'in (2022)}
+\begin{qa}[Vela-Martin 2022]{What is energy backscatter in large-eddy simulation and why is it usually thought to be necessary in a subgrid-scale (SGS) model?}\label{ch44:p59-q1}
+The SGS stress $\tau_{ij}=\overline{u_iu_j}-\bar u_i\bar u_j$ acts on the resolved field and the energy transfer between resolved and subgrid scales is $\Pi=-\tau_{ij}\bar S_{ij}$ with $\bar S_{ij}$ the resolved strain rate. On average $\Pi>0$ (forward cascade), but locally $\Pi$ is negative in a sizeable fraction of the volume (backscatter, energy going from small to large scales). Because exact SGS stresses show backscatter, it was thought that a model should reproduce it, and purely dissipative eddy-viscosity models (which have $\Pi\ge0$ everywhere) were considered deficient. (From memory of the paper and of the literature.)
+\end{qa}
+\begin{qa}[Vela-Martin 2022]{What is the claim of the paper and how is it supported?}\label{ch44:p59-q2}
+The paper shows that an SGS model that never produces backscatter (it dissipates energy at every point) can still reproduce the statistics of the resolved scales of isotropic turbulence, and so backscatter is not required for accurate LES, as established by optimisation or by an a-posteriori test with models that are designed with a sign constraint on the transfer. (From memory of the title and abstract; details of the support are not claimed.)
+\end{qa}
+\begin{qa}[Vela-Martin 2022]{What does the result imply for the design of SGS models, including data-driven ones?}\label{ch44:p59-q3}
+A model can be built with a positive-definite dissipation, with guaranteed stability, without losing accuracy; machine-learned models, in which backscatter is often a source of numerical instability, can be constrained to be dissipative. It also shows that a good a-priori correlation with the exact SGS stress, which includes backscatter, is not a necessary requirement for a good a-posteriori performance. (From memory; interpretation.)
+\end{qa}
+
+\begin{qa}[Vela-Martin 2022]{What method did the paper use to test whether backscatter is needed?}\label{ch44:p59-q4}
+Starting from the exact subgrid-scale (SGS) stress tensor $\tau_{ij}$ computed from filtered DNS of isotropic turbulence, the author uses numerical optimisation to find alternative stress tensors that satisfy the filtered Navier--Stokes equations (same resolved dynamics) but produce almost no backscatter. The energy exchange at the filter scale is $\Pi=-\tau_{ij}\tilde S_{ij}$, with $\tilde S_{ij}$ the filtered strain; backscatter is the region where $\Pi<0$.
+\end{qa}
+
+\begin{qa}[Vela-Martin 2022]{How does the paper interpret backscatter physically?}\label{ch44:p59-q5}
+The paper argues that backscatter is a conservative spatial flux of energy at the filter scale, not a true transfer between the subgrid and resolved scales. Therefore the local, point-wise negative transfer is in part an artefact of how the flux is split into a transfer and a transport term (abstract).
+\end{qa}
+
+\begin{qa}[Vela-Martin 2022]{What follows for large-eddy simulation practice?}\label{ch44:p59-q6}
+The findings suggest that the local energy cascade is largely one-directional, so it can be modelled by an irreversible energy sink, which supports purely dissipative SGS models such as Smagorinsky-type eddy viscosity models and implies that the backscatter need not be modelled for the local energetic exchange between resolved and subgrid scales. The work builds on Vela-Mart\'in and Jim\'enez (2021), who found that backscatter is not correlated in scale, unlike the direct transfer (search abstract). Limitation: the result concerns energetics, not other metrics such as the accurate stress.
+\end{qa}

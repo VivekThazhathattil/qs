@@ -1,0 +1,19 @@
+# Corrections, chapter 08 (IT assignments 1-7)
+- [Assignment-1.#304] "a_n < a+eps for all n" -> only "eventually" is needed/true in applications; (vi) the forward direction needs a single N valid for all n>=N (monotonicity of inf/sup tails), made explicit.
+- [Assignment-1.5#308] lower AEP bound (1-eps)2^{n(H-eps)} = 0.9*2^{21.774} = 3.23e6, not 3.74e6; |B_delta| = 16777216+ceil(0.053768/1.46081e-8)=16777216+3680673 = 20457889 (notes 20457907, rounding of probabilities); |A cap B| = 16708810+3680673 = 20389483 (notes 20389501); probability of intersection 0.870638 confirmed.
+- [Assignment-2.1#309] proof of lim (1/n) log s_Q = -D: notes' lower bound used P(B cap A) >= 1-2eps (needs eps<1/2) and had a wrong-sign exponent 2^{n(D+eps)}; replaced by a clean proof with vanishing eta_n=P(A^c) valid for all eps in (0,1); need P<<Q (D finite).
+- [Assignment-2.4#312] instantaneous => uniquely decodable: the claim that both parsings have the same number of codewords (k=m) is unnecessary and its justification was incomplete; replaced by cancel-common-prefix argument with the empty-remainder case.
+- [Assignment-2.5#313] "H(X)=H(g(X)) iff g invertible" is wrong as stated; correct: iff g is injective on supp(P_X) (g need not be invertible/surjective on all of A or B).
+- [Assignment-2.9#317] (c) notes: H(Z)=H(X)+H(Y) iff independent and one is constant -> wrong; correct: iff X,Y independent and (x,y)->x+y injective on supp X x supp Y (e.g. X uniform{0,1}, Y uniform{0,2}: H(Z)=2).
+- [Assignment-2.10#318] remark on third sum is irrelevant (non-negative); kept only divergence of sum 1/(n log n); A = 0.918 (base 2).
+- [Assignment-3.5#323] statement is about entropy RATES (H(Y^n)<=H(X^n)); (b) H(Z)<=H(X).
+- [Assignment-4.3#331] hint a!b! >= (a+b)! 2^{-(a+b)} is true but does not give C(2k,k)>=C(2k,l); used unimodality (equivalently (k+j)!(k-j)! >= k!k!).
+- [Assignment-4.4#332] same hint is not what is needed; the right tool is m!/l! >= l^{m-l}.
+- [Assignment-4.7#335] (b) "a stationary distribution of a doubly stochastic P is uniform" is false in general (P=I); uniform is a stationary distribution, and the only one if P is irreducible.
+- [Assignment-4.10#338], [Assignment-6.1#347] problems print "=" where "!=" is meant (checked on page image); solved accordingly (6.1: examples with D>sum and D<sum).
+- [Assignment-6.3#349] I(X;Y;Z) ambiguous: I(X;Y,Z)>=I(X;Y) true; co-information I(X;Y)-I(X;Y|Z) >= I(X;Y) false (XOR counterexample).
+- [Assignment-7.1#357] notes' "Pr{...}=1" statements are only limits ->1 (WLLN); on A the bounds are deterministic; marginal conditions are redundant up to constants; A must exclude pairs with P=0; explicit epsilon given.
+- [Assignment-7.2#358] max vs average error: Markov-inequality expurgation needs error factor 2 (eps/2 vs eps) for fixed-eps capacities; for vanishing-error capacity equality holds exactly.
+- [Assignment-1.4#307] Chebyshev bound 0.0406 vs exact 1.67e-3 (checked numerically).
+- [Assignment-6.8#354] (d) ratio is >=1 (requires H(X,Y)>0); (c) strict in general.
+- [Assignment-2.10#318] normalising constant A=sum 1/(n log2^2 n) is 1.014 (numerical sum plus integral tail), not 0.918; argument unaffected.

@@ -1,0 +1,22 @@
+\section{On the wake and drag of bluff bodies, Roshko (1955)}
+\begin{qa}[Roshko 1955]{What is the Roshko wake-drag relation, and how can the drag of a bluff body be related to the vortex-shedding frequency and the base pressure?}\label{ch42:p50-q1}
+(From memory of the paper.) Roshko measured the shedding frequency and the pressure of several bluff shapes (flat plate, wedge, cylinder) and introduced the universal wake Strouhal number $St^*=fD^*/U_b$, where $D^*$ is the wake width (the separation between the shear layers at the end of the formation region) and $U_b$ is the velocity at the outer edge of the shear layers, determined from the base pressure by Bernoulli. The value of $St^*$ is almost independent of the body shape, about 0.16 to 0.17 (from memory). A drag-parameter based on $U_b$ (the notched-hodograph model) is related to the base pressure: the lower the base pressure, the higher the drag and the speed $U_b$.
+
+Remember: $D^*$ and $U_b$ are the correct wake scales for collapsing bluff-body data.
+\end{qa}
+
+\begin{qa}[Roshko 1955]{What single parameter did Roshko find governs drag and wake width for a given bluff cross-section?}\label{ch42:p50-q2}
+The abstract says that for a cylinder of a given cross-section the drag coefficient $C_D$ and the wake width $d'$ are functions of one parameter $k$ only. In Roshko's notched-hodograph model the free streamlines leave the body with a speed $U_s$ at the separation point, higher than the free-stream speed $U$, and the parameter $k$ is related to the ratio $U_s/U$, which for a given base pressure coefficient $C_{pb}$ is $U_s/U=\sqrt{1-C_{pb}}$ (Bernoulli along the free streamline, with $C_{pb}=(p_b-p_\infty)/(\tfrac12\rho U^2)$ the base pressure coefficient and $p_b$ the base pressure). A lower base pressure means a larger $U_s$, a wider wake and larger drag. Thus, once the base suction is measured, the other wake quantities follow.
+\end{qa}
+
+\begin{qa}[Roshko 1955]{What is the universal Strouhal number $S^*$ and how well does it hold?}\label{ch42:p50-q3}
+Roshko defined a wake Strouhal number $S^*=n\,d'/U_s$, where $n$ is the shedding frequency, $d'$ the wake width and $U_s$ the speed at the edge of the wake from the base pressure. From the measurements with different cylinders he found $S^*\approx0.16$ for all of them, which is why it is called universal. Later literature gives a more qualified picture: a 2025 arXiv paper reports that it lies between 0.15 and 0.17 with a median near 0.16 for many two-dimensional bluff bodies, and a different assessment of Bearman's related version found variations from 0.137 to 0.208 for rectangular prisms and flat plates, so the universality is approximate. Its use is that it turns the frequency into a measure of the wake geometry.
+\end{qa}
+
+\begin{qa}[Roshko 1955]{Why does a shedding frequency measured in terms of the body diameter $D$ differ among body shapes while the wake-based Strouhal number does not?}\label{ch42:p50-q4}
+With the conventional Strouhal number $St=nD/U$ the value changes from body to body (about 0.2 for a circular cylinder at moderate Reynolds number, lower for a flat plate normal to the flow, to name two examples from the general literature) because the wake width and the speed at the edge of the wake are not set by $D$ and $U$ alone. The wake is wider when the shear layers separate farther out, and faster when the base pressure is lower. Replacing $D$ by $d'$ and $U$ by $U_s$ takes both effects into account, and the dependence on shape then nearly disappears. In effect, the shedding is controlled by the free shear layers and the wake and not directly by the body. This is the idea that Bearman and Griffin later extended.
+\end{qa}
+
+\begin{qa}[Roshko 1955]{What are the limitations of the universal-Strouhal-number idea and how did later work use it?}\label{ch42:p50-q5}
+The limitation is that $d'$ and $U_s$ are not easy to measure; they need the base pressure and a wake survey, so the collapse is less useful in prediction than it appears. As noted above, other assessments found values from 0.137 to 0.208 for some shapes, which shows that it is only approximate; there is also a dependence on the Reynolds number (the wake Reynolds number, as in the 1954 NACA report). Later, Bearman redefined the wake width with the formation length, and Griffin used the value near 0.178 for locked-on wakes of vibrating cylinders. The paper remains the basic reference for relating drag, base pressure and shedding frequency of bluff bodies.
+\end{qa}

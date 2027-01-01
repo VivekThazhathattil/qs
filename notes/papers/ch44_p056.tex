@@ -1,0 +1,29 @@
+\section{Momentum transfer by linearised eddies in turbulent channel flows, Encinar and Jim\'enez (2020)}
+\begin{qa}[Encinar 2020]{What is the idea of modelling the Reynolds stress with linearised eddies, and which equation is linearised?}\label{ch44:p56-q1}
+The Navier--Stokes equations are linearised around the mean velocity profile $U(y)$ of the channel, the nonlinear term being omitted or modelled by an eddy viscosity, so that each Fourier mode with streamwise and spanwise wavenumbers $(k_x,k_z)$ evolves independently under the Orr--Sommerfeld and Squire operators. A localised initial disturbance (an eddy) then grows transiently by the Orr and lift-up mechanisms and carries Reynolds stress $-\langle uv\rangle$ while it grows. The question is whether the stress of the real turbulent flow is accounted for by such linear transient growth. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Encinar 2020]{How do the authors compare the linear evolution of eddies with the turbulent flow?}\label{ch44:p56-q2}
+They take initial conditions that are statistically representative (eddies of different sizes and positions with a given initial intensity), evolve them with the linearised equations and compare the stress carried by the evolving eddies with the stress found in a turbulent channel for the same scales, in particular as a function of the distance from the wall. They also compare the lifetimes and the sizes of the eddies that carry the stress. (From memory of the paper; details not claimed.)
+\end{qa}
+\begin{qa}[Encinar 2020]{What conclusion do they reach about the role of the linear mechanisms in sustaining the Reynolds stress of the channel?}\label{ch44:p56-q3}
+They find that the linearised dynamics reproduce the main features of the momentum transfer by the energy-containing eddies, indicating that the linear transient growth mechanisms (Orr, lift-up) are the main contributors of the stress for each size of eddy, with the nonlinearity mainly providing the continuous creation of the initial eddies. (From memory of the abstract; I state this as the main thrust.)
+\end{qa}
+\begin{qa}[Encinar 2020]{What are the limits of a linear model of turbulent eddies?}\label{ch44:p56-q4}
+It does not describe how the eddies are created (the forcing is from nonlinear interactions, represented by an initial condition or a stochastic forcing), the eddy viscosity model for the effect of the small scales is an approximation, and the interaction among eddies of different sizes is neglected. The agreement with turbulence is statistical, not a deterministic prediction. (General limitations; from memory.)
+\end{qa}
+
+\begin{qa}[Encinar 2020]{What is the Orr mechanism, and why is it central to this paper?}\label{ch44:p56-q5}
+The Orr mechanism is the transient amplification of a disturbance by the mean shear: a perturbation tilted against the shear is rotated by the mean flow towards the streamwise direction, and its energy and Reynolds stress $-\overline{uv}$ grow while it is being tilted forward, then decay. It is inviscid and linear. The paper abstract states that the presence and structure of an Orr-like inviscid mechanism are studied in fully developed, large-scale turbulent channel flow. It is of interest because it provides a way for eddies of aspect ratio of order unity, which carry much of the momentum transfer, to grow in a time of the order of their turnover.
+\end{qa}
+
+\begin{qa}[Encinar 2020]{How are the eddies defined and what do the experiments with linearised equations measure?}\label{ch44:p56-q6}
+Eddies are identified as intense Reynolds-stress structures in the turbulent channel at moderate Reynolds number. Their evolution is compared in two ways: following them in the full simulation, and evolving the same initial fields with the linearised Navier--Stokes equations with a turbulent eddy viscosity or without it. The comparison of the growth of the stress in time indicates whether the nonlinear interactions are essential or can be neglected during the life of the burst (from memory of the paper).
+\end{qa}
+
+\begin{qa}[Encinar 2020]{What did the paper find about the ability of the linear model to explain the Reynolds stress?}\label{ch44:p56-q7}
+The paper reports that for many intense eddies the linearised evolution reproduces the observed amplification of the Reynolds stress, supporting the claim that the tilting by the mean shear is the main mechanism, but that the later parts of the life cycle are affected by nonlinearity and the eddy viscosity (from memory of the paper). The aspect ratio of the structure is important: the eddies relevant to the momentum transfer are large and compact, as opposed to the long streaks.
+\end{qa}
+
+\begin{qa}[Encinar 2020]{What does this suggest for models of wall turbulence, such as resolvent analysis?}\label{ch44:p56-q8}
+Resolvent models treat the nonlinearity as forcing on the linearised operator and find the dominant forcing-response modes; the present results provide a physical, time-domain counterpart: the dominant amplification is a transient (Orr-type) growth, not an exponential instability. This justifies the use of linear operators with an eddy viscosity in predictive models of the structure and Reynolds stress of channel flow, and it indicates which parameter, the aspect ratio, to include in such a model (from memory of the paper).
+\end{qa}

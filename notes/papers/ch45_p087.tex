@@ -1,0 +1,31 @@
+\section{Structure of growing networks with preferential linking, Dorogovtsev, Mendes and Samukhin (2000)}
+\begin{qa}[Dorogovtsev 2000]{Define the generalised Barab\'asi--Albert model of this paper (with ``initial attractiveness'').}\label{ch45:p87-q1}
+At each time step one new site appears and $m$ new links are distributed among the old sites. The paper tracks only the number $q_s$ of incoming links of site $s$ (called the connectivity, not the total degree). A new link points to site $s$ with probability proportional to its attractiveness $A_s=A^{(0)}+q_s$, where every site is born with the same initial attractiveness $A^{(0)}$. Writing $a=A^{(0)}/m$, the total attractiveness at time $t$ is $(1+a)mt$ and the probability for a given link to go to $s$ is $W_s=A_s/[(1+a)mt]$. The Barab\'asi--Albert (BA) model is the case $A^{(0)}=m$, i.e.\ $a=1$ (then $A_s=k_s$, the total degree, since each site has $m$ outgoing links). The paper solves the model exactly instead of by the continuum mean-field approximation used by BA. (Verified from the arXiv version, cond-mat/0004434.)
+\end{qa}
+\begin{qa}[Dorogovtsev 2000]{What is the exact stationary distribution and the scaling exponent?}\label{ch45:p87-q2}
+Summing the master equation over all sites and passing to the long-time limit gives a recursion for $P(q)$, solved with the $z$-transform (generating function) in terms of a hypergeometric function. The result (derived here from the hypergeometric form $\Phi(z)=\frac{1+a}{1+(m+1)a}\,{}_2F_1[1,ma;2+(m+1)a;z]$ of the paper) is a ratio of Gamma functions,
+\begin{equation}
+P(q)=\frac{1+a}{1+(m+1)a}\,\frac{\Gamma(q+ma)\,\Gamma\big(2+(m+1)a\big)}{\Gamma(ma)\,\Gamma\big(q+2+(m+1)a\big)},
+\end{equation}
+whose tail is $P(q)\sim q^{-\gamma}$ with $\gamma=2+a=2+A^{(0)}/m$ because $\Gamma(q+x)/\Gamma(q+y)\sim q^{x-y}$. Thus $\gamma$ ranges from 2 (when $a\to0$, almost all sites link to the first site) to $\infty$ (large $a$, where preference disappears and the scaling breaks). For $a=1$, $m=1$ it gives $P(q)=4/[(q+1)(q+2)(q+3)]$, the BA case below.
+\end{qa}
+\begin{qa}[Dorogovtsev 2000]{State the exact result for the BA case and check its normalisation.}\label{ch45:p87-q3}
+For $a=1$ the paper obtains exactly
+\begin{equation}
+P(q)=\frac{2m(m+1)}{(q+m)(q+m+1)(q+m+2)},\qquad q\ge0,
+\end{equation}
+with $q+m=k$ the total degree. Normalisation: $\sum_{q\ge0}\frac1{(q+m)(q+m+1)(q+m+2)}=\frac1{2m(m+1)}$ by telescoping, so $\sum P=1$. The tail $\sim 2m(m+1)q^{-3}$ agrees with the exponent of BA but the prefactor differs from the continuum approximation. The paper explains why: the mean-field (continuous-$q$) approximation is equivalent to replacing the finite differences in the discrete equations by derivatives, which reproduces the BA result with a different prefactor.
+\end{qa}
+\begin{qa}[Dorogovtsev 2000]{What is the mean connectivity of a site as a function of its age, and what is the dynamic exponent?}\label{ch45:p87-q4}
+For a site born at time $s$, the exact distribution $p(q,s,t)$ has an exponentially decaying tail in $q$, and its mean is
+\begin{equation}
+\bar q(s,t)=\frac ma\Big[\Big(\frac st\Big)^{-1/(1+a)}-1\Big],
+\end{equation}
+so old sites ($s/t\to0$) grow as $(s/t)^{-\beta}$ with $\beta=1/(1+a)$. For $a=1$ this gives $\bar q=m[(t/s)^{1/2}-1]$, i.e.\ $k=\bar q+m=m\sqrt{t/s}$, the BA law. The limits are $\beta=1$ for $a\to0$ and $\beta\to0$ for $a\to\infty$. Sanity check of the tail exponent through the largest site: with $k_{\max}\sim t^{\beta}$ one expects $\gamma=1+1/\beta=2+a$, consistent with the above.
+\end{qa}
+\begin{qa}[Dorogovtsev 2000]{What is the universal scaling relation between the two exponents, and how is it derived?}\label{ch45:p87-q5}
+The exponents obey $\beta(\gamma-1)=1$. The paper shows that it follows from scaling alone, without the specific model: assume only that the mean connectivity and the distribution scale, $\bar q(s,t)\sim(s/t)^{-\beta}$ and $P(q)\sim q^{-\gamma}$. Then in the scaling region $p(q,s,t)=(s/t)^{\theta_1}f\big(q(s/t)^{\theta_2}\big)$. Normalisation $\sum_qp=1$ at fixed $s$ forces $\theta_1=\theta_2$, and the scaling of the mean forces $\theta_2=\beta$. Inserting this form into $P(q)=\frac1t\sum_sp(q,s,t)\sim q^{-\gamma}$ gives $\beta(\gamma-1)=1$. Consequently the exponents found earlier by approximate methods for BA ($\beta=1/2$, $\gamma=3$) and for networks with ageing turn out to be exact.
+\end{qa}
+\begin{qa}[Dorogovtsev 2000]{What range of exponents does the model produce, and what question does the paper leave open?}\label{ch45:p87-q6}
+Tuning $a=A^{(0)}/m$ moves $\gamma$ over $(2,\infty)$ and $\beta$ over $(1,0)$, the same ranges as for networks with ageing studied by the same authors. Special cases: $a=0$ gives $\gamma=2,\beta=1$ (all new sites attach to the first one), $a=1$ gives $\gamma=3$, $\beta=1/2$. The authors ask why real networks seem to show $\gamma$ only in the range 2 to 3. They also remark that the connectivity distribution found here differs in form from the two-parameter fit used earlier for citation distributions, and they leave the reason open (the present model is a growing structure unlike that fitting approach). The analogy they use is a new version of a sandpile problem in which the input flow of new links is distributed between an increasing number of sites.
+\end{qa}

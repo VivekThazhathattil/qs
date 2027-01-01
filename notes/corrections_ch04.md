@@ -1,0 +1,16 @@
+# Corrections, chapter 04
+- [20250222#117] "min max <= max min" and "the second mover has the advantage in max min" -> always max_pi min_Q <= min_Q max_pi (weak duality); in min_Q max_pi the compressor moves first so the adversary has the advantage; equality by the minimax theorem, common value = max I(X;Y) = C (information radius = capacity).
+- [20250222#119] "convex function composed with a linear map is concave" -> false (it is convex); concavity of I in pi follows from H(Y) concave minus H(Y|X) linear, or I = min_Q D(P|Q|pi) (min of linear functions), or linear minus convex.
+- [20250222#122] "I(X;Z) = I(X;Z|Y) + I(X;Y)" -> not an identity; correct: I(X;Y)+I(X;Z|Y) = I(X;Y,Z) = I(X;Z)+I(X;Y|Z).
+- [20250227#125] I(theta;theta_hat) = 1/2 log(1 + n/(1+sigma^2)) -> 1/2 log(1 + n/(1+n sigma^2)) (noise variance of T is 1/n, so total 1/n+sigma^2); prior theta~N(0,1) must be stated for the mutual information to make sense.
+- [20250227#126] cut-set expression presented as "best known achievable rate" of the relay channel -> it is the upper (cut-set) bound; decode-forward/compress-forward have different terms; "no single-letter expression for ISI channel" refined: capacity is a limit of n-letter quantities but computable (water-filling) for Gaussian ISI; Han-Kobayashi is an inner bound.
+- [20250227#131] hypothesis of I(X^n;Y^n) <= sum I(X_i;Y_i) stated garbled -> needs only memorylessness of the channel (any input law); equality iff Y_i independent.
+- [20250227#142] error exponent E_r = 1 - H2(delta) - 1/2 log(delta(1-delta)) -> D(1/2||delta) = -1 - 1/2 log(delta(1-delta)) (0.737 bit at delta=0.1, not 2.27); also (n+1)^{|A|} -> n+1 types for binary strings.
+- [20250304#154] "C>=0 because M_n >= 2^{0.4n} grows exponentially" is circular -> C>=0 because R=0 is trivially achievable (M_n=1); C>0 iff some P_X gives I>0.
+- [20250304#155] proof of closedness of achievable rates mixed up index n (blocklength) with index of the rate sequence -> choose one k with R_k >= R - eta/2 and use its codes.
+- [20250304#157] "C is concave in P_X", "supremum of concave functions is concave", "concavity gives a unique P_X*" -> C is a number; sup of concave functions need not be concave (inf is); concavity gives uniqueness of the optimal output law P_Y* only.
+- [20250304#160] converse step I(X^n;Y^n) = sum I(X_i;Y_i) -> only "<=" holds for a memoryless channel with dependent (code-induced) inputs.
+- [20250304#161] "P_{e,w}(c_n) is the same for all w" for a fixed codebook -> only the codebook-ensemble expectation is symmetric.
+- [20250304#164] concavity invoked to show the maximum is attained -> continuity + compactness suffice.
+- [20250227#144] "Bits per channel use = log M / n -> 0" in BEC-with-feedback remark conflated fixed-M with variable-length ARQ; clarified (rate 1-eps via variable length, or fixed length with LLN).
+- [20250304#152] interpretation fixed: error criterion (avg vs max) irrelevant by expurgation; input distribution is the optimisation variable in C.

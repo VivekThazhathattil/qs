@@ -1,0 +1,22 @@
+\section{Sensitive dependence on initial condition and turbulent behavior of dynamical systems, Ruelle (1978)}
+\begin{qa}[Ruelle 1978]{What is the role of sensitive dependence on initial conditions in the description of turbulence proposed by Ruelle?}\label{ch44:p87-q1}
+Ruelle proposes that turbulence is characterised by sensitive dependence on initial conditions: a deterministic system in which the distance between nearby trajectories grows exponentially, so that the exact evolution is unpredictable after a short time, although the statistics (the invariant measure) are well defined and reproducible. Sensitive dependence is the property that makes a deterministic flow behave as a random one. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{What is the Sinai--Ruelle--Bowen (physical) measure and why is it used to describe turbulent statistics?}\label{ch44:p87-q2}
+For a dissipative chaotic system the attractor has zero volume, so Lebesgue-typical initial conditions in the basin give time averages that are all the same, given by an invariant measure $\mu$ on the attractor, the physical (SRB) measure: $\lim_{T\to\infty}\frac1T\int_0^Tg(\varphi^tx)\,\mathrm dt=\int g\,\mathrm d\mu$ for almost every $x$ in the basin. It is smooth along the unstable directions and singular along the stable ones. It provides the probabilistic description of turbulent flows: averages are expectations under $\mu$. (From the theory discussed in the paper; standard.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{What is the relation between sensitive dependence and the entropy production, as discussed by Ruelle?}\label{ch44:p87-q3}
+Exponential separation of trajectories (a positive Lyapunov exponent) means that the observation of the system at a finite resolution gives new information at each time, at a rate given by the sum of the positive exponents (Kolmogorov--Sinai entropy); the unpredictability of the state is therefore an information source. (From memory; relation standard.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{What does the paper claim about the Landau picture of transition by an infinite sequence of bifurcations?}\label{ch44:p87-q4}
+The Landau--Hopf picture says turbulence arises through an infinite succession of Hopf bifurcations adding incommensurate frequencies and quasi-periodic motion on tori of growing dimension. Ruelle's argument (following Ruelle and Takens 1971) is that a quasi-periodic motion on a high-dimensional torus is not structurally stable: after a small number of bifurcations (about three) a small perturbation can create a strange attractor with sensitive dependence on initial conditions. So turbulence needs only a few steps. (From memory of the paper and of Ruelle--Takens.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{How is sensitive dependence on initial conditions quantified?}\label{ch44:p87-q5}
+By the Lyapunov exponents $\lambda_i$, the long-time average exponential rates of separation of nearby trajectories, $\lambda=\lim_{t\to\infty}\frac1t\ln\frac{|\delta x(t)|}{|\delta x(0)|}$. A positive largest exponent means exponentially diverging nearby states, a Kolmogorov--Sinai entropy given by the sum of the positive exponents for an SRB measure (Pesin's formula), and a prediction horizon of order $\lambda_1^{-1}\ln(\Delta/\delta_0)$, with $\delta_0$ the initial error and $\Delta$ the tolerated error. (Standard; link to the paper from memory.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{Why does sensitive dependence not imply that statistical properties are unpredictable?}\label{ch44:p87-q6}
+Individual trajectories are unpredictable after a time of a few Lyapunov times, but averages over the attractor with respect to the SRB (physical) measure are well defined and reproducible: the time average of an observable converges to the same value for almost all initial conditions in the basin. This is the reason why statistical descriptions of turbulence (means, spectra) make sense in spite of chaos. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Ruelle 1978]{What did Ruelle suggest about the experimental detection of the onset of turbulence?}\label{ch44:p87-q7}
+Detect the onset as the appearance of a broadband component in the power spectrum of a measured signal, coexisting with sharp peaks of the quasi-periodic regime (the scenario tested in the Rayleigh--B\'enard experiments of Gollub and Swinney 1975 and others). The few-frequency route to broadband spectrum is in contrast to the infinite sequence of Landau. (From memory of the paper and of the experiments.)
+\end{qa}

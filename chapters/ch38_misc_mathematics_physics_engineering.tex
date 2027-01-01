@@ -1,0 +1,991 @@
+\qchapter{Mathematics, Physics and Engineering Odds and Ends}
+\begin{keybox}[Chapter at a glance]
+\begin{itemize}
+\item \textbf{Mathematics}: why $1^\infty$ is an indeterminate form (and what the limit really is), why $\pi$ and $\mathrm e$ are not ``ugly'' because of our units, when a product of two logarithms equals a third logarithm, and what \emph{cf.} means in a reference list.
+\item \textbf{Relativity}: time is a coordinate, not a vector; the spacetime displacement is the vector; time dilation as the geometry of the Minkowski plane, with boosted axes that are orthogonal in the Minkowski sense.
+\item \textbf{Electricity and light}: why electricity grids use alternating current (the $I^2R$ arithmetic of transmission), what incandescence is (a hot body shining by thermal radiation), and what happens at the junction of an earphone cable.
+\item \textbf{Geometry for simulation}: fillet versus chamfer, why exhaust pipes or acoustic chambers are removed from a computational fluid dynamics (CFD) geometry, and how the cost grows with the smallest feature.
+\item \textbf{Overset meshes in general}: what overlap, fringe and donor cells are, why a bad overlap produces NaN (not-a-number) values, and how to check that an overlap is adequate.
+\end{itemize}
+\end{keybox}
+\providecommand{\glossa}[2]{#1}
+\providecommand{\qref}[1]{Q\thechapter.\ref{#1}}
+A fluid-dynamics researcher meets all of these questions in passing: a limit in an exercise, a sentence of special relativity in a seminar, the power line that feeds the wind tunnel, the CAD model that has to be turned into a mesh. Each question is answered here on its own, in the order: mathematics, relativity, electricity and light, geometry preparation, overset meshes.
+
+\section{Limits, numbers and notation}
+\begin{qa}[interview; 20240922\#21]{Why is the expression $1^\infty$ called undefined? Precisely: if $f(x)\to1$ and $g(x)\to\infty$ as $x\to a$, what can be said about the limit of $f(x)^{g(x)}$?}\label{ch38:note-20240922-21}
+\textbf{Thirty-second answer.} Because $\infty$ is not a number but a statement that $g$ grows without bound, and a base that is only \emph{close} to $1$ raised to a huge power can give anything: $1$, a finite number $\ne1$ such as $\mathrm e$, $0$ or $\infty$. The result depends on \emph{how fast} the base approaches $1$ compared with how fast the exponent grows. Hence $1^\infty$ is an \emph{indeterminate form}: it is not the value of an expression but a warning that the limit cannot be read off from the limits of the two parts. (If the base is \emph{exactly} $1$ for all $x$, then $1^{g}=1$ for every $g$; this is a different, constant, case.)
+
+\textbf{Full answer.} Write the base as $f=1+u(x)$ with $u\to0$. Take the logarithm: $\ln f^g=g\ln(1+u)=g\,u\,(1+O(u))$, because $\ln(1+u)=u-u^2/2+\dots$. So
+\[
+\lim f^g=\exp\Big(\lim g\,u\Big),\qquad g\,u:\ \infty\cdot0\ \text{ is itself indeterminate.}
+\]
+The outcome depends on the limit of the product $gu$: if $gu\to c$ (finite), the limit is $\mathrm e^c$; if $gu\to+\infty$, the limit is $\infty$; if $gu\to-\infty$, it is $0$; if $gu\to0$, it is $1$. Take $x\to0^+$ and $g=1/x$:
+\begin{itemize}
+\item $f=1+x$, $u=x$, $gu=1$: $(1+x)^{1/x}\to\mathrm e$.
+\item $f=1+2x$: $gu\to2$, limit $\mathrm e^2$ (the figure shows the equivalent $(1+x)^{2/x}$).
+\item $f=1+x^2$: $gu=x\to0$, limit $1$.
+\item $f=1+\sqrt x$: $gu=1/\sqrt x\to\infty$, limit $\infty$.
+\end{itemize}
+All four have a base tending to $1$ and an exponent tending to $\infty$, with four different limits (\cref{ch38:fig-limit}).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch38_limit}
+\caption{Four expressions of the form $1^\infty$ as $x\to0^+$ (note the logarithmic horizontal axis, so the limit is at the left): $(1+x)^{1/x}\to\mathrm e=2.718$, $(1+x)^{2/x}\to\mathrm e^2=7.389$, $(1+x^2)^{1/x}\to1$, and $(1+\sqrt x)^{1/x}$ which diverges (at $x=10^{-2}$ it is already $1.4\times10^{4}$ and the vertical axis is cut at $12$). The base and the exponent behave identically in all four; only the speed matters.}\label{ch38:fig-limit}
+\end{figure}
+
+\textbf{A worked numerical example.} The classic case: $(1+1/n)^n$ equals $2$ for $n=1$, $2.594$ for $n=10$, $2.705$ for $n=100$ and $2.718280$ for $n=10^6$ (computed), approaching $\mathrm e=2.718282$. Compound interest is the same limit: a deposit of $100$ units at an annual rate of $100\%$ credited in $n$ parts per year becomes $100(1+1/n)^n$: $200$ for $n=1$, $261.30$ for $n=12$, $271.46$ for $n=365$, and in the limit of continuous compounding $271.83$. The finite limit $\mathrm e$ and not $1$ comes about because each of the $n$ factors is $1+1/n$ and the many small increases add up.
+
+\textbf{Link to numerical methods.} Forward Euler time stepping of $\dot a=\sigma a$ with $n$ steps to time $t$ gives $a_n=a_0(1+\sigma t/n)^n$, a $1^\infty$ form whose limit as $n\to\infty$ is $a_0\mathrm e^{\sigma t}$: the exact solution. The error for finite $n$ is about $a_0\mathrm e^{\sigma t}\cdot\sigma^2t^2/(2n)$ (from $n\ln(1+\sigma t/n)=\sigma t-\sigma^2t^2/(2n)+\dots$), the first-order accuracy of Euler's method.
+
+\textbf{Follow-up the interviewer will ask.} \emph{Which other forms are indeterminate?} The seven standard forms are $0/0$, $\infty/\infty$, $0\cdot\infty$, $\infty-\infty$, $0^0$, $\infty^0$ and $1^\infty$; the last three are handled the same way, by taking the logarithm and reducing to $0\cdot\infty$ and then to $0/0$ for l'H\^opital's rule. \emph{Is $0^0$ equal to $1$?} As a limit form it is indeterminate; in series and combinatorics the convention $0^0=1$ is used because it makes formulas such as the binomial theorem work.
+\end{qa}
+
+\begin{qa}[20241016\#22]{Can the product of two natural logarithms equal another logarithm, $\ln a\cdot\ln b=\ln c$ with $a,b,c>0$? Is there an example, and does such an ordered triple $(a,b,c)$ have a special property?}\label{ch38:note-20241016-22}
+\textbf{Answer.} Yes, for any $a,b>0$ one can solve for $c$: $c=\exp(\ln a\,\ln b)=a^{\ln b}=b^{\ln a}$. Every pair gives a triple, so the real question is whether special triples exist. Examples (computed):
+\begin{itemize}
+\item $a=b=\mathrm e$: $\ln a\ln b=1$, $c=\mathrm e$. More generally $b=\mathrm e$ gives $c=a$: the number $\mathrm e$ is the ``identity'' of this operation.
+\item $a=\mathrm e^2$, $b=\mathrm e^3$: $\ln c=6$, $c=\mathrm e^6\approx403.4$. In general $(a,b,c)=(\mathrm e^x,\mathrm e^y,\mathrm e^{xy})$.
+\item $a=2$, $b=3$: $\ln2\ln3=0.7615$, so $c=\mathrm e^{0.7615}=2.1415$.
+\item $a=b=10$: $(\ln10)^2=5.3019$, $c=200.7$.
+\end{itemize}
+\textbf{Properties.} (i) In logarithmic coordinates $(X,Y,Z)=(\ln a,\ln b,\ln c)$ the triples lie on the saddle surface $Z=XY$; the surface is symmetric in $a$ and $b$. (ii) The relation depends on the base of the logarithm: with logarithms to base $k$, $\log_k a\,\log_k b=\log_k c$ gives $c=k^{\log_k a\log_k b}$, a different $c$. Compare the sum rule $\ln a+\ln b=\ln(ab)$, which holds in every base with the same $ab$. The reason: changing the base multiplies each logarithm by a constant $s$, which turns $XY$ into $s^2XY$ but $Z$ only into $sZ$. So the identity is not a ``natural'' one; base $\mathrm e$ is singled out by $b=\mathrm e\Rightarrow c=a$. (iii) If exactly one of $a,b$ is below $1$, then $\ln c<0$ and $c<1$; for example $a=0.5$, $b=4$: $\ln c=-0.961$, $c=0.383$.
+
+\textbf{An integer triple?} I do not know of an example with $a,b,c$ all integers larger than $1$, and I do not claim that none exists: whether $a^{\ln b}$ can be an integer touches questions about transcendental numbers, and a floating-point search is unreliable at large values because the rounding error of the exponential exceeds the spacing of the integers.
+
+\textbf{What to remember.} $c=a^{\ln b}$; solutions are a continuum, the identity element is $\mathrm e$, and the relation is tied to the base $\mathrm e$.
+\end{qa}
+
+\begin{qa}[20241006\#2]{Is something wrong with our measuring scale, since the universally important constants $\pi$ and $\mathrm e$ come out as ``ugly'' numbers $3.14159\ldots$ and $2.71828\ldots$? Are there alternative number systems (not just another base) in which they would look simpler?}\label{ch38:note-20241006-2}
+\textbf{First, a correction of the premise.} $\pi$ and $\mathrm e$ are \emph{dimensionless} numbers: $\pi$ is the ratio of the circumference of a circle to its diameter (both lengths, so the unit cancels), and $\mathrm e$ is defined by growth ($\lim(1+1/n)^n$, or the number for which $\mathrm d\,\mathrm e^x/\mathrm dx=\mathrm e^x$). Changing from metres to inches cannot change them. So the measuring scale is not at fault. And the ``ugliness'' of the decimal expansion is a property of the number, not of the base: $\pi$ is irrational and, as is known from Lambert's and Lindemann's results, even transcendental (it is not the root of any polynomial with integer coefficients), in \emph{every} integer base; in base $16$ it is $3.243\mathrm F6A88\ldots$, equally non-terminating.
+
+\textbf{What can be improved: conventions, not numbers.} (i) Angles: the radian makes $\mathrm d\sin\theta/\mathrm d\theta=\cos\theta$ free of constants, but the full turn is $2\pi$; some authors propose $\tau=2\pi=6.283\ldots$ as the fundamental constant (``one turn''), which removes the factor $2$ from formulas such as the circumference $\tau r$; others point out that $\pi$ appears just as naturally in $\pi r^2$ and $\int_{-\infty}^{\infty}\mathrm e^{-x^2}\mathrm dx=\sqrt\pi$. It is a matter of taste. (ii) Fundamental physical constants can be given the value $1$ by a choice of units (``natural units''), but pure numbers like $\pi$ remain.
+
+\textbf{Alternative representations.} A continued fraction represents a number without a base: $\pi=[3;7,15,1,292,\dots]$, whose convergents $22/7$ (error $1.3\times10^{-3}$) and $355/113$ (error $2.7\times10^{-7}$, computed) are famous; $\mathrm e=[2;1,2,1,1,4,1,1,6,1,\dots]$ has a perfectly regular pattern, which is a striking simplification, but it is a property of $\mathrm e$ and not of the notation. Other number systems exist: the \glossa{$p$-adic numbers}{For a prime $p$ (say $p=5$), call two integers close if their difference is divisible by a high power of $p$: $1$ and $626$ differ by $625=5^4$, so they are very close, while $1$ and $2$ are far apart. Completing the rationals with this odd notion of distance, in the way the reals are obtained with the usual distance, gives the $p$-adic numbers. Series then converge by different rules, for example $1+5+25+\dots$ converges to $-1/4$. They matter in number theory, and have no role in everyday fluid mechanics. They are mentioned here only to show that changing the number system does not make $\pi$ simpler.} (completion of the rationals with a different notion of distance), the quaternions, the hyperreals and surreals; none of them makes $\pi$ rational, because irrationality is a statement about the number and not about the notation, though some of them simplify other things. In the $p$-adic world, for instance, $\mathrm e^x$ converges only for $x$ very close to $0$ (for $|x|_p<p^{-1/(p-1)}$), so $\mathrm e$ itself is not defined by its series for $p$-adic $x=1$.
+
+\textbf{What to remember.} $\pi$ and $\mathrm e$ are pure numbers and cannot be changed by units; their special role is in their \emph{definitions}, not in their digits. \textbf{Common mistake:} confusing ``non-terminating decimal'' (base-dependent) with ``irrational'' (base-independent).
+\end{qa}
+
+\begin{qa}[20241229\#6]{What does the abbreviation ``cf.'' mean in a reference list or in the text of a scientific paper, for example ``the cascade is local (cf.\ Kolmogorov 1941)''?}\label{ch38:note-20241229-6}
+\textbf{Answer.} ``cf.'' is short for the Latin \emph{confer}, ``compare''. It tells the reader: look at this source and compare it with what I just said; it is related, supports or contrasts the statement, but is not the direct source of it. This is a weaker signal than ``see'' (the claim is made in that source) or a direct citation. Example: ``Wall-bounded flows have a logarithmic mean profile (cf.\ Prandtl 1925)'' invites the reader to compare with the original argument; it does not say that the statement is a quotation. It may also point to a place where an opposite view is given (``cf.\ the opposite conclusion in \dots'').
+
+\textbf{Related abbreviations.} \emph{e.g.}: \emph{exempli gratia}, ``for example''. \emph{i.e.}: \emph{id est}, ``that is''. \emph{et al.}: \emph{et alii}, ``and others''. \emph{viz.}: \emph{videlicet}, ``namely''. \emph{ibid.}: \emph{ibidem}, ``in the same place''. \emph{N.B.}: \emph{nota bene}, ``note well''. \emph{ca.}: \emph{circa}, ``about''. In English prose cf.\ is normally written without italics, followed by a full stop.
+
+\textbf{What to remember.} cf.\ $=$ compare. \textbf{Common mistake:} reading it as ``confirmed by''.
+\end{qa}
+
+\section{Special relativity: time as a coordinate}
+\begin{qa}[20240922\#22]{Is time a vector? Is the change of time that an observer experiences, which depends on the observer's velocity $u$, the projection of a quantity onto the observer's own axis, so that the amount of time dilation varies with $u$ like a projection?}\label{ch38:note-20240922-22}
+\textbf{Corrections of the premises, politely.} (i) Time is not a vector: it is a \emph{coordinate}, one of the four coordinates $(ct,x,y,z)$ of an event. What is a vector is the \emph{displacement between two events}, $\Delta X=(c\Delta t,\Delta x,\Delta y,\Delta z)$, a four-component object whose components mix when we change the observer, much as the components of a spatial vector mix under a rotation. (ii) Time dilation is not a Euclidean projection. A projection onto a tilted axis always \emph{shortens} (a stick of length $L$ at angle $\theta$ casts a shadow $L\cos\theta\le L$). In spacetime the geometry is \emph{hyperbolic}, and the same kind of ``projection'' \emph{lengthens}: the coordinate time between two events on a moving clock is longer, $\Delta t=\gamma\Delta\tau\ge\Delta\tau$. (iii) The slowing is symmetric: each of two observers in relative uniform motion finds the other's clock slow, and there is no contradiction because they do not compare the same pairs of events.
+
+\textbf{The mathematics.} The invariant quantity is the interval $s^2=c^2\Delta t^2-\Delta x^2-\Delta y^2-\Delta z^2$, the same in all inertial frames (the ``length'' of $\Delta X$ in Minkowski geometry). For a clock that is at rest in its own frame $S'$ the two events (ticks) have $\Delta x'=0$, so $s^2=c^2\Delta\tau^2$, where $\tau$ is the \emph{proper time}, the time read on the clock itself. In the frame $S$ in which the clock moves at speed $v$ we have $\Delta x=v\Delta t$:
+\[
+c^2\Delta\tau^2=c^2\Delta t^2-v^2\Delta t^2\ \Rightarrow\ \Delta t=\frac{\Delta\tau}{\sqrt{1-v^2/c^2}}=\gamma\Delta\tau .
+\]
+So the proper time is the invariant length of the clock's worldline, and the time $\Delta t$ in another frame depends on $v$ through $\gamma$, not through a cosine. The four-velocity of an observer, $u^\mu=\gamma(c,\mathbf v)$, is the unit tangent vector of the worldline: its Minkowski length is always $c$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{ch38_minkowski}
+\caption{A Minkowski diagram, with $ct$ vertical and $x$ horizontal. Dotted lines are light rays at $45^\circ$. The black axes are the frame $S$; the red axes ($ct'$ solid, $x'$ dashed) belong to a clock moving at $v=0.6c$; the thick black segment is the proper time $\tau=2$ elapsed on a clock at rest in $S$, the thick blue segment is the corresponding event on the moving worldline. The blue hyperbola $c^2t^2-x^2=4$ is the set of events with proper time $2$ from the origin; it hits the moving worldline at $ct=\gamma\tau=2.50$ in $S$ ($\gamma=1.25$). Read: the moving clock has aged $2$ while the frame $S$ shows $2.5$.}\label{ch38:fig-mink}
+\end{figure}
+
+\textbf{Numerical example.} Muons produced by cosmic rays have a mean lifetime $\tau_0=2.197\ \mu$s at rest. At $v=0.99c$, $\gamma=7.089$. Without dilation the mean distance travelled would be $0.99c\tau_0=653$ m, with it $0.99c\gamma\tau_0=4.63$ km (computed with $c=3\times10^8$ m/s). The fraction of muons produced at a height of $10$ km that survives the flight is $\mathrm e^{-10/4.63}=0.115$ with dilation and $\mathrm e^{-10/0.653}=2\times10^{-7}$ without (a flight path of $10$ km is taken, an approximation): this is why muons are detected at the ground in large numbers.
+
+\textbf{What to remember.} Time is a coordinate; the interval is the invariant; dilation is a hyperbolic effect, $\gamma\ge1$ and not a projection factor $\cos\theta\le1$. \textbf{Common mistake:} saying ``time is a vector''; the displacement in spacetime is.
+\end{qa}
+
+\begin{qa}[20240922\#23]{Are the time--space axes and the space--space axes of spacetime non-orthogonal because they depend on a velocity? How can the axes of a moving observer be orthogonal if they look tilted in a Minkowski diagram?}\label{ch38:note-20240922-23}
+\textbf{Answer.} The question can be reformulated: orthogonality is defined by the \glossa{\emph{metric}}{The metric is the rule that turns two vectors into a number (their scalar product) and so defines lengths and angles. On a sheet of paper we use $A\cdot B=A_xB_x+A_yB_y$, and perpendicular means that this number is $0$. In spacetime the rule is different, $\eta(A,B)=-A^tB^t+A^xB^x+\dots$, with a minus sign for time. Two axes are called orthogonal if this number vanishes, whatever the picture looks like. A fluid analogy: the same velocity field drawn on a stretched or sheared map looks distorted, but the physics is fixed by the true distance rule, not by the drawing.}, not by how the axes look on the paper. Minkowski spacetime has the metric $\eta=\mathrm{diag}(-1,1,1,1)$ (with $c=1$; the signs may be swapped). Two vectors $A,B$ are orthogonal if $\eta(A,B)=-A^tB^t+A^xB^x+\dots=0$.
+
+\textbf{Check.} The axes of the rest frame $S$ are $e_t=(1,0)$ and $e_x=(0,1)$ (only $t,x$ shown): $\eta(e_t,e_x)=0$. The axes of a frame moving with speed $v$ are, in $S$-components, $e_{t'}=\gamma(1,v)$ and $e_{x'}=\gamma(v,1)$, so
+\[
+\eta(e_{t'},e_{x'})=\gamma^2(-1\cdot v+v\cdot1)=0,
+\]
+and the norms are $\eta(e_{t'},e_{t'})=\gamma^2(-1+v^2)=-1$ and $\eta(e_{x'},e_{x'})=\gamma^2(-v^2+1)=1$. Hence the moving axes are orthogonal and normalised in the Minkowski sense, exactly like $S$'s axes: they look non-perpendicular on the sheet because the drawing uses the Euclidean scalar product of the paper, which is the wrong metric for this geometry. In \cref{ch38:fig-mink} the two red axes are tilted symmetrically towards the light ray, and the light ray bisects both pairs of axes.
+
+\textbf{Role of the velocity.} The velocity is not a source of non-orthogonality; it is the \emph{parameter of the transformation} between two orthonormal frames, as the angle is for spatial rotations. A boost along $x$ is a hyperbolic rotation:
+\[
+\begin{pmatrix}ct'\\x'\end{pmatrix}=\begin{pmatrix}\cosh\phi&-\sinh\phi\\-\sinh\phi&\cosh\phi\end{pmatrix}\begin{pmatrix}ct\\x\end{pmatrix},\quad\tanh\phi=\frac vc,
+\]
+with the \emph{rapidity} $\phi$ in the role of the angle. It leaves $c^2t^2-x^2$ invariant because $\cosh^2\phi-\sinh^2\phi=1$, just as a rotation leaves $x^2+y^2$ invariant. Space--space planes obey the ordinary Euclidean metric and ordinary rotations, and space--space axes can be rotated without any velocity involved. Rapidities of successive boosts in the same direction \emph{add}: two boosts of $0.6c$ give $\tanh(2\,\mathrm{artanh}\,0.6)=0.882c$, not $1.2c$, in agreement with the velocity-addition formula $(v_1+v_2)/(1+v_1v_2/c^2)=1.2/1.36$.
+
+\textbf{What to remember.} Boosted axes are orthogonal with respect to the Minkowski metric; the velocity is the hyperbolic angle of the boost.
+\end{qa}
+
+\begin{qa}{Two spaceships, one moving at $0.6c$ relative to the Earth and a probe fired forward from it at $0.6c$ relative to the ship, are described in special relativity. What is the probe's speed relative to the Earth, and why is it not $1.2c$?}\label{ch38:addition}
+\textbf{Idea.} Galilean addition $v=v_1+v_2$ follows from assuming that time is the same for all observers. In special relativity time and space coordinates mix under a boost, and the speed of light is the same in all inertial frames; the addition law that respects both is
+\[
+v=\frac{v_1+v_2}{1+v_1v_2/c^2}.
+\]
+\textbf{Derivation in one line.} In terms of rapidities $\tanh\phi=v/c$, the boosts compose by adding $\phi$ (a boost is a hyperbolic rotation by the angle $\phi$, so successive boosts along one line add their angles), and $\tanh(\phi_1+\phi_2)=(\tanh\phi_1+\tanh\phi_2)/(1+\tanh\phi_1\tanh\phi_2)$ is the formula.
+
+\textbf{Numbers.} $v=1.2c/(1+0.36)=0.882c$. If the probe moves forward at $0.99c$ relative to a ship that itself moves at $0.99c$, then $v=1.98/1.9801\,c=0.99995c$: however many boosts are applied, the speed stays below $c$. For small speeds ($v_1,v_2\ll c$) the denominator is $1$ and the ordinary sum is recovered, with a relative error of $v_1v_2/c^2$: for the speed of a jet plane ($300$ m/s) added to a car ($30$ m/s) it is of order $10^{-13}$.
+
+\textbf{What to remember.} Velocities do not add; rapidities do.
+\end{qa}
+
+\section{Electricity and light}
+\begin{qa}[interview; 20241007\#6]{Why is alternating current (AC) used instead of direct current (DC) for the electricity grid? Use the resistive loss $P_\mathrm{loss}=I^2R$ of a transmission line of resistance $R$ delivering a power $P$ at voltage $V$ to show the argument.}\label{ch38:note-20241007-6}
+\textbf{Thirty-second answer.} For a given power $P=VI$, the current is $I=P/V$ and the heat lost in the line is $I^2R=P^2R/V^2$: raising the voltage by a factor $10$ cuts the loss by $100$. Transmission therefore needs very high voltage, and the user needs a safe low voltage. With AC a \emph{transformer}, a passive device without moving parts that is nearly lossless, changes the voltage up and down. In the 19th century there was no comparably simple and efficient way to change a DC voltage, so AC won the ``war of the currents''. Today power electronics can convert DC, and high-voltage DC lines are used for very long or undersea links.
+
+\textbf{Full answer.} \emph{The transmission argument.} Take a line of $100$ km with a resistance of $0.03\ \Omega$ per km (an assumed typical value for a conductor of large cross-section), so $R=3\ \Omega$, delivering $P=100$ MW. In the single-phase equivalent (three-phase systems change the constant factors, not the scaling):
+\begin{center}\begin{tabular}{rrrr}\toprule
+$V$ (kV) & $I=P/V$ (A) & $I^2R$ (MW) & loss/$P$\\\midrule
+11 & 9091 & 248 & 248\%\\
+33 & 3030 & 27.5 & 27.5\%\\
+110 & 909 & 2.48 & 2.5\%\\
+220 & 455 & 0.62 & 0.62\%\\
+400 & 250 & 0.19 & 0.19\%\\\bottomrule\end{tabular}\end{center}
+At $11$ kV the loss would exceed the delivered power: the line cannot work at all. At $400$ kV it is $0.19\%$. This is the same $1/V^2$ law that makes a high-pressure gas pipeline more efficient for a given mass flow than a low-pressure one: the pumping power (the loss) falls when the flow is carried at higher ``effort'' (pressure, voltage) and smaller ``flow'' (volume flow, current).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch38_acdc}
+\caption{Resistive loss in percent of the delivered power $P=100$ MW for a line of $R=3\ \Omega$, as a function of the line voltage. The solid line is $PR/V^2$ (both axes logarithmic, slope $-2$); the dots are the tabulated cases. The horizontal dashed line marks a loss equal to the whole power. Read: each factor $10$ in voltage lowers the loss by a factor $100$.}\label{ch38:fig-acdc}
+\end{figure}
+
+\emph{Why a transformer needs AC.} Faraday's law says that a coil of $N$ turns in a changing magnetic flux $\Phi$ has the voltage $-N\,\mathrm d\Phi/\mathrm dt$. In a transformer a primary and a secondary coil share one iron core; the alternating current in the primary creates an alternating flux that induces a voltage in the secondary in the ratio of the turns, $V_2/V_1=N_2/N_1$. For DC the flux is constant, $\mathrm d\Phi/\mathrm dt=0$, and no voltage is induced. Power is nearly conserved ($V_1I_1\approx V_2I_2$), so stepping the voltage up by $N_2/N_1=10$ steps the current down by $10$. Large transformers have efficiencies above $99\%$.
+
+\emph{Other reasons.} (i) Generators are rotating machines whose natural output is AC. (ii) Induction motors run directly on AC. (iii) A circuit breaker is easier to build for AC because the current passes through zero every half period, which helps to extinguish the arc.
+
+\emph{Disadvantages of AC.} The line has inductance and capacitance, which cause reactive power and, for a long cable, large charging currents; the current crowds to the surface of the conductor (the \glossa{skin effect}{An alternating current produces a changing magnetic field inside the wire, which induces eddy currents that oppose the current in the centre and reinforce it near the surface. At $50$ Hz in copper the current is already confined to a layer a little under $1$ cm thick. The centre of a thick conductor then carries almost nothing and the effective cross-section, hence the resistance $R$, is worse than for DC. It is like a fluid in a rotating or oscillating pipe: for an oscillating flow the vorticity (the Stokes layer) is confined near the wall, and the faster the oscillation the thinner the layer.}) so the effective resistance is larger than the DC value; the phases of different regions must be synchronised. For distances longer than of order $600$--$800$ km overhead, or about $50$--$100$ km for a submarine cable, DC with converter stations at both ends is generally cheaper (typical break-even distances quoted from memory; the exact values depend on the project).
+
+\textbf{Follow-up the interviewer will ask.} \emph{What is the meaning of $230$ V in a socket?} The root-mean-square (RMS) value; the peak is $230\sqrt2=325$ V (next question). \emph{Why 50 or 60 Hz?} Historical compromise: low enough to keep reactance small and motors efficient, high enough to avoid visible flicker of lamps. \emph{Is DC coming back?} Yes, at the ends: solar panels, batteries, electronics and data centres are DC, and converters are now cheap.
+\end{qa}
+
+\begin{qa}{An alternating voltage $V(t)=V_p\sin\omega t$ is quoted as ``$230$ V''. What does that number mean, and why is the root-mean-square (RMS) value $V_p/\sqrt2$?}\label{ch38:rms}
+\textbf{Idea.} The mean of a sinusoid is zero, so the mean voltage says nothing about its effect. What matters for heating is the power $V^2/R$. The RMS value is defined as the DC voltage that would give the same \emph{average} power in the same resistor: $V_\mathrm{rms}^2/R=\overline{V^2}/R$.
+
+\textbf{Calculation.} $\overline{V^2}=V_p^2\,\overline{\sin^2\omega t}=V_p^2\cdot\frac12$, because $\sin^2\omega t=\frac12(1-\cos2\omega t)$ and the cosine averages to zero over a period. Hence $V_\mathrm{rms}=V_p/\sqrt2=0.707V_p$. A socket quoted at $230$ V RMS has a peak of $230\sqrt2=325$ V and a peak-to-peak value of $651$ V. A $1$ kW heater of resistance $R=V_\mathrm{rms}^2/P=230^2/1000=52.9\ \Omega$ draws $I_\mathrm{rms}=4.35$ A, a peak current of $6.15$ A, and its instantaneous power oscillates between $0$ and $2$ kW at twice the line frequency.
+
+\textbf{What to remember.} RMS is the equivalent-heating value; $V_\mathrm{rms}=V_p/\sqrt2$ for a sine. The same average-of-the-square idea defines the turbulence intensity $u'_\mathrm{rms}$ of a velocity signal.
+\end{qa}
+
+\begin{qa}{Why does a transformer not work with direct current, and what happens if one connects a transformer to a DC source?}\label{ch38:transformer}
+\textbf{Idea.} The secondary voltage is $-N_2\,\mathrm d\Phi/\mathrm dt$; with DC, once the current has built up the flux is constant and the induced voltage is zero. Only at switch-on, while the current rises, is there a brief pulse.
+
+\textbf{What goes wrong.} A transformer's primary winding is designed to present a high \emph{impedance} to AC: its inductance $L$ gives the reactance $\omega L$ (for $L=10$ H at $50$ Hz it is $\omega L=2\pi\cdot50\cdot10=3.1$ k$\Omega$). For DC the reactance is zero and only the small winding resistance (perhaps a few ohms) limits the current. The current is then hundreds of times the rated value, which overheats the winding and may saturate the iron core and burn the transformer out. This is also why a DC supply must not be connected to an AC-rated transformer.
+
+\textbf{What to remember.} No change of flux, no induced voltage; and the primary has only its small resistance to limit the DC current.
+\end{qa}
+
+\begin{qa}[20241030\#5]{What is incandescence, how is the colour of a glowing hot body related to its temperature, and why is an incandescent lamp inefficient as a source of visible light?}\label{ch38:note-20241030-5}
+\textbf{Idea.} Incandescence is the emission of light by a body because it is hot (thermal radiation). Every body above absolute zero radiates; at room temperature it is in the infrared, but when a metal is heated to about $800$ K it begins to glow dull red, and at $2800$ K, the filament temperature of a tungsten lamp, the glow is yellow-white. This is different from \emph{luminescence} (LEDs, fluorescent tubes, fireflies), where light is emitted by excited electrons without the body being hot.
+
+\textbf{Mathematics.} An ideal emitter (a black body) at temperature $T$ emits per unit area and wavelength $\lambda$ the power $\pi B_\lambda(T)$ with Planck's law $B_\lambda=\dfrac{2hc^2}{\lambda^5}\dfrac{1}{\mathrm e^{hc/(\lambda k_BT)}-1}$ ($h$ Planck's constant, $c$ the speed of light, $k_B$ the Boltzmann constant). Two consequences: Wien's law $\lambda_\mathrm{max}T=2.898\times10^{-3}$ m\,K for the wavelength of the maximum, and the Stefan--Boltzmann law $\int\pi B_\lambda\mathrm d\lambda=\sigma T^4$ for the total power.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch38_planck}
+\caption{Black-body spectra at four temperatures, plotted as the fraction of the total power per unit $\ln\lambda$ (the area under each curve, plotted against $\ln\lambda$, is $1$). The shaded band is the visible range $400$--$700$ nm. The maximum moves towards short wavelengths as $T$ rises; at $2800$ K it is in the infrared and only the tail enters the visible band.}\label{ch38:fig-planck}
+\end{figure}
+
+\textbf{Numbers (computed from Planck's law).}
+\begin{center}\begin{tabular}{rrr}\toprule
+$T$ (K) & $\lambda_\mathrm{max}$ (nm) & power in $400$--$700$ nm\\\midrule
+1000 & 2898 & $1.8\times10^{-6}$ of total\\
+2000 & 1449 & $0.78\%$\\
+2800 (lamp filament) & 1035 & $6.0\%$\\
+5772 (surface of the Sun) & 502 & $36.6\%$\\\bottomrule\end{tabular}\end{center}
+At $2800$ K at most $6\%$ of the radiated power is visible and the other $94\%$ is infrared heat, so even a perfect tungsten filament is a poor light source: real lamps, with additional losses by conduction and convection, convert only a few percent of the electrical power into visible light. At $1000$ K the visible fraction is tiny, yet the eye is so sensitive that the surface looks dull red (the visible glow of a heating coil appears at roughly $800$ K).
+
+\textbf{Link to fluid mechanics.} The yellow glow of a sooty flame is incandescence of hot soot particles, and measuring it (soot pyrometry) or heating the particles by a laser pulse and recording their incandescence (laser-induced incandescence) are diagnostics of soot volume fraction in combustion experiments. Radiative loss of the hot gas also enters the energy equation of a flame.
+
+\textbf{What to remember.} Incandescence is thermal radiation; Wien's law gives the colour, $\sigma T^4$ the power. \textbf{Common mistake:} assuming a lamp wastes power as heat \emph{in addition} to light: the infrared radiation \emph{is} the heat.
+\end{qa}
+
+\begin{qa}[20241002\#6]{In a wired earphone, what happens at the junction (the ``Y'') where the single cable coming from the plug splits into the two earpieces?}\label{ch38:note-20241002-6}
+\textbf{Answer.} Nothing active happens there: the junction is a mechanical and electrical \emph{splice}, where the conductors of the single cable are routed to the two earpieces. A usual stereo cable with a microphone has four conductors from a four-ring plug: left signal, right signal, a common return (ground) and microphone. At the junction the left-signal wire goes to the left earpiece only, the right-signal wire to the right earpiece only, and the common return is \emph{split} (soldered to a branch for each earpiece), since each earpiece is a small loudspeaker that needs two terminals. The microphone wire continues in the branch that holds the inline microphone and buttons. The plastic piece is a strain relief that keeps the soldered joints from bending.
+
+\textbf{Why one common return.} Each earpiece is a load of impedance about $16$--$32\ \Omega$ driven by an audio signal; at $1$ V RMS across $32\ \Omega$ the current is $I=31$ mA and the power is $V^2/R=31$ mW. The currents of both channels come back through the \emph{same} return wire, so they add: the sum current flows through the return resistance. With an assumed return resistance $R_g=0.5\ \Omega$, the left channel's current produces $31\ \mathrm{mA}\times0.5\ \Omega=15.6$ mV in the return, a small unwanted voltage seen by the right channel: crosstalk of $20\log_{10}(0.0156)=-36$ dB relative to the signal (an example with assumed values). Better cables use separate returns for left and right, at the price of an extra wire.
+
+\textbf{Analogy.} A manifold where one supply pipe divides into two branches; here the supply is also a ``return line'' shared by both branches, and a flow in one branch causes a small pressure drop that the other branch feels.
+
+\textbf{What to remember.} The junction connects, it does not process; a shared return is the cheap choice and the origin of crosstalk.
+\end{qa}
+
+\section{Geometry preparation for simulation}
+\begin{qa}[interview; 20241015\#1]{What is the difference between a fillet and a chamfer when a sharp edge of a solid is modified in computer-aided design (CAD), and why does the choice matter for strength, flow and meshing?}\label{ch38:note-20241015-1}
+\textbf{Thirty-second answer.} A \emph{fillet} replaces a sharp edge by a smooth circular arc of radius $r$ that is tangent to both faces; a \emph{chamfer} replaces it by a flat bevel (usually at $45^\circ$, of length $d$ along each face). A fillet removes the geometric singularity of the corner (no abrupt change of surface direction); a chamfer only replaces one sharp corner by two blunter ones. Fillets are better for stress and for flow, chamfers are cheaper to make and to inspect.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.85\textwidth]{ch38_fillet}
+\caption{An outer corner of a plate cross-section: sharp (left), chamfered by $d=1$ (middle) and filleted with radius $r=1$ (right). The chamfer removes a triangle of area $d^2/2=0.5$, the fillet removes $(1-\pi/4)r^2=0.215$ in the same units. Note that the chamfer still has two corners of $135^\circ$, while the fillet surface is tangent to both faces.}\label{ch38:fig-fillet}
+\end{figure}
+
+\textbf{Strength.} In linear elasticity the stress at a re-entrant (inside) sharp corner is theoretically infinite, and in practice cracks start there. A fillet bounds it: the \glossa{stress concentration factor}{$K_t$ is the ratio of the largest local stress at a notch, hole or corner to the nominal stress that one would compute for the same load on the smooth bar, load divided by area. $K_t=1$ means no concentration. $K_t=3$ means that at the edge of a hole the material feels three times the average stress, so a crack starts there first. It is the same idea as a velocity overshoot at the shoulder of a body: the streamlines crowd together where the geometry bends sharply and the local value exceeds the free-stream one.} $K_t$ falls as $r/d$ (radius over the width of the neck) rises. A circular hole in a wide plate has $K_t=3$, and an elliptic hole of semi-axes $a$ (across the load) and $b$ has Inglis's $K_t=1+2a/b$, which shows why sharp, slit-like features are dangerous. Chamfers on an \emph{internal} corner do help but less than a fillet of comparable size: the $270^\circ$ re-entrant corner becomes two $225^\circ$ re-entrant corners, each with a weaker (but still present) stress singularity. On an \emph{outer} corner, as in Fig.~\ref{ch38:fig-fillet}, the stress is not singular for either shape, and the main benefit of rounding is to the flow, to handling and to coating.
+
+\textbf{Flow.} A sharp edge makes the flow separate: at a sharp-edged pipe inlet the loss coefficient is of order $0.5$ of the dynamic pressure $\frac12\rho U^2$, and a well-rounded inlet reduces it by an order of magnitude (to a few hundredths). A chamfer is in between. For external bodies, rounded leading edges avoid the leading-edge separation bubble of a sharp plate at incidence.
+
+\textbf{Manufacturing and meshing.} A chamfer is one straight cut; a fillet needs a rounded tool, though casting and moulding give fillets naturally. For a CFD mesh a fillet needs several cells around its arc (for a $90^\circ$ arc of radius $r$ with cells of arc length $h$, $N=\pi r/(2h)$ cells), while a chamfer needs few but produces two angled faces; on a very small radius the fillet forces a tiny cell size (see the next question).
+
+\textbf{Follow-up the interviewer will ask.} \emph{Which is better for a bolt head?} A chamfer helps the tool to engage. \emph{What are G1 and G2 continuity?} A fillet gives tangent continuity (G1); a ``curvature-continuous'' blend gives G2. \emph{External versus internal edge?} A fillet on an inside edge adds material, on an outside edge removes it.
+\end{qa}
+
+\begin{qa}[20241015\#2]{When a CAD model of a machine, for example an engine with an exhaust system, is prepared for a CFD simulation, why are components such as the exhaust pipes often excluded from the model?}\label{ch38:note-20241015-2}
+\textbf{Caveat.} I do not know the specific project that this question refers to. What follows are the general reasons why parts of a real geometry are left out of a CFD set-up, and the check that tells whether it is legitimate.
+
+\textbf{Reasons.}
+\begin{enumerate}
+\item \textbf{Cost.} The number of cells in three dimensions is $N\sim(L/h)^3$ for a smallest cell size $h$ in a domain of size $L$, and for an explicit time step limited by $\Delta t\propto h/(|u|+c)$ the number of steps to cover a given physical time grows as $1/h$. Hence the cost scales like $h^{-4}$ (\cref{ch38:fig-cost}). For $L=1$ m, $h=10$ mm gives $10^6$ cells, $h=1$ mm gives $10^9$, a cost increase of $10^4$. A long thin pipe with boundary layers to resolve increases both the cell count and the stiffness.
+\item \textbf{Scale separation.} The quantity of interest (for example in-cylinder mixing, a flame, a jet, a pressure drop in the intake) is determined by processes that act in a region much smaller than the whole machine, and what happens far downstream influences it little, if at all, when the downstream flow is predominantly convected away.
+\item \textbf{Boundary conditions can replace the part.} The downstream pipe is represented by an outlet boundary condition (a fixed static pressure, or a non-reflecting condition) placed far enough from the region of interest that the outlet does not disturb it. Placing the outlet too close gives artefacts (recirculation entering through the outlet, reflected waves).
+\item \textbf{Uncertainty in details.} Small features (bolts, welds, surface roughness) are uncertain in practice and add little to the result.
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{ch38_cost}
+\caption{Cost of a three-dimensional simulation of a domain of size $L=1$ m versus the smallest cell size $h$ (logarithmic axes): the number of cells $N=(L/h)^3$ (solid) and the product of cells and time steps, which grows like $h^{-4}$ (dashed; arbitrary units). Reducing $h$ by a factor $10$ raises the cell count by $10^3$ and the cost by $10^4$.}\label{ch38:fig-cost}
+\end{figure}
+
+\textbf{When it is not legitimate.} The simplification is justified only if the result of interest is insensitive to what was removed. A \emph{sensitivity test} settles it: run once with a longer outlet or with the part included, on a coarser mesh, and compare the quantity of interest. If it changes by less than the required tolerance, the part may be dropped. The risk is that the part carries information \emph{upstream}: in subsonic flow pressure waves travel upstream, and a long pipe with a closed or partly closed end acts as a resonator (next question).
+
+\textbf{What to remember.} Remove what cannot change the answer, replace it by a boundary condition, and verify by a sensitivity test.
+\end{qa}
+
+\begin{qa}[20241015\#3]{Why might acoustic chambers (mufflers, resonator cavities, plenums) be excluded from the geometry of a CFD set-up, and when does excluding them change the result?}\label{ch38:note-20241015-3}
+\textbf{Caveat.} As in the previous question, I do not know which model is meant; this is the general reasoning.
+
+\textbf{Why they are often removed.} (i) They contain features much smaller than the main flow geometry (perforated plates, baffles, absorbing material) that make the mesh expensive (cost scaling $h^{-4}$ as above). (ii) The flow inside a muffler is slow and of little interest for the main question (for example the mixing or combustion in the engine). (iii) If the aim is the \emph{hydrodynamics} of the flow, with an incompressible or weakly compressible solver, there is no acoustic wave to take into account anyway and the chambers do nothing in the model.
+
+\textbf{When removal changes the result.} An acoustic chamber changes the \emph{acoustic boundary condition} seen by the flow: the pressure fluctuation that comes back to the region of interest. In compressible or combustion simulations it can set the frequency and growth rate of an instability. Examples (computed from standard formulas): a pipe of length $L=1$ m open at one end and closed at the other has the quarter-wave resonance $f=c/(4L)=343/4=85.8$ Hz (with $c=343$ m/s); a Helmholtz resonator, a cavity of volume $V$ with a neck of cross-section $A$ and effective length $\ell$, has $f=\frac{c}{2\pi}\sqrt{A/(V\ell)}$, which for $V=1$ L $=10^{-3}$ m$^3$, $A=3\times10^{-4}$ m$^2$ and $\ell=0.05$ m gives $f=\frac{343}{2\pi}\sqrt{6}=134$ Hz. If a flow instability or heat-release oscillation has a frequency near such a resonance, removing the chamber removes the resonance and the simulated system may be stable when the real one is not (thermoacoustic coupling is the standard example). A non-reflecting outlet then represents a duct that is infinitely long, which is a different acoustic condition from the real chamber.
+
+\textbf{What to do.} If the acoustics matter, replace the chamber by an \emph{impedance boundary condition} $Z(\omega)=\hat p/\hat u_n$ (the ratio of the pressure and normal-velocity amplitudes at frequency $\omega$) that mimics its response, or keep a reduced model of it (a lumped volume and neck). Otherwise, if the flow is compressible only weakly, remove it and use a pressure boundary condition. The decision again rests on a sensitivity test.
+
+\textbf{What to remember.} Acoustic chambers may be dropped for hydrodynamic questions; they must be represented (by an impedance, or by the geometry) when pressure waves influence the flow.
+\end{qa}
+
+\section{Overset meshes: practice in general terms}
+\begin{qa}{In overset (also called Chimera) meshing, a body is covered by its own grid that overlaps a background grid. What are the active, blanked and fringe points of the grids, what is a donor cell, and what does the solver do in the overlap?}\label{ch38:overset}
+\textbf{Idea.} Meshing a complicated or moving body with a single grid is hard. Instead one meshes the body with a good grid of its own (typically fine near the wall and body-fitted), puts the whole thing into a simple background grid, and lets the two grids overlap, like two overlapping transparent sheets. Where they overlap there must be one set of values: each point is given a role.
+\begin{itemize}
+\item \textbf{Active points}: solved with the discretised equations.
+\item \textbf{Blanked (hole) points}: points of the background grid that lie inside the body or too close to it; they are removed from the solution.
+\item \textbf{Fringe (receptor, interpolation) points}: points next to the hole boundary in the background grid, and the points of the outer boundary of the body grid. They are not solved; their value is \emph{interpolated} from the other grid.
+\item \textbf{Donor cell}: for a fringe point $P$, the cell of the other grid that contains $P$; the values at the cell's vertices are the donor values from which the value at $P$ is interpolated.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{ch38_overset}
+\caption{A circular body grid (red) in a Cartesian background grid (black). Crosses: background points inside the body, blanked. Squares: fringe points of the background grid next to the hole, whose values come from the body grid. Circles: points at the outer edge of the body grid, whose values come from the background grid. The grids do not need coincident points.}\label{ch38:fig-overset}
+\end{figure}
+
+\textbf{The interpolation.} For a linear (trilinear in 3D) interpolation in a cell $[x_j,x_{j+1}]$, the fringe value is $\phi_P=(1-w)\phi_j+w\phi_{j+1}$ with $w=(x_P-x_j)/(x_{j+1}-x_j)\in[0,1]$. The weights are non-negative and sum to one, so $\phi_P$ lies between the donor values and cannot create a new maximum. The truncation error of a linear interpolation is $\frac{h^2}{8}\max|\phi''|$: for $\phi=\sin kx$ it is $(kh)^2/8$, so $kh=0.2$ (about $31$ cells per wavelength) gives $0.5\%$, which shows that the donor grid must resolve the field in the overlap.
+
+\textbf{Each time step} the solver (i) advances the active points of each grid, (ii) updates the fringe values from the donors, (iii) repeats. In a moving-body problem the roles (hole, fringe, donor) are recomputed every step by the \emph{hole-cutting and donor-search} stage.
+
+\textbf{What to remember.} Active points are solved, fringe points are interpolated, blanked points do not exist.
+\end{qa}
+
+\begin{qa}[20240922\#1]{In an overset calculation with overlapping grids, are field values computed at \emph{all} the points of the overlap region, or only at a few layers of points (for example the first five points) at its edge?}\label{ch38:note-20240922-1}
+\textbf{Caveat.} How this is arranged depends on the solver, which I do not know; the answer is the general rule.
+
+\textbf{General rule.} In a region covered by two grids, \emph{both} grids contain points, and the points that are not at the edge of the overlap are active on one or both: the solution is computed there by the discretised equations. Only a narrow band of points is \emph{interpolated} and not computed: the fringe layer. The width of that band is set by the \emph{stencil} of the numerical scheme. A centred scheme whose stencil reaches $m$ points to each side needs at least $m$ fringe layers (so that every active point has all the neighbours it needs, either solved or interpolated): $m=1$ for second-order central differences, $m=2$ for a fourth-order scheme, and so on; a wide-stencil high-order or compact scheme needs more. A figure such as ``five points'' is the kind of number that results from the stencil width of a high-order scheme, plus a margin, but I cannot tell if it is the case in a given code. The rest of the overlap is not wasted: it is where both grids give an estimate of the same field, so the difference between them is a direct indicator of the discretisation error.
+
+\textbf{Consequences.} (i) The overlap must be \emph{thicker} than the fringe: for a fringe of $k$ layers on each side the overlap must be at least about $2k$ cells wide, otherwise the fringe of one grid lands on the fringe of the other. (ii) For output, the region where both grids hold values is shown from one of them, chosen by a rule (finer cell wins, or priority).
+
+\textbf{What to remember.} Computed in the interior, interpolated in the fringe layer whose width equals the stencil's reach.
+\end{qa}
+
+\begin{qa}[20241002\#17]{In an overset simulation, why can an incorrect overlap of the grids produce NaN (not-a-number) values in the solution field?}\label{ch38:note-20241002-17}
+\textbf{Caveat.} Which of the causes below applies depends on the solver, which I do not know; they are the usual failure mechanisms.
+
+\textbf{Mechanisms.}
+\begin{enumerate}
+\item \textbf{Orphan points.} A fringe point that finds \emph{no} donor cell (it is outside the other grid, because the overlap is too thin or the grids do not cover each other) has no value to interpolate. Many codes leave such a point with an uninitialised value, or compute a weight from a cell that does not contain it. An uninitialised value can be any number, possibly a NaN.
+\item \textbf{Degenerate donor cells and division by zero.} The interpolation weights come from solving for the local coordinates of the point in the donor cell; for a cell of zero or negative volume (a bad cell, an inverted cell near a collapsed edge) the determinant is $0$, and $0/0$ produces NaN.
+\item \textbf{Donors that are themselves blanked or fringe.} If the donor cell contains blanked points or points whose own values come from the first grid, the value used is stale or garbage, and a chain of such dependencies can form a loop.
+\item \textbf{Extrapolation instead of interpolation.} If a point lies outside the donor cell, the weights are outside $[0,1]$. E.g.\ with $w=-3$ in $\phi_P=(1-w)\phi_j+w\phi_{j+1}=4\phi_j-3\phi_{j+1}$ the fringe value overshoots the donor values and the sum of absolute weights is $7$. If this happens in each step the error can grow by up to this factor per step (a mechanism of instability); after $365$ steps of factor $7$ the value $7^{365}\approx3\times10^{308}$ exceeds the largest double-precision number ($1.8\times10^{308}$), and the next steps give \texttt{inf}, then NaN in operations such as $\infty-\infty$.
+\end{enumerate}
+
+\textbf{Why one bad point ruins the field.} NaN is contagious: any arithmetic with a NaN gives NaN. A NaN at one point enters the stencils of its neighbours at the next step and spreads by $m$ points per step, so a field of $n$ points across is entirely NaN after about $n/m$ steps. In a fluid, one can think of it as a contaminant of infinite diffusivity.
+
+\textbf{Diagnosis.} (i) Output the point-role array (active, hole, fringe, orphan) and count orphans: it must be zero. (ii) Look at \emph{where} the first NaN appears (the step before the full field is lost): if it sits at a fringe point or next to the hole, the overlap is the cause; if it is a wall cell, the cause is another one. (iii) Check the minimum cell volume and the interpolation weights ($0\le w\le1$). (iv) Run one step with the interpolation only. (v) Reduce the time step to exclude an ordinary instability.
+
+\textbf{What to remember.} Every fringe point needs a valid donor with weights in $[0,1]$; a NaN spreads like a contaminant.
+\end{qa}
+
+\begin{qa}[20241226\#1]{How can one make sure that the grid points of overset meshes overlap (or nearly overlap) properly, and do overset grids need coincident points?}\label{ch38:note-20241226-1}
+\textbf{First, a clarification.} Overset grids do \emph{not} need coincident points: their points generally do not coincide, and this is why interpolation is used. What must overlap is the \emph{volumes}: every fringe point must lie inside a valid donor cell of the other grid, with a margin. Grids with points that coincide on the interface belong to a different method (abutting or patched grids with point-to-point matching, or a conformal interface); there no interpolation is needed.
+
+\textbf{Checklist for an adequate overlap (general).}
+\begin{enumerate}
+\item \textbf{Coverage.} The background grid must cover the outer boundary of the body grid completely, and the body grid must reach beyond the hole region of the background grid. Plot both and check by eye.
+\item \textbf{Overlap thickness.} Let $h$ be the larger cell size in the overlap. The overlap must contain the fringe layers of \emph{both} grids plus the donor stencil on each side. A rule of thumb for second-order schemes: at least $4$--$6$ cells (for instance with $h=0.01$ m, an overlap of $0.04$--$0.06$ m).
+\item \textbf{Comparable cell sizes.} The cell sizes of the two grids in the overlap should be of the same order (a ratio near $1$, certainly below about $2$): a fine fringe interpolated from coarse donors wastes accuracy and a coarse fringe interpolated from fine donors loses the information that was resolved (the interpolation error is $\propto h_\mathrm{donor}^2|\phi''|/8$).
+\item \textbf{Smooth gradation.} The body grid should grow smoothly to the size of the background grid at its outer boundary, so that the transition happens in a region where the flow is smooth (not in a shear layer or shock).
+\item \textbf{Quality of the cells at the outer boundary of the body grid.} Inverted or highly skewed cells give bad interpolation weights, so check them.
+\item \textbf{Test.} Run the hole cutting and donor search and count orphans (zero is required), check that the interpolation weights lie in $[0,1]$, then run a trivial test: a uniform flow (should stay uniform to round-off), then a convected smooth profile across the overlap (the error should converge at the expected rate when both grids are refined).
+\end{enumerate}
+
+\textbf{Numerical example.} A background grid has $h=0.02$ m. A second-order scheme needs $1$ fringe layer on each side and a donor stencil of $1$ cell; an overlap of $4h=0.08$ m is then comfortable. With $w$ in $[0,1]$, a smooth wave of wavelength $\lambda=20h=0.4$ m ($kh=0.31$) gives an interpolation error of $(kh)^2/8=1.2\%$ of its amplitude per interpolation, a number that is reduced by a factor $4$ when $h$ is halved.
+
+\textbf{What to remember.} Overlap of volume, not coincidence of points: thick enough, similar cell sizes, zero orphans.
+\end{qa}
+
+\begin{qa}[PS\#B1]{What is a branch cut in complex analysis? Explain with $\sqrt z$, $\log z$ and $\sqrt{z^2-1}$, including the values on the two sides of the cut.}\label{ch38:ps-b1}
+\textbf{Idea.} Some functions of a complex variable cannot be given a single value at each $z$ in a way that is continuous everywhere. $\sqrt z$ is the standard case: write $z=r\mathrm e^{\mathrm i\theta}$, then $\sqrt z=\sqrt r\,\mathrm e^{\mathrm i\theta/2}$, but $\theta$ and $\theta+2\pi$ describe the same point and give $\pm\sqrt z$. After one turn around $z=0$ the value has changed sign; $z=0$ is a \glossa{\emph{branch point}}{A branch point is a point such that, if you walk once around it on a small closed loop and follow the value of the function continuously, you do not come back to the number you started with. For $\sqrt z$ at $z=0$ the starting value $\sqrt r$ becomes $-\sqrt r$ after one lap. A fluid picture is a point vortex: going once around it changes the velocity potential by the circulation $\Gamma$, so the potential is multivalued, and the vortex centre is its branch point.}. A \emph{branch cut} is a curve in the plane, running from a branch point to another branch point (or to infinity), that we agree not to cross; on the plane with the cut removed one value is defined continuously. The cut is a convention, the branch point is not.
+
+\textbf{Principal branches.} $\sqrt z$ and $\log z=\ln r+\mathrm i\theta$ with $-\pi<\theta\le\pi$ have the cut along the negative real axis. Approaching the point $-1$ from above and below: $\sqrt{-1+\mathrm i0}=+\mathrm i$, $\sqrt{-1-\mathrm i0}=-\mathrm i$ (a jump of $2\mathrm i$), and $\log(-1\pm\mathrm i0)=\pm\mathrm i\pi$ (a jump of $2\pi\mathrm i$). Away from the cut the functions are analytic.
+
+\textbf{Two branch points.} $f(z)=\sqrt{z^2-1}$ has branch points $\pm1$. Defined as $\sqrt{z-1}\sqrt{z+1}$ with principal roots, the jumps on $(-\infty,-1)$ of the two factors cancel (computed: $f(-2\pm\mathrm i0)=-\sqrt3$ on both sides), so only a cut on $[-1,1]$ survives: $f(0\pm\mathrm i0)=\pm\mathrm i$. This choice has $f(z)\sim z$ at large $|z|$. One could instead run one cut from $-1$ to $-\infty$ and one from $+1$ to $+\infty$: that gives a different single-valued function, analytic on the open segment $(-1,1)$ and in both half planes, which equals $\pm\mathrm i\sqrt{1-z^2}$ there.
+
+\textbf{Why it appears in fluids.} Solving a dispersion relation for the wavenumber, e.g.\ $\gamma k^2+\mathrm iUk-(\mu+\mathrm i\omega)=0$ for the linear Ginzburg--Landau model ($\gamma$, $U$, $\mu$ are constants, $\omega$ is the frequency and $k$ the wavenumber), gives $k_\pm(\omega)=\frac{\mathrm i}{2\gamma}\big[-U\pm\sqrt{U^2-4\gamma\mu-4\mathrm i\gamma\omega}\big]$: a square root with a branch point at $\omega_0=\mathrm i(\mu-U^2/4\gamma)$, exactly the absolute frequency of the saddle point of $\omega(k)$. Saddle points of $\omega(k)$ are branch points of $k(\omega)$.
+
+\textbf{What to remember.} Branch point: going round it changes the value. Branch cut: a chosen curve that prevents going round it. \textbf{Common mistake:} thinking the cut is a property of the function; only the branch point is, the position of the cut is a choice (with consequences for which branch is selected).
+\end{qa}
+
+\begin{qa}[PS\#B2]{Why is a branch cut called a ``branch cut''? What are the ``branches'' of a multivalued function such as $\sqrt z$ or $\log z$, and what is being cut?}\label{ch38:ps-b2}
+\textbf{Branches.} A multivalued function such as $\sqrt z$ is a collection of ordinary single-valued functions, each a ``branch'', one for each choice of the root: $\sqrt z$ has two branches $\pm\sqrt z$, $z^{1/3}$ has three, $\log z$ has infinitely many, $\ln r+\mathrm i(\theta+2\pi n)$ for $n\in\mathbb Z$. The word is a tree picture: they spring from a common trunk (the branch point) and each is a separate smooth limb.
+
+\textbf{Cutting.} To separate the limbs one has to cut the plane. The construction (Riemann) works like this for $\sqrt z$: take two copies (sheets) of the plane, cut each along the negative real axis, and glue the upper lip of the cut of sheet $1$ to the lower lip of sheet $2$, and the upper lip of sheet $2$ to the lower lip of sheet $1$. On this two-sheeted \emph{Riemann surface} $\sqrt z$ is single-valued and continuous, walking round $z=0$ once takes you from sheet $1$ to sheet $2$ (where the sign is opposite) and a second turn brings you back. The ``branch cut'' is the seam, which is made on the plane for the practical purpose of keeping only one sheet at a time.
+
+\textbf{Fluid picture.} The surface of $\log z$ is a helicoid, a spiral ramp as in a multi-storey car park: driving round the central pillar (the branch point) once lifts you by $2\pi\mathrm i$ to the next level. The top view of the car park is the $z$-plane, the level is the branch. Cutting the ramp along a radial line and stacking the levels is the cut.
+
+\textbf{What to remember.} Branches are the single-valued pieces of a multivalued function; the cut is where they are separated, in the plane or the seam on the Riemann surface.
+\end{qa}
+
+\begin{qa}[PS\#B3]{Why do we need branch cuts in complex analysis and in applications? Show what goes wrong in a contour integral or a stability calculation if a multivalued function is used without one.}\label{ch38:ps-b3}
+\textbf{The basic requirement.} Cauchy's theorem, residues, power series and numerical evaluation all need a function that is single-valued and analytic on the domain. A multivalued function is neither on a domain that contains a loop around a branch point. The cut removes those loops: on the cut plane the function is single-valued and continuous, and the tools apply. Continuity and single-valuedness are thus properties of the function \emph{on the cut domain}.
+
+\textbf{What goes wrong without it.} Following $\sqrt z$ continuously once around the unit circle $z=\mathrm e^{\mathrm i\theta}$, $\theta:0\to2\pi$, one starts at $+1$ and ends at $-1$. The integral $\oint\sqrt z\,\mathrm dz$ along the circle is then not even defined as one number (the integrand is not the same function at the beginning and at the end). Software that uses the principal branch hides this and returns a function with a jump on the negative real axis, which an integral crossing the axis would see as a discontinuity (see the figure in the next question).
+
+\textbf{Physical use.} (i) The physical branch must be chosen: for outgoing waves $\mathrm e^{\mathrm i kx}$ with $k=\sqrt{\omega^2/c^2-\kappa^2}$ one needs $\mathrm{Im}\,k\ge0$ so that the wave decays for $x\to\infty$; the cut is placed so that this holds. (ii) In the Briggs--Bers analysis the spatial branches $k_\pm(\omega)$ are the two roots of a square-root expression, and deforming the Laplace contour moves $\omega$ around the branch point; the cut position decides which root is which. (iii) For numerical codes: \texttt{sqrt} and \texttt{log} use the cut on the negative real axis, so e.g.\ $\sqrt{-1+0\mathrm i}=\mathrm i$ and $\sqrt{-1-0\mathrm i}=-\mathrm i$ for signed zeros, a frequent source of bugs.
+
+\textbf{What to remember.} We need cuts to have a function to integrate, differentiate and evaluate; the price is a discontinuity on the cut which must be placed where it is harmless.
+\end{qa}
+
+\begin{qa}[PS\#B4]{How does a multivalued complex function become continuous when a branch cut is introduced? The function still jumps across the cut: in what sense is it continuous?}\label{ch38:ps-b4}
+\textbf{Honest statement.} The cut does not remove the jump, it moves the jump onto a curve that is excluded from the domain. On the cut plane $\mathbb C\setminus\text{cut}$ the principal $\sqrt z$ is continuous at every point, and analytic: the argument $\theta\in(-\pi,\pi)$ varies continuously from point to point. On the cut itself the function has two different one-sided limits; on the upper lip $\sqrt{-r+\mathrm i0}=\mathrm i\sqrt r$, on the lower lip $-\mathrm i\sqrt r$. One can define the value on the cut to be one of them, and the function is then continuous from one side only.
+
+\textbf{What happens along a loop.} The figure follows $z=\mathrm e^{\mathrm i\theta}$ round the unit circle, from $\theta=-\pi$ to $3\pi$ (one and a half turns). The \emph{continued} function ($\mathrm{Im}\sqrt z=\sin(\theta/2)$, black) is smooth but not periodic: after $2\pi$ it has changed sign. The \emph{principal} branch (red dashed, $-\pi<\theta\le\pi$) is a smooth piece of the same curve repeated; it jumps from $+1$ to $-1$ each time the circle crosses the cut at $\theta=\pm\pi$ (dotted lines). The same picture for $\mathrm{Im}\log z$ on the right: a ramp for the continued function, a sawtooth with jumps of $2\pi$ for the principal logarithm.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{ch38_ps_branch}
+\caption{Left: $\mathrm{Im}\sqrt z$ on the unit circle $z=\mathrm e^{\mathrm i\theta}$, $-\pi\le\theta\le3\pi$. Black solid: the continued function; red dashed: the principal branch. Right: $\mathrm{Im}\log z$ in units of $\pi$. Blue dotted lines: crossings of the negative real axis (the cut). Read: the two curves agree until the first crossing and differ afterwards by the sign (left) or by $2\pi$ (right).}\label{ch38:ps-fig-branch}
+\end{figure}
+
+\textbf{Take-away.} Continuity holds on the cut domain; crossing the cut means switching to another branch. \textbf{Common mistake:} computing a contour integral with the principal branch along a path that crosses the cut, with a spurious jump in the integrand.
+\end{qa}
+
+\begin{qa}[PS\#B5]{How does a multivalued complex function become single-valued when a branch cut is introduced? Explain with the winding of the argument and the monodromy theorem.}\label{ch38:ps-b5}
+\textbf{Mechanism.} The value of $\sqrt z$ at a point depends on the \emph{path} by which one arrived there from a starting point, because analytic continuation along a loop around $0$ turns $\sqrt z$ into $-\sqrt z$. In the plane cut from $0$ to $\infty$ every closed loop has winding number $0$ around $0$ (a loop cannot go round the origin without crossing the cut). The change of $\arg z$ along any closed loop is therefore $2\pi\cdot0=0$, and the function $\sqrt z=\sqrt r\mathrm e^{\mathrm i\arg z/2}$ returns to its starting value. This is the content of the \emph{monodromy theorem}: if a function can be continued analytically along every path in a simply connected domain, the result is independent of the path. The slit plane is simply connected; the punctured plane $\mathbb C\setminus\{0\}$ is not.
+
+\textbf{With two branch points.} $\sqrt{z^2-1}$ has branch points at $\pm1$. A loop around both changes $\arg(z-1)$ and $\arg(z+1)$ by $2\pi$ each, so the product $\sqrt{z-1}\sqrt{z+1}$ changes by $\mathrm e^{\mathrm i\pi}\mathrm e^{\mathrm i\pi}=+1$: it is single-valued outside the segment $[-1,1]$, and the finite cut connecting the two branch points is enough. A function with an odd number of square-root branch points must have a cut running to infinity (infinity is a branch point too).
+
+\textbf{Numbers.} Following $\sqrt z$ once round the unit circle from $z=1$ with continuous argument: $\arg$ increases by $2\pi$, $\sqrt z$ ends at $\mathrm e^{\mathrm i\pi}=-1$. Once round both $\pm1$ at radius $2$: $\sqrt{z^2-1}$ ends at the value it started with (each argument increases by $2\pi$, the sum by $4\pi$, factor $\mathrm e^{\mathrm i\cdot4\pi/2}=1$).
+
+\textbf{What to remember.} The cut makes the domain simply connected relative to the branch points, so no loop can detect the multivaluedness. \textbf{Caveat:} on a different Riemann sheet the function is another single-valued function; ``single-valued'' is relative to a chosen branch.
+\end{qa}
+
+\begin{qa}[PS\#B6]{How is a branch cut introduced in practice: how do we find the branch points, where do we put the cut, how do we pin down the branch, and how is the cut rotated in a numerical code?}\label{ch38:ps-b6}
+\begin{enumerate}
+\item \emph{Find the branch points.} They are the points around which the function does not return to its value: zeros of the argument of a root ($z=\pm1$ for $\sqrt{z^2-1}$, $k$ where a dispersion discriminant vanishes), $z=0$ of a logarithm, and possibly $z=\infty$ (look at the behaviour of $f(1/w)$ at $w=0$).
+\item \emph{Choose the cut.} Any curve joining the branch points in pairs (or to infinity) makes the function single-valued. Choose it for convenience: away from the path of an integral, or so that a physical requirement holds on the real axis. For $\sqrt{z^2-1}$ the segment $[-1,1]$ leaves the function analytic everywhere else; two rays to infinity would put the cut through the real axis where a Fourier integral runs, which is usually worse.
+\item \emph{Fix the branch.} State a value at one point (``$\sqrt z>0$ on the positive axis'', ``$\sqrt{z^2-1}\sim z$ at infinity'', ``$\mathrm{Im}\,k>0$ in the upper half $\omega$-plane for the downstream branch'').
+\item \emph{Implement.} The principal square root has its cut on the negative real axis. To put the cut along the ray $\arg z=\theta_c$ rotate the argument so that the ray lands on the negative real axis and undo the rotation afterwards: $f(z)=\mathrm e^{\mathrm i(\theta_c+\pi)/2}\sqrt{\mathrm e^{-\mathrm i(\theta_c+\pi)}z}$ (then $f^2=z$). Check, for the cut along the negative imaginary axis ($\theta_c=-\pi/2$): $g(z)=\mathrm e^{\mathrm i\pi/4}\sqrt{-\mathrm iz}$ gives $g(1)=1$, $g(\mathrm i)=\mathrm e^{\mathrm i\pi/4}$, $g(-\mathrm i+0)=\mathrm e^{-\mathrm i\pi/4}$ and $g(-\mathrm i-0)=-\mathrm e^{-\mathrm i\pi/4}$ (jump across the negative imaginary axis, none elsewhere; computed).
+\end{enumerate}
+For $\sqrt{(z-a)(z-b)}$ with a cut $[a,b]$, write $\sqrt{z-a}\sqrt{z-b}$ with principal roots, as above.
+
+\textbf{What to remember.} Branch points are properties of the function, cuts are choices; fix a branch by one value; in code, rotate the argument of the principal root to move the cut.
+\end{qa}
+
+\begin{qa}[PS\#A1]{Give an example of a complex function $f(z)$, $z=x+\mathrm iy$, that is not analytic (not complex differentiable), and show clearly why it fails. Relate it to potential flow.}\label{ch38:ps-a1}
+\textbf{Example.} $f(z)=\bar z=x-\mathrm iy$. Complex differentiability at $z_0$ requires that the limit $\lim_{h\to0}[f(z_0+h)-f(z_0)]/h$ exist and be \emph{the same for every way} $h\to0$ in the plane. For $f=\bar z$ the quotient is $\bar h/h$. Along the real axis, $h=t$ real: $\bar h/h=1$. Along the imaginary axis, $h=\mathrm it$: $\bar h/h=-\mathrm it/\mathrm it=-1$. The two limits differ, so $\bar z$ is nowhere differentiable. In terms of $f=u+\mathrm iv$ with $u=x$, $v=-y$ the \glossa{Cauchy--Riemann equations}{These are the two real conditions $u_x=v_y$ and $u_y=-v_x$ on $f=u+\mathrm iv$ (subscripts are partial derivatives) that are equivalent to ``the difference quotient has the same limit from every direction''. Take the limit along $x$: $f'=u_x+\mathrm iv_x$. Along $y$: $f'=v_y-\mathrm iu_y$. For one number $f'$ both must agree, which gives the two equations. Example: $f=z^2=x^2-y^2+2\mathrm ixy$ satisfies them ($2x=2x$, $-2y=-2y$). In fluid terms they say that the flow is incompressible and irrotational.} $u_x=v_y$, $u_y=-v_x$ read $1=-1$: false everywhere. Other examples: $\mathrm{Re}\,z=x$ (limits $1$ and $0$), and $|z|^2=x^2+y^2$ (satisfies the equations only at $z=0$, hence differentiable only at that one point, nowhere analytic).
+
+\textbf{The fluid-mechanics reading.} For a planar flow $(u,v)$ the complex function $F=u-\mathrm iv$ is analytic exactly when $u_x=-v_y$ (incompressible) and $u_y=v_x$ (irrotational), because the Cauchy--Riemann equations for $P=u$, $Q=-v$ are those two conditions; then $F=\mathrm dW/\mathrm dz$ with a complex potential $W$. Solid-body rotation $u=-\Omega y$, $v=\Omega x$ gives $F=-\mathrm i\Omega\bar z$: non-analytic because it has vorticity $2\Omega$. Non-analyticity of $F$ is the signature of vorticity or of compressibility.
+
+\textbf{What to remember.} Analytic $=$ differentiable with the same limit in every direction; $\bar z$ fails because it reflects the plane. \textbf{Common mistake:} assuming that real-differentiable ($C^\infty$) implies complex differentiable.
+\end{qa}
+
+\begin{qa}[PS\#A2]{Give a non-analytic complex function and show how to make it analytic: how do we complete a real function into an analytic one, and when is that impossible?}\label{ch38:ps-a2}
+\textbf{Method 1: add the harmonic conjugate.} The function $f=u(x,y)$ (real) is not analytic. If $u$ is harmonic ($u_{xx}+u_{yy}=0$), choose $v$ with $v_y=u_x$, $v_x=-u_y$ (Cauchy--Riemann); then $f=u+\mathrm iv$ is analytic. Examples: $u=x$: $v=y$, $f=z$. $u=x^2-y^2$: $v=2xy$, $f=z^2$. $u=\mathrm e^x\cos y$: $v_y=\mathrm e^x\cos y\Rightarrow v=\mathrm e^x\sin y+c(x)$, and $v_x=\mathrm e^x\sin y+c'=-u_y=\mathrm e^x\sin y$, so $c'=0$ and $f=\mathrm e^z$. In fluid mechanics: the velocity potential $\phi$ is the real part, the stream function $\psi$ the conjugate, $W=\phi+\mathrm i\psi$; uniform flow $\phi=U_0x$ gives $W=U_0z$. It is impossible if $u$ is not harmonic: $u=x^2+y^2$ has $\nabla^2u=4\neq0$, so no $v$ exists (and $|z|^2$ is not analytic anywhere).
+
+\textbf{Method 2: remove $\bar z$ on a curve.} $f=|z|^2=z\bar z$ is not analytic. On the circle $|z|=R$, $\bar z=R^2/z$, so $f=R^2$ there. More generally a function of $x,y$ that is only needed on a line or circle can be replaced on it by an analytic expression ($\bar z\to R^2/z$), the idea behind the circle theorem for a cylinder in potential flow.
+
+\textbf{Method 3: complexify a real-analytic function.} A real function given by a convergent power series, such as $1/(1+x^2)$, extends to $1/(1+z^2)$, analytic except at the poles $z=\pm\mathrm i$ (these limit the radius of convergence of its Taylor series at $0$ to $1$). This is analytic continuation from the real line.
+
+\textbf{What to remember.} A real harmonic function has a harmonic conjugate (locally); a non-harmonic function does not. The completion is unique up to an additive constant.
+\end{qa}
+
+\begin{qa}[PS\#A3]{In the definition of complex differentiability, $f'(z_0)=\lim_{z\to z_0}[f(z)-f(z_0)]/(z-z_0)$, why is the point $z=z_0$ itself excluded (taking $z_0=0$ as the example), and what is the difference between this and a function that is simply not defined at $z_0$?}\label{ch38:ps-a3}
+There are two different issues.
+
+\textbf{(1) Excluding $z=z_0$ from the difference quotient.} At $z=z_0$ the quotient is $0/0$ and has no value. A limit $z\to z_0$ concerns the values at points \emph{near but different from} $z_0$; the value at $z_0$ is irrelevant to the limit, as for real derivatives. What makes the complex case strict is the number of ways of approaching: in $\mathbb R$ there are two directions, in $\mathbb C$ a whole circle of directions (plus spirals), and the limit must be the same along all of them. That is equivalent to the two Cauchy--Riemann equations, and forces strong consequences (infinite differentiability, rigidity).
+
+\textbf{(2) A function undefined at $z_0$.} For $f=1/z$ at $z_0=0$ the quotient would need $f(0)$, which does not exist; $f$ is analytic on the punctured plane $\mathbb C\setminus\{0\}$ and has a pole at $0$. For $f=\sin z/z$ the value at $0$ is missing but the limit is $1$ (at $z=0.1$ it is $0.99833$): a \emph{removable singularity}; define $f(0)=1$ and $f$ becomes entire. Hence ``$f$ analytic on $\{z\neq0\}$'' can mean three things at $z=0$: removable (e.g.\ $\sin z/z$), pole ($1/z$), essential ($\mathrm e^{1/z}$, wildly varying near $0$). The Riemann theorem says that a function bounded near an isolated singularity has a removable one.
+
+\textbf{What to remember.} The excluded point is excluded only from the quotient because $0/0$ is meaningless; whether the function itself has a value at $z_0$ is a separate question of removable singularity.
+\end{qa}
+
+\begin{qa}[PS\#A4]{How can one show that a function that is complex differentiable at every point of an open set (holomorphic) is automatically infinitely complex differentiable? Show the argument with Cauchy's integral formula and verify it numerically.}\label{ch38:ps-a4}
+\textbf{Step 1 (Cauchy--Goursat).} If $f$ is holomorphic in a disc and on its boundary circle $C$, then $\oint_Cf\,\mathrm dz=0$ (the Cauchy--Riemann equations make the integrand a closed differential form; Goursat proved this without assuming that $f'$ is continuous).
+
+\textbf{Step 2 (Cauchy's integral formula).} For $z$ inside $C$, apply step 1 to $f(\zeta)/(\zeta-z)$ with a small circle cut out around $\zeta=z$:
+\[f(z)=\frac1{2\pi\mathrm i}\oint_C\frac{f(\zeta)}{\zeta-z}\,\mathrm d\zeta.\]
+The value inside is determined by the values on the boundary.
+
+\textbf{Step 3 (differentiate under the integral).} The integrand depends on $z$ only through $1/(\zeta-z)$, which is infinitely differentiable in $z$ as long as $z$ stays away from $C$; $\partial_z(\zeta-z)^{-1}=(\zeta-z)^{-2}$, etc., so derivatives of every order exist and
+\[f^{(n)}(z)=\frac{n!}{2\pi\mathrm i}\oint_C\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,\mathrm d\zeta.\]
+Each derivative is again complex differentiable, so the process continues for ever. The estimate $|f^{(n)}(z)|\le n!\,M/r^n$ ($|f|\le M$ on a circle of radius $r$) controls the growth of derivatives and gives the convergence of the Taylor series.
+
+\textbf{Numerical check.} $f=\mathrm e^z$, $z_0=0.3+0.2\mathrm i$, circle of radius $1$ around $z_0$, $64$ equispaced points: the formula gives $f^{(n)}(z_0)=1.32295+0.26818\mathrm i$ for $n=0,\dots,4$ (all equal $\mathrm e^{z_0}$, agreement better than $10^{-13}$).
+
+\textbf{Contrast with real calculus.} A real function once differentiable need not be twice differentiable ($x^2\sin(1/x)$-type examples); complex differentiability in a neighbourhood is far stronger because it constrains $f$ in all directions at once. \textbf{What to remember.} Holomorphic $\Rightarrow$ Cauchy formula $\Rightarrow$ all derivatives $\Rightarrow$ Taylor series (analytic).
+\end{qa}
+
+\begin{qa}[PS\#A5]{In the stability analysis of a flow the dispersion relation $\omega(k)$ is computed for real wavenumbers $k$ (temporal theory). Why are we allowed to continue $\omega(k)$ to complex $k$ by analytic continuation, and where does this continuation fail?}\label{ch38:ps-a5}
+\textbf{Why it is allowed.} The dispersion relation is the condition $D(k,\omega)=0$, where $D$ is analytic in $k$ and $\omega$: it is a polynomial for simple models, and for a flow it comes from an eigenvalue problem (Rayleigh, Orr--Sommerfeld) in which $k$ enters as a parameter through $\partial_x\to\mathrm ik$ polynomially. By the implicit function theorem, wherever $\partial D/\partial\omega\neq0$ the root $\omega(k)$ is an analytic function of $k$. A function analytic near the real axis and known on it is determined uniquely at complex $k$ (identity theorem, see the question on why continuation works), so the values at complex $k$ are not a new assumption, just the solution of the same equations at complex $k$.
+
+\textbf{Why we want it.} The impulse response is $G(x,t)\propto\int\mathrm e^{\mathrm i[kx-\omega(k)t]}\mathrm dk$ over real $k$, and it is evaluated by deforming the path into the complex plane (Cauchy's theorem requires analyticity). Complex $k$ also has physical meaning: $\mathrm e^{\mathrm ikx}$ with $k=k_r+\mathrm ik_i$ is a wave with spatial growth $-k_i$.
+
+\textbf{Example.} Linear Ginzburg--Landau model, $\omega(k)=Uk+\mathrm i(\mu-\gamma k^2)$, a polynomial hence entire: continuation is trivial; at $k=-\mathrm iU/2\gamma$ it gives $\omega=\mathrm i(\mu-U^2/4\gamma)$.
+
+\textbf{Where it fails.} (i) At branch points of $\omega(k)$ ($\partial D/\partial\omega=0$, two roots $\omega$ collide); the continuation then depends on the path. (ii) For a shear-flow eigenproblem with a critical layer ($U(y)=c$) the integration contour in $y$ has to be deformed as $k$ moves into the complex plane (Lin's rule) to keep the continuation analytic. (iii) The continuation exists only if the base flow is analytic enough: a profile with a corner is not.
+
+\textbf{What to remember.} Complex $k$ is not an extension of the physics; it is the same analytic function evaluated elsewhere, needed to evaluate integrals by deformation.
+\end{qa}
+
+\begin{qa}[PS\#A6]{Does analytic continuation apply only to holomorphic (analytic) functions? What happens for a function that is smooth but not analytic, and where else is continuation used?}\label{ch38:ps-a6}
+\textbf{Yes, essentially.} Unique continuation relies on the function being determined by its Taylor series. For a function that is $C^\infty$ but not analytic there is no unique continuation, and often none at all.
+
+\textbf{Counterexample.} $f(x)=\mathrm e^{-1/x^2}$ ($f(0)=0$) is $C^\infty$ on $\mathbb R$ and all its derivatives vanish at $0$, so its Taylor series is $0$ while $f(x)>0$ for $x\neq0$. Adding to $f$ any smooth function that vanishes to infinite order at $0$ changes the function but not its Taylor series, so the series cannot determine the function and $f$ is not analytic at $0$. In the complex plane $\mathrm e^{-1/z^2}$ has an essential singularity at $0$ (along the imaginary axis $z=\mathrm it$ it is $\mathrm e^{+1/t^2}\to\infty$).
+
+\textbf{Where it does apply.} (i) Real-analytic functions of one or several real variables (e.g.\ harmonic functions, solutions of linear elliptic equations with analytic coefficients such as the Laplace equation, potential flow). (ii) Meromorphic functions (analytic except at poles). (iii) Continuation in a \emph{parameter}: the Gamma function $\Gamma(s)$ defined by an integral for $\mathrm{Re}\,s>0$ continues to $s\neq0,-1,-2,\dots$; the Riemann zeta function; the dispersion relation in $k$. (iv) Solutions of linear ODEs with analytic coefficients can be continued along paths avoiding the singular points (Frobenius). \textbf{Fluid note:} the unique continuation of a harmonic potential from a small region is possible in principle but extremely ill-posed numerically (see the rigidity question).
+
+\textbf{What to remember.} Analyticity is the property that makes continuation unique; mere smoothness does not.
+\end{qa}
+
+\begin{qa}[PS\#A7]{Why does analytic continuation work? Why can the values of an analytic function on a small set determine it everywhere, and how does one actually continue a function beyond the disc of convergence of its Taylor series?}\label{ch38:ps-a7}
+\textbf{Taylor series and the disc of convergence.} A holomorphic function equals its Taylor series about $z_0$ inside the largest disc that does not contain a singularity of $f$; the radius is the distance to the nearest singularity. The geometric series $1/(1-z)=\sum z^n$ has radius $1$ because of the pole at $z=1$, although the function is perfectly nice at $z=-1.2$.
+
+\textbf{Continuation by overlapping discs.} Inside the disc the function is known, so it can be re-expanded about a new centre $z_1$: Taylor coefficients at $z_1$ are given by derivatives of $f$ at $z_1$. The new disc has radius equal to the distance from $z_1$ to the nearest singularity and may reach beyond the old one. The chain of discs extends the function along any path avoiding the singularities.
+
+\textbf{Numbers.} $f=1/(1-z)$ at $z=-1.2$: the series about $0$ diverges (the partial sum of $200$ terms is $-3\times10^{15}$). Re-expand about $z_1=-0.5$ (radius $1.5$): $f=\sum(z-z_1)^n/(1-z_1)^{n+1}$, and $|{-1.2}-z_1|=0.7<1.5$, so the sum converges to $0.454545=1/2.2$, the exact value.
+
+\textbf{Uniqueness (the identity theorem).} If two analytic functions on a connected domain agree on a set that has an accumulation point inside the domain (a segment, a small disc, a sequence $1/n\to0$), then they agree everywhere: the difference has all derivatives zero at the accumulation point, hence its Taylor series is zero in a disc, and the set where all derivatives vanish is both open and closed in a connected domain. Thus data on the real axis fix the function on the whole plane, which is why the continuation is unambiguous (locally).
+
+\textbf{Limits.} Continuation depends on the path if the route goes round a branch point (see the questions on branch cuts), and stops at a natural boundary.
+
+\textbf{What to remember.} It works because analytic functions are locally their Taylor series and the series at one point determines the function on a connected domain.
+\end{qa}
+
+\begin{qa}[PS\#A8]{If analytic continuation extends a holomorphic function as far as possible, does it not follow that all holomorphic functions are entire (analytic on the whole complex plane)? Why not?}\label{ch38:ps-a8}
+No. Continuation extends the \emph{domain} of the function as far as possible; it cannot remove singularities that are really there. The maximal domain of a holomorphic function is its domain of existence, and for most functions it is not $\mathbb C$:
+\begin{itemize}
+\item \emph{Poles:} $1/(1-z)$ continues to $\mathbb C\setminus\{1\}$ and no further ($|f|\to\infty$ at $1$).
+\item \emph{Branch points:} $\sqrt z$ and $\log z$ continue to the plane minus a cut, but continuation around $0$ returns another branch; they live on a Riemann surface, not on $\mathbb C$.
+\item \emph{Natural boundaries:} $f(z)=\sum_{n\ge0}z^{2^n}$ converges for $|z|<1$ and the unit circle consists of singular points; it cannot be continued at all outside the disc.
+\end{itemize}
+\textbf{Entire functions} (such as $\mathrm e^z$, $\sin z$, polynomials) are the special case without finite singularities. They are rigid in their own way: Liouville's theorem says a bounded entire function is constant (so $\sin z$ is unbounded in the complex plane although bounded on the real axis), and the Taylor series converges everywhere.
+
+\textbf{Point of confusion.} ``Holomorphic on a domain $D$'' is a statement about $D$; continuation answers ``on which larger domain is it still holomorphic?''. Different functions, different answers. \textbf{What to remember.} Continuation is limited by singularities (poles, branch points, natural boundaries); entire functions are those that have none.
+\end{qa}
+
+\begin{qa}[PS\#A9]{In what ways are analytic functions extremely rigid? List the main theorems and show numerically that a function inside a circle is determined by its values on the circle.}\label{ch38:ps-a9}
+\begin{enumerate}
+\item \emph{Identity theorem:} the values on a segment, or on any set with an accumulation point, fix the function on the whole connected domain.
+\item \emph{Isolated zeros:} a non-constant analytic function has only isolated zeros; it cannot vanish on an interval (unlike real $C^\infty$ bump functions).
+\item \emph{Cauchy integral formula:} values inside a circle are given by values on it. Numerical check: $f=\mathrm e^z$ sampled at $64$ points of $|z|=1$; the formula gives $f(0.4-0.3\mathrm i)=1.425195-0.440864\mathrm i$, the exact value, with error below $10^{-15}$ (computed: $2\times10^{-16}$).
+\item \emph{Maximum modulus and mean-value properties:} $|f|$ has no interior maximum, $f(z_0)$ equals its average on any circle around $z_0$; hence the real and imaginary parts are harmonic (potential-flow velocity potentials and stream functions).
+\item \emph{Liouville:} a bounded entire function is constant; \emph{Cauchy estimates} bound all derivatives by $n!M/r^n$.
+\item \emph{Real part fixes imaginary part} up to a constant (harmonic conjugate); and a map $w=f(z)$ with $f'\neq0$ is conformal (angles preserved), which is why conformal maps solve potential flow.
+\item \emph{Open mapping theorem:} a non-constant analytic function maps open sets to open sets.
+\end{enumerate}
+\textbf{The cost.} Rigidity means that numerical continuation is ill-conditioned. A harmonic function $\mathrm e^{ny}\sin nx$ has size $\mathrm e^{n}$ at distance $1$ from the line $y=0$ where it has size $1$: a perturbation of $10^{-10}$ in the data at wavenumber $n=30$ becomes $10^{-10}\mathrm e^{30}=1.1\times10^3$ at distance $1$ (the Cauchy problem for the Laplace equation is ill-posed, Hadamard). Continuing data analytically beyond a few correlation lengths is hopeless in practice without strong regularisation.
+
+\textbf{What to remember.} A single analytic piece determines the function everywhere on a connected domain: great for theory, dangerous for noisy data.
+\end{qa}
+
+\begin{qa}[PS\#P47]{What is a symmetry actually? (In physics and mathematics, for an object, an equation or a flow.)}\label{ch38:ps-p47}
+\textbf{Short answer.} A symmetry of an object is a transformation that leaves it unchanged (``it looks the same afterwards''). The same idea applies to an equation: a transformation of the variables that maps every solution into a solution. The set of all such transformations, with composition, is a \glossa{\emph{group}}{A group is a set of operations that can be chained, undone and left unchanged. For a square: the four rotations by $0^\circ,90^\circ,180^\circ,270^\circ$ form a group, since two rotations in a row give another one, every rotation can be undone by another one, and $0^\circ$ does nothing. Knowing the group tells you everything about how the object can be moved onto itself, without looking at the picture. The same idea for flows: shifting along a pipe, or rotating about its axis, are operations that map the flow onto itself.}, and this group is the precise mathematical content of the word.
+
+\textbf{Intuition.} A square can be turned by $90^\circ$ and still looks the same; it cannot be turned by $45^\circ$. A circle can be turned by any angle: a continuous symmetry. Whatever you may do to an object and cannot detect by looking at it is a symmetry.
+
+\textbf{Definition, step by step.} (1) Let $T$ be a transformation (rotation, shift, reflection, rescaling, \dots) and $X$ the thing studied. $T$ is a symmetry of $X$ if $T(X)=X$. (2) If $T_1$ and $T_2$ are symmetries, so is $T_1\circ T_2$, and the inverse of a symmetry is a symmetry, and the identity is one: this closure is the group structure. Examples with counts: a square has $8$ symmetries ($4$ rotations, $4$ reflections: the group $D_4$); an equilateral triangle has $6$; a circle has a continuous infinity, the group $O(2)$. (3) For an \emph{equation} $\mathcal F[u]=0$ a symmetry is a transformation $u\to\tilde u$ with $\mathcal F[\tilde u]=0$ whenever $\mathcal F[u]=0$. For the Navier--Stokes equations: space and time translations, rotations and reflections, Galilean boosts and (with $\nu$ rescaled) dilations. (4) For a \emph{solution} (a particular flow) a symmetry is a transformation that maps that very solution into itself; for example, Poiseuille flow in a round pipe is invariant under rotations about the axis and translations along it, but not under other rotations.
+
+\textbf{Distinctions that matter.} Symmetry of the law versus symmetry of the state: the equation may have a symmetry that a solution does not (symmetry breaking, as in the cylinder wake above $\mathrm{Re}\approx47$). Exact versus statistical symmetry (homogeneous turbulence). Discrete (reflection) versus continuous (rotation by any angle): continuous symmetries produce conservation laws via Noether's theorem.
+
+\textbf{What to remember.} Symmetry $=$ invariance under a group of transformations. Common mistake: to equate a symmetric-looking flow picture with a symmetry of the equation, or to assume the equation's symmetry implies each solution has it.
+\end{qa}
+
+\begin{qa}[PS\#P48]{Why do symmetries arise in nature?}\label{ch38:ps-p48}
+\textbf{Short answer.} For three different reasons: (1) the laws are themselves symmetric, because space and time have no preferred position, direction or instant; (2) many systems settle in states of minimal energy or maximal entropy, which are often symmetric because the competing influences are the same in all directions; (3) in living and engineered systems symmetry is often selected because the function (moving forward, rolling, balancing) is the same on both sides. Nature also breaks symmetry spontaneously, which is equally important.
+
+\textbf{(1) Symmetric laws.} There is no experiment which, by itself, reveals where you are, which way you face, or what time it is: shifting the laboratory by a metre, turning it, or starting it later does not change the outcome. In mathematical form the equations are invariant under translations in space and time and under rotations. By Noether's theorem each continuous symmetry corresponds to a conservation law (time translation $\to$ energy, space translation $\to$ momentum, rotation $\to$ angular momentum). The symmetries of the laws are the origin of the conservation laws that fluid mechanics uses every day.
+
+\textbf{(2) Symmetric states from minimisation.} A liquid drop or a soap bubble minimises its surface (surface tension acts equally in all directions); among all shapes of a given volume $V$ the sphere has the smallest area, $(36\pi)^{1/3}V^{2/3}=4.84\,V^{2/3}$, while the cube of the same volume has $6V^{2/3}$, $24\%$ more. The sphere is symmetric because the problem (an isotropic surface energy) has no preferred direction. In the same way a laminar flow in a round pipe is axisymmetric because pipe and fluid are.
+
+\textbf{(3) Selection.} Animals that move forward have mirror (bilateral) symmetry about the direction of motion because the two sides face the same conditions; sessile or floating organisms are often radially symmetric. Such explanations are plausible and widely accepted but they are arguments about function, and the details differ among species.
+
+\textbf{Breaking.} A symmetric law does not force a symmetric state. Rayleigh--B\'enard convection heated from below: below a critical Rayleigh number the quiescent state has full horizontal symmetry; above it, rolls or cells appear and the continuous translation symmetry is reduced to a discrete one. The symmetric solution still exists but is unstable. Turbulence breaks every symmetry in each realisation and restores them in the statistics.
+
+\textbf{What to remember.} Symmetry in nature comes from symmetric laws, from symmetric minimisers and from selection; breaking of symmetry by instabilities creates structure. Common mistake: to believe that nature is always symmetric.
+\end{qa}
+
+\begin{qa}[PS\#P49]{Why do people prefer symmetry (in science and in the problems they choose to solve)?}\label{ch38:ps-p49}
+\textbf{Short answer.} In science the reasons are practical and rigorous: a symmetric problem has fewer unknowns, decouples into simpler parts, and yields conservation laws and exact solutions. In perception and aesthetics there is also a human preference for symmetric patterns, for reasons that are still debated.
+
+\textbf{Practical reasons in fluid mechanics.} (1) \emph{Dimension reduction.} A flow in a round pipe that is axisymmetric and steady depends on one coordinate, $u(r)$, instead of three plus time: Poiseuille flow follows from an ordinary differential equation, $u=U_{\max}(1-r^2/R^2)$. (2) \emph{Decoupling.} If the equations are invariant under translation in $x$, Fourier modes $\mathrm e^{\mathrm ikx}$ are eigenfunctions of the translation, so the linear problem separates into independent problems for each $k$; this is why linear stability of a parallel flow reduces to the Orr--Sommerfeld equation for each wavenumber. (3) \emph{Conservation laws} (Noether) and \emph{self-similarity} (scaling symmetry gives similarity solutions such as the Blasius boundary layer). (4) \emph{Fewer constants.} The symmetry of a material fixes the form of its constitutive law ($81$ components of the viscosity tensor reduce to $2$ constants for an isotropic fluid).
+
+\textbf{Scientific caution.} The preference for symmetric problems is a methodological choice: they are the ones we can solve. It biases the textbook (axisymmetric, steady, homogeneous cases), and real flows are often non-symmetric: a theory built on a symmetric idealisation should be tested for stability against symmetry-breaking perturbations.
+
+\textbf{Perception and aesthetics.} Human observers detect symmetry quickly, and psychological studies have reported preferences for symmetric patterns and faces. The size of the effect varies between studies and the explanations (efficient visual processing, signals of health) are debated; this is a statement about people, not a criterion for truth in physics.
+
+\textbf{What to remember.} Symmetry simplifies, so it is a tool before it is a taste. Common mistake: to assume that because a symmetric solution exists it is the one realised.
+\end{qa}
+
+\begin{qa}[PS\#P50]{Which kinds of symmetry are most useful (preferred) in the analysis of physical problems, and why?}\label{ch38:ps-p50}
+\textbf{Short answer.} The continuous symmetries of large groups: translation (homogeneity), rotation (isotropy) and scaling (self-similarity). They reduce the problem the most and give the strongest results (Fourier analysis, a few constants in tensors, conservation laws, power laws). Discrete symmetries (reflection, periodicity) are useful but weaker.
+
+\textbf{Examples, with the reductions counted.} (1) \emph{Isotropy and tensors.} A general linear relation between the stress tensor $\sigma_{ij}$ and the strain-rate tensor $e_{kl}$ needs a fourth-rank tensor $C_{ijkl}$ with $3^4=81$ components. Symmetry of the stress and of the strain rate lowers this to $36$; isotropy (no preferred direction in the fluid) forces $C_{ijkl}=\alpha\delta_{ij}\delta_{kl}+\beta(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})$, so \emph{two} constants, $\lambda$ and $\mu$, remain: the Newtonian viscous stress $\sigma_{ij}=\lambda e_{kk}\delta_{ij}+2\mu e_{ij}$. For the elastic solid with the lowest crystal symmetry the number is $21$; with isotropy $2$. (2) \emph{Homogeneity.} A statistically homogeneous turbulent field has correlations depending only on separation, so the correlation function becomes a function of three variables instead of six, and Fourier modes decouple in the linear terms. (3) \emph{Scaling.} Invariance under $\bm x\to\lambda\bm x$, $\bm u\to\lambda^h\bm u$ leads to power laws; together with locality it gives the $r^{2/3}$ and $k^{-5/3}$ laws. (4) \emph{Time translation} gives steady or stationary statistics, so one time average replaces a transient. (5) \emph{Reflection} forbids pseudo-scalar terms (for example a net helicity) in a constitutive law of a mirror-symmetric fluid.
+
+\textbf{Why the large continuous groups win.} Each parameter of a continuous group removes one coordinate or one unknown (a one-parameter symmetry reduces the dimension of the PDE by one, via Lie's reduction) and each gives a conservation law. A discrete group of order $n$ only reduces the domain to a fraction $1/n$ of itself, for instance the mirror-symmetric half of a channel: useful but not qualitatively simplifying.
+
+\textbf{What to remember.} Preferred symmetries: translation, rotation, scale, time; the larger the group, the larger the simplification. Common mistake: to apply a symmetry reduction without checking that the boundary conditions respect it.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#1]{Estimate the engine power a car needs to cruise at $100$\,km/h on a flat road and the fuel consumption per $100$\,km, using only the drag law, a rolling-resistance coefficient and typical values for a family car (a Fermi estimate).}\label{ch38:iq-1}
+\textbf{Idea.} At constant speed the engine only has to overcome the aerodynamic drag and the rolling resistance of the tyres; power is force times speed. The estimate is accurate to perhaps $\pm30\%$, which is the aim of a Fermi question: get the order of magnitude and the dominant term.
+
+\textbf{Drag.} $F_D=\tfrac12\rho C_DAv^2$, with air density $\rho=1.2$\,kg/m$^3$, drag coefficient $C_D\approx0.30$, frontal area $A\approx2.2$\,m$^2$ and speed $v=100/3.6=27.8$\,m/s. Power $P_D=F_Dv=\tfrac12\rho C_DAv^3=\tfrac12(1.2)(0.30)(2.2)(27.8)^3=8.5$\,kW (computed). It grows as $v^3$: at $50$\,km/h it is $1.1$\,kW, at $130$\,km/h $18.6$\,kW.
+
+\textbf{Rolling resistance.} $F_R=C_{rr}mg$ with $C_{rr}\approx0.012$ and mass $m=1500$\,kg, so $F_R=176$\,N and $P_R=F_Rv=4.9$\,kW. It is proportional to $v$.
+
+\textbf{Total at the wheels:} $13.4$\,kW ($\approx18$ horsepower), perhaps one tenth of the engine's maximum power.
+
+\textbf{Fuel.} A petrol engine converts about $25\%$ of the fuel energy into work at this load (my assumption), so the fuel power is $13.4/0.25=53.6$\,kW. In one hour ($100$\,km) this is $193$\,MJ; the energy content of petrol is about $34$\,MJ per litre, giving $5.7$\,L per $100$\,km, which agrees with the common figure of $5$ to $7$\,L/100\,km for such cars.
+
+\textbf{Which term dominates?} At $100$\,km/h drag is $8.5/13.4\approx63\%$ of the power. The two forces are equal where $\tfrac12\rho C_DAv^2=C_{rr}mg$, i.e.\ $v=\sqrt{2\times176/(1.2\times0.30\times2.2)}=21$\,m/s $\approx76$\,km/h (each about $176$\,N); below this speed rolling resistance is the larger force. Fuel use per km therefore rises sharply above motorway speeds ($\propto v^2$ for drag) and streamlining pays on long trips.
+
+\textbf{Remember.} $P=\tfrac12\rho C_DAv^3+C_{rr}mgv$; drag per km grows as $v^2$. \emph{Common mistake:} forgetting the engine efficiency (so underestimating the fuel by a factor of four), or using $v$ in km/h.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#2]{``Is there a molecule from Julius Caesar's last breath in the next breath you take?'' Estimate the number of molecules in the atmosphere and in one breath, and compute the expected number of Caesar's molecules in your breath.}\label{ch38:iq-2}
+\textbf{Idea.} After two thousand years the molecules have mixed throughout the atmosphere. Then each molecule of his breath is equally likely to be anywhere, and the expected overlap is (molecules in his breath) $\times$ (fraction of the atmosphere that your breath is). This is the Fermi style: three numbers and a multiplication.
+
+\textbf{Mass of the atmosphere.} Surface pressure is the weight of the air column per area: $P=Mg/(4\pi R^2)$, so $M=4\pi R^2P/g$ with $R=6.371\times10^6$\,m, $P=1.013\times10^5$\,Pa and $g=9.81$\,m/s$^2$: $M=5.27\times10^{18}$\,kg (computed; no need to know the density profile). With a mean molar mass of $0.029$\,kg/mol and Avogadro's number $6.022\times10^{23}$, the number of molecules is $N=M/0.029\times6.022\times10^{23}=1.09\times10^{44}$.
+
+\textbf{A breath.} A breath of $0.5$\,L at room conditions ($293$\,K, atmospheric pressure; using body temperature $310$\,K would change the result by only $6\%$): $n=PV/(RT)=101325\times5\times10^{-4}/(8.314\times293)=0.0208$\,mol, i.e.\ $1.25\times10^{22}$ molecules.
+
+\textbf{Expected overlap.} $\lambda=\dfrac{n_{\text{breath}}^{2}}{N}=\dfrac{(1.25\times10^{22})^2}{1.09\times10^{44}}=1.4$ (computed: $1.43$). The number of shared molecules is approximately \glossa{Poisson-distributed}{A Poisson distribution describes the count of rare, independent events when the average count is $\lambda$: the probability of exactly $k$ events is $\lambda^k\mathrm e^{-\lambda}/k!$. Here there are about $10^{22}$ molecules in Caesar's breath, each with a tiny, independent chance of landing in your breath, so the number that do is Poisson with mean $\lambda=1.4$. The chance of none is $\mathrm e^{-\lambda}$. It is the same law as the number of raindrops that fall on one paving stone in a minute, or of the number of rare turbulent bursts in a record.} (many molecules, each with a tiny probability), so $P(\ge1)=1-e^{-1.43}=0.76$.
+
+\textbf{Caveats.} The mixing is only partial (the troposphere mixes in weeks to months within a hemisphere and across the equator in about a year, the stratosphere more slowly); some molecules have been absorbed (oxygen by respiration and photosynthesis, nitrogen by fixation, CO$_2$ exchanged with the ocean), and the answer depends on the breath volume squared. The robust conclusion is only that the expected number is of order $1$, not $10^{-10}$ or $10^{10}$. The same mathematics appears in the birthday problem and in estimating the chance that two samples share a molecule.
+
+\textbf{Remember.} Overlap $=n_1n_2/N$. \emph{Common mistake:} computing the chance that \emph{one} specific molecule is in your breath ($10^{-22}$) and stopping; there are $10^{22}$ candidate molecules.
+\end{qa}
+
+\begin{qa}[IQ38\#3]{What is $i^i$ (with $i=\sqrt{-1}$), why is the answer a real number, why is it multivalued, and what are $\sqrt i$ and $\ln(-1)$? Show how $e^{i\pi}=-1$ follows from the power series of the exponential.}\label{ch38:iq-3}
+\textbf{Euler's formula.} For real $\theta$, $e^{i\theta}=\sum_n(i\theta)^n/n!=\sum_n(-1)^n\theta^{2n}/(2n)!+i\sum_n(-1)^n\theta^{2n+1}/(2n+1)!=\cos\theta+i\sin\theta$ (even powers give the cosine series, odd powers the sine series, since $i^2=-1$). At $\theta=\pi$: $e^{i\pi}=-1$. At $\theta=\pi/2$: $e^{i\pi/2}=i$.
+
+\textbf{Complex powers.} For complex $a,b$ with $a\ne0$, define $a^b=e^{b\ln a}$ and the logarithm of a complex number $a=re^{i\varphi}$ as $\ln a=\ln r+i(\varphi+2\pi k)$ for any integer $k$ (the angle is determined only up to full turns). So the logarithm is multivalued: $\ln(-1)=i\pi(2k+1)$, \glossa{principal value}{When a function has several allowed values, one fixes a convention to pick a single ``default'' one, the principal value. For the complex logarithm one takes the angle in the interval $(-\pi,\pi]$, so $\ln(-1)=\mathrm i\pi$ and not $3\mathrm i\pi$ or $-\mathrm i\pi$. It is like quoting an angle on a compass as $0$ to $360^\circ$ although $370^\circ$ points the same way. The choice is a convention, not a fact of nature, and it creates the jump (branch cut) along the negative real axis.} $i\pi$ (computed: $3.14159\,i$).
+
+\textbf{$i^i$.} $i=e^{i\pi/2}$, so $\ln i=i(\pi/2+2\pi k)$ and
+\[i^i=e^{i\cdot\ln i}=e^{i\cdot i(\pi/2+2\pi k)}=e^{-\pi/2-2\pi k}.\]
+The exponent $i\cdot i=-1$ turns the imaginary angle into a real number. The principal value ($k=0$) is $e^{-\pi/2}=0.2079$ (computed, in agreement with Python's \texttt{1j**1j}); other branches give $e^{-\pi/2-2\pi k}$, e.g.\ $111.3$ for $k=-1$ and $3.9\times10^{-4}$ for $k=1$. Each corresponds to a different way of winding around the origin. Compare with $\sqrt i=i^{1/2}=e^{(i\pi/2+2\pi ik)/2}=e^{i\pi/4}$ or $e^{i5\pi/4}$, that is $\pm(1+i)/\sqrt2$: only two values because $1/2$ has denominator $2$, whereas $i^i$ has infinitely many.
+
+\textbf{Why this matters.} The multivaluedness is the reason complex-analysis functions such as $\sqrt z$ and $\log z$ need branch cuts (see the branch-cut questions in this chapter). Interview follow-ups: ``Is $e^{i\pi}=-1$ consistent with $(e^{2i\pi})^{1/2}=e^{i\pi}$? And $1=e^{2\pi i}$, so $1^{1/2}=e^{\pi i}=-1$?'' The rule $(a^b)^c=a^{bc}$ holds only for a consistent choice of branches; in general $1^{1/2}=\pm1$ (both).
+
+\textbf{Remember.} $a^b=e^{b\ln a}$ with $\ln$ multivalued; $i^i=e^{-\pi/2}(\approx0.208)$ on the principal branch. \emph{Common mistake:} claiming that $i^i$ is imaginary or has a single value.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#4]{How does Heron's (Babylonian) method for $\sqrt2$ converge, why does it double the number of correct digits at each step (Newton's method with quadratic convergence), what is a case where Newton's method cycles forever, and how does it compare with bisection?}\label{ch38:iq-4}
+\textbf{Method.} To solve $f(x)=x^2-a=0$, Newton's iteration $x_{n+1}=x_n-f(x_n)/f'(x_n)$ becomes the average of $x_n$ and $a/x_n$: $x_{n+1}=\tfrac12(x_n+a/x_n)$. Geometrically one replaces the curve by its tangent and intersects with the axis.
+
+\textbf{\glossa{Quadratic convergence}{An iteration converges quadratically when the new error is proportional to the square of the old one, $e_{n+1}\approx Ce_n^2$. If the error is $10^{-3}$, the next is about $10^{-6}$, then $10^{-12}$: the number of correct digits doubles each step. Linear convergence, by contrast, only multiplies the error by a fixed factor such as $1/2$ (one more bit per step). The picture: a fluid-dynamics solver that reduces its residual by a factor of ten per iteration is linear; Newton iteration on a smooth problem near the solution is quadratic.}.} Write $x_n=\sqrt a(1+\varepsilon_n)$. Then $x_{n+1}=\tfrac{\sqrt a}2\bigl(1+\varepsilon_n+\tfrac1{1+\varepsilon_n}\bigr)$ so $\varepsilon_{n+1}=\varepsilon_n^2/(2(1+\varepsilon_n))\approx\varepsilon_n^2/2$. The error is squared at each step: the number of correct digits doubles. General statement: if $f'(x^*)\ne0$ and $f''$ is bounded, $e_{n+1}\approx\frac{f''(x^*)}{2f'(x^*)}e_n^2$.
+
+\textbf{Computed iteration for $a=2$, $x_0=1$.}
+\begin{center}\small\begin{tabular}{cll}step & $x_n$ & $|x_n-\sqrt2|$\\\hline
+1 & $1.5$ & $8.6\times10^{-2}$\\
+2 & $1.4166666667$ & $2.5\times10^{-3}$\\
+3 & $1.4142156863$ & $2.1\times10^{-6}$\\
+4 & $1.4142135624$ & $1.6\times10^{-12}$\\
+5 & $1.4142135624$ & $2.2\times10^{-16}$ (machine precision)
+\end{tabular}\end{center}
+The exponents of the errors are $-2,-3,-6,-12,-16$: the number of correct digits ($\approx2,3,6,12$) roughly doubles at each step until round-off is reached. Bisection, by contrast, gains one bit per step: $\log_2(10^{15})\approx50$ steps for an interval of length $1$ to reach $10^{-15}$, versus five Newton steps. Bisection is, however, guaranteed to converge for any continuous sign change, and needs no derivative.
+
+\textbf{Failure.} Newton can diverge, converge slowly (a multiple root gives only linear convergence with rate $1-1/m$ for multiplicity $m$), or cycle. For $f(x)=x^3-2x+2$ starting at $x_0=0$: $x_1=0-2/(-2)=1$, $x_2=1-1/1=0$, so the iterates alternate $0,1,0,1,\ldots$ (computed) although a real root exists near $-1.77$. Safeguards: a bracketing method (Brent) or damped Newton with line search; for systems $\mathbf F(\mathbf x)=0$ the Jacobian replaces $f'$.
+
+\textbf{Remember.} Newton squares the error near a simple root; start close, or safeguard. \emph{Common mistake:} assuming Newton always converges, or forgetting that for multiple roots the convergence is only linear.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#5]{In the secretary problem $n$ candidates are interviewed in random order and each must be accepted or rejected on the spot; what strategy maximises the probability of hiring the best one, why is it ``reject the first $n/e$ and take the next candidate better than all of them'', and what is the winning probability?}\label{ch38:iq-5}
+\textbf{Rule.} Let $r$ be a threshold. Reject the first $r$ candidates (just record the best among them, call it $b$). Afterwards accept the first candidate who is better than $b$. If no such candidate appears you end with the last one. This is the best among all strategies (an \glossa{optimal stopping}{Optimal stopping is the mathematics of choosing the best moment to take an irreversible action when the future is uncertain: sell the house now or wait for a better offer, stop a numerical iteration or run another. Here the choice is to accept the current candidate or reject for ever. The theorem used here says that the best rule of all has the simple form ``observe a fraction, then accept the first candidate who beats everything seen''; this is quoted, not proved, in this answer.} result, quoted).
+
+\textbf{Probability of success.} The best candidate is at position $j>r$ with probability $1/n$. We win if the best of the first $j-1$ candidates lies among the first $r$ (otherwise we would have stopped earlier on someone who is better than $b$ but not the best), which has probability $r/(j-1)$ independently of the best being at position $j$. So
+\[P_n(r)=\sum_{j=r+1}^n\frac1n\frac r{j-1}=\frac rn\sum_{j=r}^{n-1}\frac1j.\]
+Let $n\to\infty$, $r/n\to x$. The sum becomes $\int_x^1dt/t=-\ln x$, so $P(x)=-x\ln x$. Setting $\mathrm dP/\mathrm dx=-\ln x-1=0$ gives $x=1/e$ and $P=1/e\approx0.368$, independent of $n$: even for a million candidates one finds the best $37\%$ of the time.
+
+\textbf{Numbers (computed for $n=100$).} Exact $P_{100}(r)$: maximal at $r=37$ with $0.3710$; simulation ($4\times10^{4}$ trials per row):
+\begin{center}\small\begin{tabular}{rccccc}$r$ & $10$ & $25$ & $37$ & $50$ & $70$\\\hline
+$P$ (simulated) & $0.235$ & $0.350$ & $0.372$ & $0.351$ & $0.252$
+\end{tabular}\end{center}
+The optimum is flat near $r=37$, so the exact threshold is not critical. A cautious threshold errs on the low side ($r=25$ loses only $2$ percentage points).
+
+\textbf{Variants.} If one wants to minimise the expected \emph{rank} of the hired candidate rather than maximise the chance of the very best, the optimal rule is a sequence of thresholds and the expected rank tends to a finite constant as $n\to\infty$ (quoted, not derived). Applications: house hunting, parking, selling an asset with unknown offers.
+
+\textbf{Remember.} Look at $n/e$, then leap; $P\to1/e$. \emph{Common mistake:} thinking that more candidates make it hopeless, or forgetting the one-sided (accept-or-reject, no recall) rule.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#6]{A fair coin is tossed repeatedly. Why is the mean waiting time for the pattern HH ($6$ tosses) longer than for HT ($4$), why does the pattern HHT beat HTT, and why is Penney's game non-transitive, with exact win probabilities for three-toss patterns?}\label{ch38:iq-6}
+\textbf{Waiting times.} Let $E_0$ be the expected number of tosses from a fresh start and $E_H$ from the state ``the last toss was H''. For HT: $E_0=1+\tfrac12E_H+\tfrac12E_0$ (a T leaves us at the start) and $E_H=1+\tfrac12\cdot0+\tfrac12E_H$ (a T finishes, an H keeps us in the state), so $E_H=2$ and $E_0=2+E_H=4$. For HH: $E_0=1+\tfrac12E_H+\tfrac12E_0$ as before, but now $E_H=1+\tfrac12\cdot0+\tfrac12E_0$ (a T throws the progress away), so $E_0=2+E_H=3+E_0/2$ and $E_0=6$. Conway's rule gives the same: sum $2^k$ over those lengths $k$ for which the first $k$ symbols of the pattern equal its last $k$; HH: $2+4=6$, HT: $4$, HHH: $14$, HTH: $10$, HHT: $8$ (computed). The overlap of HH with itself (a failed attempt may restart the pattern only partially) makes it come later on average.
+
+\textbf{Penney's game.} Player 1 picks a three-toss pattern, player 2 picks another; the first pattern to appear in the toss sequence wins. The exact win probabilities (computed as absorbing Markov chains) of the row pattern against the column pattern:
+\begin{center}\small\begin{tabular}{l|cccc}vs & HHH & HHT & HTH & HTT\\\hline
+THH & $7/8$ & $3/4$ & $1/2$ & $1/2$\\
+HHT & $1/2$ & -- & $2/3$ & $2/3$\\
+HTT & $3/5$ & $1/3$ & $1/2$ & --\\
+TTH & $7/10$ & $1/2$ & $5/8$ & $1/4$
+\end{tabular}\end{center}
+(For example THH beats HHH with probability $7/8$ and HHT with $3/4$; TTH beats THH with $2/3$.) The relation ``beats with probability $>1/2$'' is cyclic: $\text{HHT}\to\text{HTT}\to\text{TTH}\to\text{THH}\to\text{HHT}$, with probabilities $2/3,\ 3/4,\ 2/3,\ 3/4$ (all computed). So the second player can always choose a pattern that beats the first player's choice: the best reply to $(a,b,c)$ is $(\bar b,a,b)$ ($\bar b$ the opposite of $b$), which gives the second player an advantage between $2/3$ and $7/8$.
+
+\textbf{Intuition.} A pattern's first occurrence is determined by how its end overlaps the beginning of the other pattern: if the competitor's prefix is a suffix of yours, you are likely to be ``caught'' early. Expected waiting times do not determine who wins.
+
+\textbf{Remember.} Mean waiting time $=\sum2^k$ over self-overlaps; Penney's game is non-transitive, like intransitive dice. \emph{Common mistake:} assuming that the pattern with the shorter mean waiting time wins (THH and HHT both have mean waiting time $8$, yet THH beats HHT with probability $3/4$).
+\end{qa}
+
+\begin{qa}[IQ38\#7]{Which matrix identities are used again and again in interviews, namely $\operatorname{tr}(AB)=\operatorname{tr}(BA)$, the equality of the non-zero eigenvalues of $AB$ and $BA$ for rectangular matrices, the determinant of a rank-one update $\det(I+uv^{\top})=1+v^{\top}u$, and the Sherman--Morrison inverse, and how do you prove and use them (numerical check included)?}\label{ch38:iq-7}
+\textbf{Trace.} $\operatorname{tr}(AB)=\sum_{i,j}A_{ij}B_{ji}=\operatorname{tr}(BA)$ for $A\in\mathbb R^{m\times n}$ and $B\in\mathbb R^{n\times m}$ (sum over the same index pairs). Consequence: the trace is invariant under similarity $\operatorname{tr}(S^{-1}AS)=\operatorname{tr}(A)$, so it equals the sum of the eigenvalues. Cyclic only, not arbitrary permutations: $\operatorname{tr}(ABC)\ne\operatorname{tr}(BAC)$ in general.
+
+\textbf{$AB$ versus $BA$.} If $ABx=\lambda x$ with $\lambda\ne0$, then $y=Bx\ne0$ satisfies $BAy=BABx=\lambda Bx=\lambda y$: the same eigenvalue. So $AB$ and $BA$ have the same non-zero eigenvalues (with multiplicity); they differ only in the number of zero eigenvalues when the matrices are rectangular. Numerical check with random $A\in\mathbb R^{5\times3}$, $B\in\mathbb R^{3\times5}$: the $3\times3$ matrix $BA$ has eigenvalues $-1.557,\ 1.193,\ 5.099$; the $5\times5$ matrix $AB$ has these three plus two zeros (computed); both traces equal $4.7346$. For square $A,B$ the characteristic polynomials of $AB$ and $BA$ coincide, e.g.\ $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$: both products have eigenvalues $\{1,0\}$ (computed), although $AB\ne BA$. The singular values of $A$ are the square roots of the eigenvalues of $A^{\top}A$ and of $AA^{\top}$, an application of the same fact.
+
+\textbf{Rank-one determinant.} $\det(I+uv^{\top})=1+v^{\top}u$. Proof: $uv^{\top}$ has rank one, with eigenvalue $v^{\top}u$ (eigenvector $u$) and $n-1$ zero eigenvalues, so $I+uv^{\top}$ has eigenvalues $1+v^{\top}u$ and $1$ ($n-1$ times); the determinant is the product. Checked numerically for random $4$-vectors: both sides $-1.20444$. With $A$ invertible: $\det(A+uv^{\top})=\det A\,(1+v^{\top}A^{-1}u)$ (matrix determinant lemma), so an update is singular exactly when $v^{\top}A^{-1}u=-1$.
+
+\textbf{Sherman--Morrison.} $(A+uv^{\top})^{-1}=A^{-1}-\dfrac{A^{-1}uv^{\top}A^{-1}}{1+v^{\top}A^{-1}u}$. Verify by multiplying by $A+uv^{\top}$: the cross terms cancel. Numerical check ($4\times4$): maximum entry error $3.6\times10^{-15}$. Use: updating a solution when one coefficient changes costs $O(n^2)$ instead of $O(n^3)$ (recursive least squares, Kalman filters, quasi-Newton updates of BFGS type).
+
+\textbf{Remember.} $\operatorname{tr}(AB)=\operatorname{tr}(BA)$; $AB$, $BA$ share non-zero eigenvalues; rank-one updates: determinant lemma and Sherman--Morrison. \emph{Common mistake:} applying $AB=BA$ to matrices (they do not commute) or using $\det(A+B)=\det A+\det B$.
+\end{qa}
+
+\begin{qa}[IQ38\#8]{Why does a ruler (or any beam) bend about $600$ times less when loaded on its edge than when loaded flat, how do the deflection formula $\delta=PL^3/(3EI)$ and the second moment of area $I=bh^3/12$ explain this, and why are tubes and I-beams used?}\label{ch38:iq-8}
+\textbf{Bending of a beam.} A cantilever (fixed at one end) of length $L$ with a point load $P$ at the free end has the tip deflection $\delta=PL^3/(3EI)$ in the Euler--Bernoulli theory (small deflections), where $E$ is Young's modulus of the material and $I$ the second moment of area of the cross-section about the bending axis, $I=\int y^2\,dA$ with $y$ the distance from the neutral axis. $EI$ is the bending stiffness. The derivation: the bending moment at distance $x$ from the fixed end is $M(x)=P(L-x)$, the beam obeys $EI\,w''=M$ (curvature proportional to moment), and integrating twice with $w(0)=w'(0)=0$ gives $w(L)=PL^3/(3EI)$.
+
+\textbf{Rectangular section.} Width $b$ and height $h$ (measured in the direction of the load): $I=bh^3/12$. The depth enters cubed because the outer fibres, far from the neutral axis, carry most of the bending stress and contribute with $y^2$.
+
+\textbf{Numbers (computed).} Steel ruler: $L=0.30$\,m, $b=25$\,mm, $h=1$\,mm, $E=200$\,GPa, tip load $1$\,N.
+\begin{itemize}\item Flat (load across the thin side, $h=1$\,mm): $I=2.08\times10^{-12}$\,m$^4$, $\delta=21.6$\,mm.
+\item On edge ($h=25$\,mm, $b=1$\,mm): $I=1.30\times10^{-9}$\,m$^4$, $\delta=0.0346$\,mm.\end{itemize}
+The ratio is $(25/1)^2=625$, because $I$ scales with $bh^3$ and the swap exchanges $b$ and $h$: ratio $=(h_{\text{edge}}/h_{\text{flat}})^2=625$. (Once the ruler is on edge it will buckle sideways before it bends, which is another failure mode.)
+
+\textbf{Tubes and I-beams.} For the same cross-sectional area (same mass per length) a solid round bar of diameter $10$\,mm and a tube of outer diameter $20$\,mm and inner diameter $17.3$\,mm have $I$ in ratio $7:1$ (computed): material away from the neutral axis is used more effectively. I-beams place the material in two flanges far from the axis and a thin web in between. The same reasoning explains bamboo, bird bones and bicycle frames. The trade-off is local buckling of thin walls and the cost of manufacturing.
+
+\textbf{Remember.} Stiffness $=EI$ with $I\propto$ (depth)$^3$ for a rectangle; deflection $\propto L^3$, so halving the length reduces deflection $8$-fold. \emph{Common mistake:} thinking that a stiffer material (higher $E$) matters more than shape: steel and aluminium differ by $3\times$ in $E$, but shape can change $I$ by hundreds.
+\end{qa}
+
+\begin{qa}[interview; IQ38\#9]{How far can a stack of identical blocks overhang the edge of a table (the harmonic-stacking problem), why does the maximum overhang $\tfrac12\sum_{k=1}^{n}1/k$ grow without bound, and how many blocks are needed for an overhang of one, two, three block lengths?}\label{ch38:iq-9}
+\textbf{Setup.} Stack $n$ identical blocks of length $1$ one above the other, each shifted horizontally relative to the one below, with the whole stack in balance (every sub-stack above a block must have its centre of mass above that block's support).
+
+\textbf{Derivation.} Build from the top. Number the blocks $1,2,\dots$ from the top. The best arrangement puts the common centre of mass of the top $k$ blocks exactly over the right edge of block $k+1$ (the limiting case of balance). Choose the horizontal coordinate $x$ with $x=0$ at that right edge of block $k+1$; the centre of mass of blocks $1..k$ is then at $x=0$, and the centre of block $k+1$ (length $1$) is at $x=-\tfrac12$. The centre of mass of the top $k+1$ blocks is then
+\[x_{k+1}=\frac{k\cdot0+1\cdot(-\tfrac12)}{k+1}=-\frac1{2(k+1)},\]
+and in the limiting case this point lies exactly over the right edge of block $k+2$, which is therefore at $x=-\frac1{2(k+1)}$: block $k+1$ overhangs block $k+2$ by $d_{k+1}=\dfrac1{2(k+1)}$. The top block overhangs the second by $d_1=\tfrac12$. Adding the shifts, the top block overhangs the table edge (the edge of the bottom support) by
+\[D_n=\sum_{k=1}^{n}\frac1{2k}=\frac12H_n,\qquad H_n=\sum_{k=1}^n\frac1k.\]
+$H_n=\ln n+\gamma+O(1/n)$ with Euler's constant $\gamma=0.5772$ (computed: $H_{1000}-\ln1000=0.57772$), so $D_n\to\infty$ like $\tfrac12\ln n$. Divergence of the harmonic series follows by grouping: $1+\tfrac12+(\tfrac13+\tfrac14)+(\tfrac15+\dots+\tfrac18)+\dots\ge1+\tfrac12+\tfrac12+\tfrac12+\dots$.
+
+\textbf{Numbers (computed).} Overhang $\ge1$ block length needs $n=4$ blocks ($D_4=1.042$). Overhang $2$: $31$ blocks; $3$: $227$ blocks; $5$: $12{,}367$ blocks. The count grows exponentially with the overhang, $n\approx e^{2D-\gamma}$: so a large overhang is mathematically possible and practically absurd. (Paterson and Zwick later showed that arrangements with several blocks per layer can achieve an overhang of order $n^{1/3}$, a much better scaling; I quote this and have not verified it.)
+
+\textbf{Remember.} Overhang of the optimal stack $=\tfrac12H_n$; divergent but extremely slowly. \emph{Common mistake:} thinking that the overhang must stay bounded because the individual shifts $1/(2k)$ shrink (the series of shifts diverges).
+\end{qa}
+
+\begin{qa}[interview; IQ38\#10]{How many random points must you throw into the unit square to estimate $\pi$ to three decimals by the Monte-Carlo method (the fraction landing inside the quarter circle), why does the error decrease only like $1/\sqrt N$, and how could one do better?}\label{ch38:iq-10}
+\textbf{Method.} Sample $N$ independent points uniformly in the unit square. A point lies in the quarter disc $x^2+y^2<1$ with probability $p=\pi/4$. With $K$ the number of hits, $\hat\pi=4K/N$.
+
+\textbf{Error.} $K$ is binomial with mean $Np$ and variance $Np(1-p)$, so $\hat\pi$ is unbiased with standard deviation
+\[\sigma=4\sqrt{\frac{p(1-p)}N}=\frac{1.642}{\sqrt N}.\]
+(Because $p(1-p)=0.1686$.) By the central limit theorem the error is Gaussian, so $\pm\sigma$ contains $68\%$ and $\pm2\sigma$ about $95\%$ of the outcomes. To make $\sigma=5\times10^{-4}$ (about three decimals) one needs $N=(1.642/5\times10^{-4})^2=1.08\times10^7$ points (computed); for a $2\sigma$ confidence, four times more. Each extra decimal digit costs a factor $100$ in samples.
+
+\textbf{Check (computed).} RMS error over $40$ repetitions: $N=10^3$: $0.059$ (theory $0.052$); $N=10^5$: $0.0061$ (theory $0.0052$); $N=10^7$: $0.00048$ (theory $0.00052$). The measured values scatter by $\sim15\%$ because only $40$ repetitions were used for each.
+
+\textbf{Why $1/\sqrt N$ is a fundamental limit for plain Monte Carlo.} Independent samples add variance. The rate is independent of dimension, which is why Monte Carlo beats grid quadrature (error $\sim N^{-s/d}$ for order $s$ in dimension $d$) above a handful of dimensions, but wasteful in one or two dimensions: for this very integrand the trapezoid rule with $10^3$ points already gives an error of $4\times10^{-5}$ (computed; limited by the square-root behaviour of $\sqrt{1-x^2}$ at $x=1$), and for smooth integrands it is far better.
+
+\textbf{Improvements.} (i) Variance reduction: antithetic variates, stratified sampling (sample each sub-square once), control variates, importance sampling. (ii) Quasi-Monte Carlo: low-discrepancy sequences (Sobol, Halton) reach an error of about $(\log N)^d/N$. (iii) Use the integral $\pi=4\int_0^1\sqrt{1-x^2}\,dx$ with a one-dimensional estimator, whose variance is lower than the hit-or-miss method.
+
+\textbf{Remember.} $\sigma=1.64/\sqrt N$; ten times more accuracy costs a hundred times more samples. \emph{Common mistake:} assuming that $N=10^6$ gives six digits.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#1]{In the Monty Hall problem a prize is behind one of three doors, you pick one, the host (who knows where the prize is) opens a different door showing a goat, and offers you a switch. Why is switching correct with probability $2/3$? Explain by counting cases and by Bayes' rule, say what changes if the host opens a door at random and happens to show a goat, and test by simulation.}\label{ch38:jq-1}
+\textbf{Counting.} Suppose you pick door $1$. With probability $1/3$ the prize is behind it; switching then loses. With probability $2/3$ the prize is behind $2$ or $3$; the host must open the other empty door, so switching wins. Switching wins whenever the first pick was wrong: $2/3$. The host's action \emph{moves} the whole $2/3$ onto the remaining door; it does not make the two remaining doors equal.
+
+\textbf{Bayes.} Let $C_i$ be the event that the prize is behind door $i$ ($P=1/3$ each) and $H_3$ that the host opens door $3$ after you picked $1$. Then $P(H_3|C_1)=1/2$ (he may open $2$ or $3$), $P(H_3|C_2)=1$, $P(H_3|C_3)=0$. So $P(C_2|H_3)=\dfrac{1\cdot\frac13}{\frac12\cdot\frac13+1\cdot\frac13+0}=\dfrac23$ and $P(C_1|H_3)=\dfrac13$.
+
+\textbf{Ignorant host.} If the host opens one of the two other doors at random and it happens to show a goat, then $P(H_3|C_1)=P(H_3|C_2)=\frac12$ with the prize not behind $3$, and the posterior is $1/2$ for each remaining door: switching gives no advantage. The conclusion depends on the host's \emph{protocol}, not only on what was observed.
+
+\textbf{Computed.} Simulation of $10^5$ games with the knowing host: switching wins $66.8\%$.
+
+\textbf{Generalisation.} With $N$ doors and a host who opens $N-2$ goat doors, switching wins $(N-1)/N$.
+
+\textbf{Remember.} Condition on the host's rule. \emph{Common mistake:} reasoning that two doors remain, therefore $50\%$.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#2]{A disease affects $1\%$ of a population. A test detects it in $99\%$ of the sick (sensitivity) and wrongly signals it in $5\%$ of the healthy (false-positive rate). If you test positive, what is the probability that you are sick? Why is the answer so low, and how does it change with the prevalence or with a second independent positive test?}\label{ch38:jq-2}
+\textbf{Bayes' rule.} Let $D$ be ``sick'' and $+$ a positive test. Then $P(D|+)=\dfrac{P(+|D)P(D)}{P(+|D)P(D)+P(+|\bar D)P(\bar D)}=\dfrac{0.99\cdot0.01}{0.99\cdot0.01+0.05\cdot0.99}=\dfrac{0.0099}{0.0594}=0.167$ (computed, $1/6$).
+
+\textbf{Counting version.} Take $10000$ people: $100$ are sick and $99$ test positive; $9900$ are healthy and $495$ test positive. Of the $594$ positives only $99$ are sick, $1/6$. The healthy are so numerous that even a small false-positive rate produces more false than true alarms (the \emph{base-rate fallacy}).
+
+\textbf{Dependence on prevalence.} In odds form, posterior odds $=$ prior odds $\times$ likelihood ratio $=\dfrac{0.01}{0.99}\times\dfrac{0.99}{0.05}=0.2$, i.e.\ $0.2/1.2=1/6$. A test with likelihood ratio $19.8$ cannot overcome prior odds of $1:99$. At prevalence $20\%$ the same test would give $P=0.83$.
+
+\textbf{Second test.} If the second test is independent given the true state, multiply the odds by $19.8$ again: $0.2\times19.8=3.96$, $P=0.80$. (The independence assumption matters: if the same biological confounder triggers both, the gain is smaller.)
+
+\textbf{Remember.} Posterior odds $=$ prior odds $\times$ likelihood ratio. \emph{Common mistake:} answering $99\%$, i.e.\ confusing $P(+|D)$ with $P(D|+)$ (the prosecutor's fallacy).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#3]{In a group of $n$ people with birthdays uniform over $365$ days, what is the probability of at least one shared birthday, why does it exceed $1/2$ at only $n=23$, how accurate is the approximation $1-e^{-n(n-1)/730}$, and how does the same square-root law govern hash collisions?}\label{ch38:jq-3}
+\textbf{Exact.} The probability that all $n$ birthdays differ is $\prod_{i=0}^{n-1}(365-i)/365$, so $P(n)=1-\prod_{i=0}^{n-1}(1-i/365)$. Computed: $P(23)=0.5073$, $P(57)=0.990$, and $n=23$ is the smallest $n$ with $P>1/2$.
+
+\textbf{Approximation.} Use $1-x\approx e^{-x}$: $\prod\approx\exp(-\sum_{i=0}^{n-1}i/365)=\exp(-n(n-1)/730)$, giving $1-e^{-23\cdot22/730}=0.500$ (computed $0.5000$, against $0.5073$ exactly). Equivalently, there are $\binom n2$ pairs, each coinciding with probability $1/365$, so the expected number of coincident pairs is $\binom n2/365=0.69$ at $n=23$ and the number of coincidences is roughly Poisson. Setting $\binom n2/N=\ln2$ gives $n\approx1.18\sqrt N$ for $N$ possible values.
+
+\textbf{Why it surprises.} We compare $n$ people with a fixed date ($n/365$) in our minds, but the question concerns all $\binom n2\sim n^2/2$ pairs.
+
+\textbf{Hash collisions.} For a hash with $b$ bits, $N=2^b$, collisions among random inputs appear after $\approx1.18\cdot2^{b/2}$ items: $\sim8\times10^4$ items for $32$ bits (hash tables and identifiers need collision handling early), $2^{64}$ for a $128$-bit hash (hence birthday attacks halve the security level in bits). The same law gives the number of random tracer particles needed before two start in the same grid cell.
+
+\textbf{Remember.} Collisions need $\sqrt N$ samples. \emph{Common mistake:} dividing $365$ by $2$ and expecting $183$ people.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#4]{How many throws of a fair die are needed on average to see all six faces (the coupon-collector problem)? Derive the answer $N H_N$ with $H_N=\sum_{k=1}^N1/k$, give the variance order, and estimate the number of samples needed to see each of $100$ equally likely items.}\label{ch38:jq-4}
+\textbf{Derivation.} When $k$ different faces have already appeared, a throw yields a new face with probability $(N-k)/N$, so the waiting time for the next new face is geometric with mean $N/(N-k)$. Summing over $k=0,\dots,N-1$ gives $E[T]=N\sum_{j=1}^N\frac1j=NH_N$. For $N=6$: $6(1+\frac12+\frac13+\frac14+\frac15+\frac16)=14.7$ (computed $14.70$; a simulation of $10^5$ collections gave $14.70$).
+
+\textbf{Large $N$.} $H_N=\ln N+\gamma+\frac1{2N}+\dots$ with Euler's constant $\gamma=0.5772$, so $E[T]\approx N\ln N+0.577N$. For $N=100$: $518.7$ throws (computed), i.e.\ about $5.2$ per item, although the average item appears already after $100$.
+
+\textbf{Spread.} The $T_k$ are independent, so $\mathrm{Var}\,T=\sum_{k}Nk/(N-k)^2=N^2\sum_{m=1}^{N-1}m^{-2}-NH_{N}\approx\frac{\pi^2}6N^2$ for large $N$; the standard deviation is $\approx1.28N$, small compared with the mean $N\ln N$, but the \emph{last} few items dominate the time: the final item alone takes $N$ throws on average.
+
+\textbf{Applications.} Number of random probes needed to cover all cells; how many packets are needed to receive all fragments; the expected number of trials to sample every class in a data set; the coupon-collector bound appears in random-walk cover times of the complete graph.
+
+\textbf{Remember.} $E[T]=NH_N\approx N\ln N$. \emph{Common mistake:} answering $N^2/2$ or $N\ln N$ without the $\gamma N$ term at small $N$.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#5]{A gambler starts with $i$ units and bets $1$ unit at a time on a coin that wins with probability $p$, stopping when they have $0$ (ruin) or $N$ units. Derive the probability of reaching $N$ for $p=1/2$ and $p\ne1/2$ and the expected duration for $p=1/2$; evaluate for $i=3$, $N=10$, and explain the link to diffusion.}\label{ch38:jq-5}
+\textbf{Set-up.} Let $w_i$ be the probability of reaching $N$ before $0$ from $i$. First-step analysis: $w_i=p\,w_{i+1}+q\,w_{i-1}$ with $q=1-p$, $w_0=0$, $w_N=1$.
+
+\textbf{Fair game, $p=1/2$.} The equation says $w_i$ is the average of its neighbours: linear, so $w_i=i/N$. With $i=3$, $N=10$: $0.3$ (computed $0.3007$ from $5\times10^4$ simulated games).
+
+\textbf{Biased game.} The characteristic equation $p\lambda^2-\lambda+q=0$ has roots $1$ and $r=q/p$. Then $w_i=\dfrac{1-r^i}{1-r^N}$. For $p=0.55$, $r=0.818$: $w_3=0.5225$ (computed; simulation $0.520$). A bias of $5\%$ per bet changes the chance from $0.30$ to $0.52$; against a casino with $p<1/2$, the ruin probability tends to $1$ as $N\to\infty$.
+
+\textbf{Duration, $p=1/2$.} Let $m_i$ be the mean number of bets, $m_i=1+\tfrac12(m_{i+1}+m_{i-1})$, $m_0=m_N=0$. The solution is $m_i=i(N-i)$: $21$ for $i=3$, $N=10$ (simulated mean $21.15$).
+
+\textbf{Diffusion link.} In the continuum limit the equation becomes $\tfrac12w''=0$: harmonic functions, with boundary values $0$ and $1$. $m(x)=x(L-x)/\sigma^2$ solves $\tfrac12\sigma^2m''=-1$: the mean exit time of Brownian motion from an interval, the same Poisson problem as for the Laplace equation with a source. Also, $m_i\sim i^2$ reflects $\langle x^2\rangle\sim t$.
+
+\textbf{Remember.} Fair: $i/N$ and $i(N-i)$. \emph{Common mistake:} using $q/p$ with the wrong exponent direction.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#6]{In Penney's game two players each choose a three-flip pattern of a fair coin, and the pattern that appears first in a sequence of tosses wins. Why can the second player always do better than the first, for example ``HHT'' against ``HTH'' ($2/3$), and why is the relation non-transitive? Check by simulation.}\label{ch38:jq-6}
+\textbf{Result.} For the first player's choice $x_1x_2x_3$ a good reply is $\bar x_2x_1x_2$, where $\bar x_2$ is the opposite of the middle flip. Against HTH the reply is HHT, against HHH it is THH. Computed exactly with a Markov chain on the last two flips (solving the linear equations for the probability that pattern $a$ occurs before pattern $b$): HHT beats HTH with probability $2/3$, THH beats HHH with $7/8$, TTH beats THH with $2/3$.
+
+\textbf{Why HHT beats HTH.} Both begin with H. After an H the next flip decides: H leads to the state HH, from which the next T completes HHT for certain (any further H just stays in HH), so HTH can no longer come first. T leads to HT, where an H completes HTH but a T sends the game back to the beginning. So HTH wins only through the path H,T,H before any HH occurs, which is the minority of the games: $1/3$. The overlap of HTH with itself does not help it because it cannot be reused before the opponent's pattern forms.
+
+\textbf{Non-transitive cycle (computed).} THH beats HHT ($3/4$), HHT beats HTT ($2/3$), HTT beats TTH ($3/4$), TTH beats THH ($2/3$): a cycle of four patterns, like rock--paper--scissors, so ``beats'' is not transitive and no pattern is best. Simulation of $4\times10^4$ games gave HTH winning $0.336$ against HHT (exact $1/3$) and HHH winning $0.125$ against THH (exact $1/8$).
+
+\textbf{Waiting times differ.} The mean number of flips until HH is $6$, until HT $4$, until HHH $14$: a pattern that overlaps itself comes in clumps and takes longer to appear on average, although every pattern has the same long-run frequency. Conway's leading-number formula gives these odds and waiting times from the self-overlaps.
+
+\textbf{Remember.} The winner is decided by overlaps of patterns, not by their probabilities. \emph{Common mistake:} assuming that, because all patterns are equally likely at any given position, each wins half the time.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#7]{A stick of length $1$ is broken at two points chosen independently and uniformly. What is the probability that the three pieces can form a triangle? Solve it geometrically, state the triangle condition, and confirm by simulation.}\label{ch38:jq-7}
+\textbf{Condition.} Three lengths $a,b,c$ with $a+b+c=1$ form a triangle iff each is less than the sum of the others, i.e.\ each is less than $1/2$.
+
+\textbf{Geometry.} Let the break points be $x,y$ in the unit square, and suppose $x<y$ (the triangle $x<y$ has area $1/2$; the other half is symmetric). The pieces are $x,\ y-x,\ 1-y$. The conditions $x<\tfrac12$, $y-x<\tfrac12$, $y>\tfrac12$ describe the triangle with vertices $(0,\tfrac12)$, $(\tfrac12,\tfrac12)$, $(\tfrac12,1)$, which has area $\tfrac12\cdot\tfrac12\cdot\tfrac12=\tfrac18$. Adding the symmetric half: $2\times\tfrac18=\tfrac14$.
+
+\textbf{Computed.} Simulation with $10^6$ pairs of points gave $0.2494$.
+
+\textbf{Variants.} If the stick is broken once at random and then the \emph{longer} piece is broken at random, the probability is $2\ln2-1=0.386$. Breaking at one point and then a randomly chosen piece differs again; the answer depends on the exact random procedure, so always state it.
+
+\textbf{Remember.} Triangle iff all pieces $<1/2$; area argument gives $1/4$. \emph{Common mistake:} assuming the three pieces are independent uniform numbers (they must sum to $1$).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#8]{How can the $n$-th Fibonacci number be computed in $O(\log n)$ operations with the matrix $\begin{pmatrix}1&1\\1&0\end{pmatrix}$, how is the closed form of Binet obtained from its eigenvalues, and why does the floating-point closed form fail for large $n$?}\label{ch38:jq-8}
+\textbf{Matrix form.} Let $F_0=0$, $F_1=1$, $F_{n+1}=F_n+F_{n-1}$ and $M=\begin{pmatrix}1&1\\1&0\end{pmatrix}$. Then $M\binom{F_n}{F_{n-1}}=\binom{F_{n+1}}{F_n}$, so $M^n=\begin{pmatrix}F_{n+1}&F_n\\F_n&F_{n-1}\end{pmatrix}$. Computing $M^n$ by repeated squaring needs $O(\log n)$ matrix products, against $n$ additions for the plain recurrence.
+
+\textbf{Eigenvalues.} The characteristic equation is $\lambda^2-\lambda-1=0$, with roots $\varphi=(1+\sqrt5)/2=1.618$ and $\psi=(1-\sqrt5)/2=-0.618$. Writing the starting vector in the eigenvectors gives Binet's formula $F_n=(\varphi^n-\psi^n)/\sqrt5$. Because $|\psi|<1$, $F_n$ is the integer nearest to $\varphi^n/\sqrt5$, and $F_{n+1}/F_n\to\varphi$.
+
+\textbf{Check (computed).} The matrix power gives $F_{50}=12\,586\,269\,025$; Binet evaluated in double precision gives $12586269025.00002$, still correct after rounding. But double precision has $16$ digits, so beyond $n\approx70$ the formula (and the rounded integer) is wrong, while integer repeated squaring stays exact with big integers. Computing the \emph{decaying} solution $\psi^n$ by the forward recurrence $x_{n+1}=x_n+x_{n-1}$ is unstable: rounding errors excite the growing solution and grow like $\varphi^n$.
+
+\textbf{Generalisation.} Any linear recurrence of order $d$ is a $d\times d$ matrix power, $O(d^3\log n)$; the number of walks of length $n$ in a graph is $A^n$.
+
+\textbf{Remember.} $M^n$ contains $F_{n+1},F_n,F_{n-1}$. \emph{Common mistake:} trusting floating-point Binet for large $n$, or the exponential recursion \texttt{fib(n-1)+fib(n-2)} without memoisation ($O(\varphi^n)$ calls).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#9]{Why is solving a least-squares problem $\min_x\|Ax-b\|_2$ through the normal equations $A^{\top}Ax=A^{\top}b$ numerically worse than a QR factorisation, and how does the condition number enter? Demonstrate with a fit of a degree-$7$ polynomial through $50$ points.}\label{ch38:jq-9}
+\textbf{Conditioning.} For a full-rank $A$ with singular values $\sigma_1\ge\dots\ge\sigma_n>0$ (the stretching factors of $A$ along its principal directions) the \glossa{condition number}{The condition number $\kappa$ measures how much a linear problem magnifies small errors: a relative error $\delta$ in the data can become a relative error up to $\kappa\delta$ in the solution. It is the ratio of the largest to the smallest stretching of the matrix. A matrix with $\kappa=10^{8}$ in double precision (16 digits) leaves only about 8 reliable digits. The analogy is a nearly parallel pair of lines: their intersection point moves a lot when one line is tilted slightly.} is $\kappa(A)=\sigma_1/\sigma_n$. The Gram matrix has singular values $\sigma_i^2$, so $\kappa(A^{\top}A)=\kappa(A)^2$. A solver loses about $\log_{10}\kappa$ digits; forming $A^{\top}A$ doubles the loss, and the information in the small singular values is lost in the rounding of the product itself.
+
+\textbf{QR.} Factor $A=QR$ with orthonormal $Q$ and triangular $R$; then $\|Ax-b\|=\|Rx-Q^{\top}b\|+$ constant, solved by back-substitution. Orthogonal transformations do not amplify errors, and the error depends on $\kappa(A)$ (and on the residual times $\kappa^2$ only in hard cases). The SVD is more robust still and handles rank deficiency with a truncation of small $\sigma_i$.
+
+\textbf{Computed.} Vandermonde matrix of $x\in[0,1]$ (50 points, monomials up to $x^7$), exact solution all ones: $\kappa(A)=1.1\times10^5$, $\kappa(A^{\top}A)=1.2\times10^{10}$; the maximum error of the normal-equations solution is about $6\times10^{-7}$ (it varies with the linear-algebra library), that of QR $10^{-12}$ and of \texttt{lstsq} (SVD) $4\times10^{-13}$: about $5$ more digits lost, consistent with squaring. At degree $15$ the normal equations would fail completely in double precision ($\kappa^2\gg10^{16}$).
+
+\textbf{When normal equations are acceptable.} Well-conditioned $A$, tall and very sparse systems where speed matters, or regularised problems (ridge regression adds $\lambda I$, improving the conditioning). Better: use orthogonal polynomials (Chebyshev) so $\kappa$ stays small.
+
+\textbf{Remember.} $\kappa(A^{\top}A)=\kappa(A)^2$; prefer QR or SVD. \emph{Common mistake:} computing the inverse $(A^{\top}A)^{-1}$ explicitly.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#10]{Newton's method $x_{k+1}=x_k-f(x_k)/f'(x_k)$ converges quadratically near a simple root. Show how this follows from a Taylor expansion, why it converges only linearly at a double root, and give an example in which it cycles forever, e.g.\ $f(x)=x^3-2x+2$ started at $x_0=0$.}\label{ch38:jq-10}
+\textbf{Quadratic convergence.} Let $r$ be a root with $f'(r)\ne0$ and $e_k=x_k-r$. Taylor: $0=f(r)=f(x_k)-f'(x_k)e_k+\tfrac12f''(\xi)e_k^2$, so $e_{k+1}=e_k-f(x_k)/f'(x_k)=\dfrac{f''(\xi)}{2f'(x_k)}e_k^2$. The error is squared each step: the number of correct digits doubles. Computed for $f=x^2-2$ from $x_0=1$: errors $0.086,\ 2.5\times10^{-3},\ 2.1\times10^{-6},\ 1.6\times10^{-12}$, and then machine precision.
+
+\textbf{Double root.} If $f=(x-r)^2g$ then $f'(x_k)\to0$ as $f(x_k)$ does, and $e_{k+1}=e_k/2$: linear convergence with ratio $1/2$. Computed for $f=(x-1)^2$ from $x_0=2$: errors $0.5,\ 0.25,\ 0.125,\ldots$ A multiplicity $m$ is repaired by $x_{k+1}=x_k-mf/f'$, which restores quadratic convergence.
+
+\textbf{Cycle.} For $f=x^3-2x+2$, $x_0=0$: $f=2$, $f'=-2$, so $x_1=1$; at $1$: $f=1$, $f'=1$, so $x_2=0$. The iteration alternates $0,1,0,1,\dots$ (computed), although a real root exists near $-1.77$. Newton's basin of attraction can be fractal (the Newton fractal in the complex plane for $z^3=1$).
+
+\textbf{Other failures.} $f'(x_k)\approx0$ throws the iterate far away; the iteration diverges for $f=x^{1/3}$ (each step doubles the error); an inflection can send it to infinity. Remedies: safeguard with bisection (bracketing, as in Brent's method), damped Newton with a line search, or a good initial guess from continuation.
+
+\textbf{Remember.} $e_{k+1}\approx\frac{f''}{2f'}e_k^2$; only local convergence. \emph{Common mistake:} stopping when $|f(x_k)|$ is small although the root is multiple and ill-conditioned.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#11]{Approximating a derivative by the forward difference $[f(x+h)-f(x)]/h$ has a truncation error that decreases with $h$ and a rounding error that increases when $h$ becomes small. Derive the optimal step size for the forward and the central difference in double precision, and verify with $f=\sin x$ at $x=1$.}\label{ch38:jq-11}
+\textbf{Forward difference.} Taylor: $\dfrac{f(x+h)-f(x)}h=f'(x)+\tfrac12hf''(x)+\dots$, truncation error $\approx\tfrac12h|f''|$. Rounding: each function value carries a relative error $\varepsilon=1.1\times10^{-16}$ (the \glossa{unit roundoff}{A computer stores a real number with about 16 significant decimal digits (double precision), so every stored value is wrong by a relative amount up to $\varepsilon\approx1.1\times10^{-16}$. Subtracting two nearly equal numbers, as $f(x+h)-f(x)$ does for small $h$, cancels the leading digits and leaves mostly this noise, which is then divided by the small $h$ and amplified. It is like measuring the difference of two long distances with a ruler that is accurate to a millimetre.}), so the numerator has an error $\sim\varepsilon|f|$ and the quotient $\sim\varepsilon|f|/h$. Total $E(h)\approx\tfrac12h|f''|+\varepsilon|f|/h$, minimal at $h\approx\sqrt{2\varepsilon|f|/|f''|}\sim\sqrt\varepsilon\approx10^{-8}$, where $E\sim\sqrt\varepsilon\approx10^{-8}$.
+
+\textbf{Central difference.} $[f(x+h)-f(x-h)]/2h=f'+\tfrac16h^2f'''+\dots$, error $\approx\tfrac16h^2|f'''|+\varepsilon|f|/h$, minimal at $h\sim\varepsilon^{1/3}\approx5\times10^{-6}$ with $E\sim\varepsilon^{2/3}\approx10^{-11}$.
+
+\textbf{Computed for $\sin$ at $x=1$} (Fig.~\ref{ch38:fig-audit-fdnoise}). Forward: $h=10^{-1}$ error $4.3\times10^{-2}$, then $\propto h$ down to $3.0\times10^{-9}$ at $h=10^{-8}$ (minimum), and growing to $5.4\times10^{-1}$ at $h=10^{-16}$ where $x+h=x$. Central: error $9\times10^{-4}$ at $h=0.1$, falling as $h^2$ to $1.1\times10^{-11}$ at $h=10^{-5}$, then rising to $2.8\times10^{-11}$ at $10^{-6}$ and $\sim10^{-8}$--$10^{-5}$ for smaller steps. Both match the predicted minima.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\textwidth]{ch38_fdnoise}
+\caption{Absolute error of the forward (solid black) and central (dashed red) difference approximation of $\cos 1=\mathrm d\sin x/\mathrm dx|_{x=1}$ against the step $h$. For large $h$ the truncation error falls as $h$ and $h^2$ (dotted slopes); below $h\approx10^{-8}$ (forward) and $10^{-5}$ (central) rounding noise, which grows like $1/h$, takes over.}\label{ch38:fig-audit-fdnoise}
+\end{figure}
+
+\textbf{Remedies.} Complex-step derivative $\mathrm{Im}\,f(x+\mathrm ih)/h$ has no subtractive cancellation (take $h=10^{-20}$); automatic differentiation is exact to rounding; Richardson extrapolation combines two step sizes. In a PDE solver the same trade-off decides how fine a mesh can be before rounding spoils a high-order derivative.
+
+\textbf{Remember.} $h_{\rm opt}\sim\varepsilon^{1/(p+1)}$ for an order-$p$ formula. \emph{Common mistake:} choosing $h$ as small as possible.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#12]{A simulation is run on three grids with $n=10,20,40$ cells and gives the numerical integral $2.0082,\ 2.0021,\ 2.0005$ (approximations of $\int_0^\pi\sin x\,dx=2$). How do you estimate the order of accuracy of the scheme when the exact answer is not known, and what extrapolated value do you obtain? Show the observed order and the Richardson estimate.}\label{ch38:jq-12}
+\textbf{Idea.} If the error behaves like $C h^p$, then three grids with a constant refinement ratio $r=2$ give the three unknowns $u_\infty$, $C$, $p$ without knowing $u_\infty$.
+
+\textbf{Derivation.} With $u(h)=u_\infty+Ch^p$: $\dfrac{u(2h)-u(h)}{u(h)-u(h/2)}=\dfrac{C(2^p-1)h^p}{C(2^p-1)h^p/2^p}=2^p$. Hence $p=\log_2\dfrac{u_1-u_2}{u_2-u_3}$ for the coarse-to-fine values $u_1,u_2,u_3$.
+
+\textbf{Numbers.} The midpoint rule for $\sin$ on $[0,\pi]$ with $n=10,20,40$ gives $u=2.008248,\ 2.002058,\ 2.000514$ (computed). Differences: $u_1-u_2=6.19\times10^{-3}$, $u_2-u_3=1.544\times10^{-3}$; ratio $4.01$, $p=2.003$: second order, as expected for the midpoint rule. The Richardson extrapolation $u_\infty\approx u_3-(u_2-u_3)/(2^p-1)$ gives $2.000514-0.000515=1.999999$, an error of about $10^{-6}$ against $5\times10^{-4}$ on the finest grid.
+
+\textbf{Practical points.} The three grids must be in the \glossa{asymptotic range}{The asymptotic range is the set of grids fine enough that the error is dominated by the leading term $Ch^p$ and the higher-order terms $h^{p+1},h^{p+2},\dots$ are negligible. On a grid that is too coarse (for instance a boundary layer with only two cells) the error behaves irregularly and the measured $p$ means nothing. A test: refine once more and see whether the computed $p$ stays about the same.} (check that $p$ is stable when a fourth grid is added); for any constant refinement ratio $r$ (not only $2$) the same algebra gives $\frac{u_1-u_2}{u_2-u_3}=r^p$, so $p=\log_r(\cdot)$; the extrapolated value is $u_\infty=u_3-(u_2-u_3)/(r^p-1)$; the grid convergence index (GCI) of Roache multiplies the Richardson error estimate by a safety factor $1.25$. If $p$ comes out far from the formal order, suspect a bug, a non-smooth solution (shock, singularity) or insufficient resolution; oscillatory convergence needs a different treatment.
+
+\textbf{Remember.} $p=\log_r\frac{u_1-u_2}{u_2-u_3}$. \emph{Common mistake:} using two grids only, or comparing grids with different boundary treatment.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#13]{A $50$\,Hz sine wave is sampled at $60$\,Hz. What frequency appears in the sampled data and why (aliasing)? State the Nyquist criterion, how to choose the sampling rate for a signal with bandwidth $B$, and why an anti-aliasing filter must come \emph{before} the sampler. Verify with an FFT.}\label{ch38:jq-13}
+\textbf{Result.} Sampling $\sin(2\pi f_0t)$ at rate $f_s$ gives the numbers $\sin(2\pi f_0n/f_s)$. Adding any integer multiple of $f_s$ to $f_0$ yields identical samples, because $2\pi(f_0+kf_s)n/f_s=2\pi f_0n/f_s+2\pi kn$. So all frequencies $f_0+kf_s$ are indistinguishable, and the observed one is the one in $[-f_s/2,f_s/2]$. For $f_0=50$, $f_s=60$: $50-60=-10$, i.e.\ a $10$\,Hz sine with reversed phase. An FFT of $60$ samples over one second has its peak at the $10$\,Hz bin (computed).
+
+\textbf{Nyquist--Shannon.} A signal with no content above $B$ is completely determined by samples at $f_s>2B$ (reconstruction by sinc interpolation). Content above $f_s/2$ folds back: a frequency $f$ appears at $|f-f_s\,\mathrm{round}(f/f_s)|$. In practice one samples at $2.5$ to $5$ times the bandwidth, because real filters are not ideal.
+
+\textbf{Anti-aliasing.} After sampling, aliased content cannot be separated from true content; the analogue low-pass filter must remove everything above $f_s/2$ before the sampler. In simulations, the same happens when a field with scales smaller than the grid spacing $\Delta$ is sampled on the grid: the unresolved wavenumbers fold into resolved ones; this is the origin of the aliasing error in the nonlinear term of pseudo-spectral codes (cured by $2/3$ dealiasing), and of the stroboscopic effect of wheels in films.
+
+\textbf{Time-series practice.} Choose $f_s$ from the highest frequency of interest (for vortex shedding at $f_v$, several harmonics: $f_s\gtrsim10f_v$), record long enough for the frequency resolution $1/T$, and use a window (Hann) to reduce leakage.
+
+\textbf{Remember.} Alias $=f-kf_s$; need $f_s>2B$. \emph{Common mistake:} filtering digitally after sampling.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#14]{Use dimensional analysis to guess the radius $R(t)$ of the fireball of a point explosion of energy $E$ in air of density $\rho$ (G.\,I.\ Taylor's estimate). Which exponent do you obtain, how is the energy then found from a photograph, and what number does it give for $R=134$\,m at $t=25$\,ms?}\label{ch38:jq-14}
+\textbf{Dimensional analysis.} The only parameters are $E$ (kg\,m$^2$\,s$^{-2}$), $\rho$ (kg\,m$^{-3}$) and the time $t$ (s); the radius is a length. A power-law combination $R=E^a\rho^bt^c$ requires: mass: $a+b=0$; length: $2a-3b=1$; time: $-2a+c=0$. Hence $a=1/5$, $b=-1/5$, $c=2/5$:
+\[R=\xi\Bigl(\frac{Et^2}{\rho}\Bigr)^{1/5},\]
+with a dimensionless constant $\xi$ of order one (the full similarity solution of the strong-shock equations gives $\xi\approx1.03$ for air, $\gamma=1.4$).
+
+\textbf{Consequences.} $R\propto t^{2/5}$: the front decelerates, $\dot R=\tfrac25R/t$. On a log--log plot of $R$ against $t$ the data fall on a straight line of slope $0.4$; the intercept gives $E$.
+
+\textbf{Estimate.} Inverting: $E=\rho R^5/t^2$ (taking $\xi=1$). With $\rho=1.2$\,kg/m$^3$, $R=134$\,m and $t=0.025$\,s: $E=1.2\times134^5/0.025^2=8.3\times10^{13}$\,J (computed), equivalent to $20$ kilotons of TNT ($4.2\times10^{12}$\,J per kiloton). The assumption: the strong-shock regime holds, i.e.\ the pressure behind the front is much larger than the ambient pressure, and the energy is released at a point.
+
+\textbf{Sensitivity.} Because $E\propto R^5$, a $10\%$ error in $R$ gives a $60\%$ error in $E$; because $E\propto t^{-2}$, errors in time also matter.
+
+\textbf{Remember.} Dimensional analysis fixes exponents but not the constant. \emph{Common mistake:} forgetting that this only applies while the shock is strong ($R$ well below the radius at which the blast overpressure equals ambient pressure).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#15]{What is the maximum efficiency of a heat engine operating between a hot reservoir at $T_h$ and a cold one at $T_c$ (Carnot), and what are the corresponding limits for a refrigerator and a heat pump? Evaluate for a steam plant with $T_h=800$\,K and $T_c=300$\,K and for a heat pump warming a house at $50^{\circ}$C from air at $0^{\circ}$C, and explain why real efficiencies are lower.}\label{ch38:jq-15}
+\textbf{Carnot limit.} A reversible engine between temperatures $T_h$ and $T_c$ (in kelvin) takes heat $Q_h$, rejects $Q_c$ and delivers work $W=Q_h-Q_c$. Reversibility gives zero entropy production, $Q_h/T_h=Q_c/T_c$, so the efficiency is $\eta=W/Q_h=1-T_c/T_h$. No engine can do better, otherwise combined with a reversible one run backwards it would transfer heat from cold to hot without work (second law).
+
+\textbf{Numbers.} $T_h=800$\,K, $T_c=300$\,K: $\eta_{\max}=1-300/800=0.625$. Real steam plants run at $\sim40\%$ because heat is added over a range of temperatures (not at $T_h$), turbines and pumps have irreversibilities, and the condenser is above ambient. Raising $T_h$ to $900$\,K gives $0.667$.
+
+\textbf{Heat pump and refrigerator.} The coefficient of performance of a heat pump (heat delivered per work) is $\mathrm{COP}_{\rm hp}=T_h/(T_h-T_c)$: for $T_h=323$\,K, $T_c=273$\,K: $6.5$ (computed $6.46$); real devices achieve $2.5$ to $4$. A refrigerator has $\mathrm{COP}=T_c/(T_h-T_c)$: $15$ for $300$\,K and $320$\,K. A heat pump delivers more heat than the electrical energy it uses, because it moves heat rather than creating it; the smaller the temperature lift, the better.
+
+\textbf{Why real values are lower.} Finite temperature differences for heat transfer (the rate of heat transfer needs a gradient; the Curzon--Ahlborn efficiency $1-\sqrt{T_c/T_h}=0.39$ for maximum power at $800/300$\,K is surprisingly close to real plants), friction, leaks, and non-ideal working fluids.
+
+\textbf{Remember.} $\eta=1-T_c/T_h$ with absolute temperatures. \emph{Common mistake:} using Celsius, giving an efficiency above $1$ or an error of a factor of two.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#16]{A resistor $R=1$\,k$\Omega$ and a capacitor $C=100$\,nF form a low-pass filter. Find the time constant, the cut-off frequency, and the gain and phase at the cut-off. Then, for a series $LC$ circuit with $L=10$\,mH, $C=1\,\mu$F and $R=10\,\Omega$, find the resonance frequency and the quality factor, and relate both to a mechanical analogy.}\label{ch38:jq-16}
+\textbf{RC low pass.} The output across the capacitor obeys $RC\,\dot V_{out}+V_{out}=V_{in}$. The time constant is $\tau=RC=10^3\times10^{-7}=10^{-4}$\,s (a step response reaches $63\%$ in $\tau$). For $V_{in}=\mathrm e^{\mathrm i\omega t}$ the transfer function is $H=1/(1+\mathrm i\omega\tau)$, gain $|H|=1/\sqrt{1+\omega^2\tau^2}$. The cut-off is where the gain is $1/\sqrt2$ ($-3$\,dB): $f_c=1/(2\pi RC)=1592$\,Hz (computed $1591.5$), where the phase is $-45^{\circ}$. Above $f_c$ the gain falls as $1/f$ ($-20$\,dB per decade).
+
+\textbf{Series RLC.} The charge obeys $L\ddot q+R\dot q+q/C=V(t)$. The resonance frequency is $f_0=1/(2\pi\sqrt{LC})=1/(2\pi\sqrt{10^{-2}\times10^{-6}})=1592$\,Hz (computed $1591.5$, equal to the cut-off above only because the values were chosen so), and the quality factor $Q=\dfrac1R\sqrt{L/C}=\dfrac{100}{10}=10$, where $\sqrt{L/C}=100\,\Omega$. The bandwidth between half-power points is $f_0/Q=159$\,Hz; the voltage across $C$ at resonance is $Q$ times the driving voltage; the free-oscillation amplitude decays with time constant $2L/R=2$\,ms, about $3$ periods ($Q/\pi$ periods per amplitude $e$-fold).
+
+\textbf{Mechanical analogy.} $L\leftrightarrow$ mass, $1/C\leftrightarrow$ spring constant, $R\leftrightarrow$ damper, charge $\leftrightarrow$ displacement, current $\leftrightarrow$ velocity. The RC circuit is a first-order system like a thermometer in a liquid bath or a viscous-damped body with no inertia; the RLC circuit is a damped harmonic oscillator, which models, for instance, a vortex-induced vibrating cylinder in a flow.
+
+\textbf{Remember.} $f_c=1/2\pi RC$; $f_0=1/2\pi\sqrt{LC}$; $Q=\sqrt{L/C}/R$. \emph{Common mistake:} using $\omega=1/RC$ as a frequency in hertz.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#17]{A feedback controller acts on a measurement that is delayed by $\tau$: $\dot x(t)=-k\,x(t-\tau)$. For which gains $k$ is the zero solution stable? Derive the critical condition $k\tau=\pi/2$, find the oscillation frequency at the threshold, and check numerically. Why do delays destabilise feedback loops?}\label{ch38:jq-17}
+\textbf{Characteristic equation.} Try $x=\mathrm e^{st}$: $s=-k\mathrm e^{-s\tau}$. For $\tau=0$ the root is $s=-k<0$ (stable for $k>0$). A delay can only change stability when a root crosses the imaginary axis, $s=\mathrm i\omega$ ($\omega>0$): $\mathrm i\omega=-k(\cos\omega\tau-\mathrm i\sin\omega\tau)$. Real part: $0=-k\cos\omega\tau$, so $\omega\tau=\pi/2+n\pi$; imaginary part: $\omega=k\sin\omega\tau$, requiring $\sin\omega\tau>0$ and thus $\omega\tau=\pi/2$ (first crossing), $\omega=k$. Hence the critical condition is $k\tau=\pi/2$, with oscillation frequency $\omega=k=\pi/(2\tau)$, period $4\tau$.
+
+\textbf{Result.} Stable for $0<k\tau<\pi/2$; for $k\tau>\pi/2$ a pair of roots has positive real part, and the solution oscillates with growing amplitude (a \glossa{Hopf bifurcation}{A Hopf bifurcation is the birth of an oscillation: when a parameter (here the gain $k$) passes a critical value, a pair of complex-conjugate eigenvalues crosses the imaginary axis, the steady state loses stability and a periodic motion with a definite frequency appears or grows. Vortex shedding behind a cylinder at Reynolds number about $47$ is the classic fluid example. Here the growing oscillation at the threshold has frequency $\omega=k$.}).
+
+\textbf{Computed.} Euler integration with step $10^{-3}$, $\tau=1$ and history $x=1$: for $k=1.4$ ($<1.571$) the largest $|x|$ in the window $60<t<65$ is $0.007$ (still decaying), for $k=1.7$ it is $42$ (growing).
+
+\textbf{Interpretation.} The controller reacts to where the system was. If the reaction time is a quarter period of the oscillation it can reinforce rather than damp; a phase lag of $90^{\circ}$ at the crossover turns negative into positive feedback. The delay is infinite-dimensional (infinitely many roots), but only the crossing roots matter. This explains why drivers overcorrect with a slow response, why thermostats oscillate, why pitch-control of a flapping foil can flutter, and why numerical schemes with a lagged coupling term need a smaller step. Design rule: the loop gain at the frequency where the delay-induced phase lag is $180^{\circ}$ must be less than one (gain and phase margins).
+
+\textbf{Remember.} $k\tau<\pi/2$. \emph{Common mistake:} using a rational Pad\'e approximation of $\mathrm e^{-s\tau}$ of too low order and getting the stability boundary wrong.
+\end{qa}
+
+\begin{qa}[interview; JQ38\#18]{Estimate the time to boil water in an electric kettle and the cost of doing it. How much energy does a kettle of $1$\,L of water at $20^{\circ}$C need to reach $100^{\circ}$C, how long does a $2$\,kW element take, and what does this say about energy units (joule, kilowatt-hour) and the cost per cup?}\label{ch38:jq-18}
+\textbf{Energy.} The specific heat of water is $c=4186$\,J\,kg$^{-1}$\,K$^{-1}$, mass $m=1$\,kg, temperature rise $\Delta T=80$\,K: $Q=mc\Delta T=1\times4186\times80=3.35\times10^5$\,J (a third of a megajoule).
+
+\textbf{Time.} Power $P=2000$\,W: $t=Q/P=167$\,s (computed $167.4$), about $2.8$ minutes, assuming no losses; a real kettle is $\sim85$--$90\%$ efficient, so $\sim3.2$ minutes. Boiling it away completely would need $\sim2.26$\,MJ/kg of latent heat, $6.7$ times more than heating to the boiling point.
+
+\textbf{Units and cost.} $1$\,kWh $=3.6\times10^6$\,J, so $0.335$\,MJ $=0.093$\,kWh. At an assumed price of $0.30$ currency units per kWh (about the European household level) the cost is $0.028$ units, i.e.\ about $3$ cents (computed $0.0279$) per litre, $0.7$ cent per cup of $250$\,mL.
+
+\textbf{Sanity checks.} A person at rest dissipates $\sim100$\,W, so the energy of this kettle equals $56$ minutes of a person's metabolism; a typical household uses $\sim10$\,kWh per day $\approx400$\,W on average, so a kettle at $2$\,kW is high power but a short duration; a $60$\,W incandescent bulb running for $1.5$\,h uses the same energy. The mains socket limit of about $2.3$\,kW at $230$\,V ($10$\,A) or $1.8$\,kW at $120$\,V ($15$\,A) explains the power rating.
+
+\textbf{Remember.} $Q=mc\Delta T$; $1$\,kWh $=3.6$\,MJ. \emph{Common mistake:} confusing power (kW) with energy (kWh).
+\end{qa}
+
+\begin{qa}[interview; JQ38\#19]{Why is the sky blue and the sunset red? Use Rayleigh scattering, in which the scattered intensity from particles much smaller than the wavelength $\lambda$ scales like $\lambda^{-4}$, to compute how much more blue ($450$\,nm) than red ($700$\,nm) light is scattered, and say why the sky is not violet.}\label{ch38:jq-19}
+\textbf{Scaling.} A molecule smaller than the wavelength is driven by the incident electric field as an oscillating dipole of strength proportional to the field. The radiated power of a dipole is proportional to the fourth power of the frequency (acceleration squared of the charge, $\omega^4$), so the scattering cross-section scales as $\omega^4\propto\lambda^{-4}$ (Lord Rayleigh, 1871).
+
+\textbf{Numbers.} Blue to red: $(700/450)^4=5.86$ (computed): blue light is scattered about $6$ times more than red; violet ($400$\,nm) to red: $(700/400)^4=9.4$. Hence light from outside the direction of the sun is bluish.
+
+\textbf{Why not violet.} The solar spectrum has less violet than blue, the upper atmosphere absorbs some of it, and the eye's sensitivity falls steeply below $450$\,nm; the combination makes the sky appear light blue. 
+
+\textbf{Sunsets.} At sunset the light travels through a much longer path in the atmosphere (a factor of $\sim38$ in air mass at the horizon against the zenith). The attenuation is $\exp(-\tau_\lambda m)$ with optical depth $\tau\propto\lambda^{-4}$; blue is removed first, leaving orange and red. A thicker haze with large particles (comparable to $\lambda$, Mie scattering, nearly independent of wavelength) makes clouds white and the sky whitish.
+
+\textbf{Polarisation.} Light scattered at $90^{\circ}$ to the sun is strongly linearly polarised, which explains the effect of polarising sunglasses on the sky; bees use this for navigation.
+
+\textbf{Remember.} Scattering $\propto\lambda^{-4}$; ratio $\approx6$ for blue/red. \emph{Common mistake:} attributing the blue to the reflection from the sea or to absorption of red light by air.
+\end{qa}
+
+\begin{qa}[notebook P681]{Consider the roots of the quadratic equation $x^2-(3+2\varepsilon)x+2+\varepsilon=0$ for small $\varepsilon$. Using a perturbation expansion $x=x_0+\varepsilon x_1+\varepsilon^2x_2+\cdots$, show that the roots are $1-\varepsilon+3\varepsilon^2+\cdots$ and $2+3\varepsilon-3\varepsilon^2+\cdots$.}\label{ch38:cp-p681}
+\textbf{Idea.} For $\varepsilon=0$ the equation is easy, $x^2-3x+2=(x-1)(x-2)=0$. For small $\varepsilon$ each root moves a little, and we compute the shift order by order (a regular perturbation).
+
+\textbf{Order $\varepsilon^0$.} $x_0=1$ or $x_0=2$.
+
+\textbf{Order $\varepsilon^1$.} Insert the expansion and collect the coefficient of $\varepsilon$: $2x_0x_1-3x_1-2x_0+1=0$, so $x_1=\dfrac{2x_0-1}{2x_0-3}$. For $x_0=1$: $x_1=1/(-1)=-1$. For $x_0=2$: $x_1=3/1=3$. (The denominator $2x_0-3$ is the derivative of the polynomial at the root; it does not vanish because the roots are simple, which is what makes the expansion regular.)
+
+\textbf{Order $\varepsilon^2$.} The coefficient of $\varepsilon^2$ is $x_1^2+2x_0x_2-3x_2-2x_1=0$, so $x_2=\dfrac{2x_1-x_1^2}{2x_0-3}$. For $x_0=1$ ($x_1=-1$): $x_2=(-2-1)/(-1)=3$. For $x_0=2$ ($x_1=3$): $x_2=(6-9)/1=-3$. Therefore
+\[x=1-\varepsilon+3\varepsilon^2+\cdots,\qquad x=2+3\varepsilon-3\varepsilon^2+\cdots\]
+\textbf{Check.} The exact roots are $x=\tfrac12\big[3+2\varepsilon\pm\sqrt{1+8\varepsilon+4\varepsilon^2}\big]$; expanding the square root with the binomial series reproduces both series (verified symbolically). For $\varepsilon=0.01$: exact roots $0.99029$ and $2.02971$, series $0.99030$ and $2.02970$. \textbf{What to remember:} the expansion is regular when the unperturbed roots are simple; if $\varepsilon$ multiplied the highest power, a root would run off to infinity and a singular perturbation would be needed.
+\end{qa}
+
+\begin{qa}[user Q8]{What are the Jacobi elliptic functions $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$, how are they defined, how do they reduce to ordinary trigonometric and hyperbolic functions, and where do they appear in physics (for example the pendulum)?}\label{ch38:uqa-8}
+\textbf{Plain words.} Sine is the inverse of the integral $u=\int_0^\varphi\mathrm d\theta=\varphi$ (arc length on the unit circle): $\sin u$ is the height at arc length $u$. Jacobi's functions do the same for a modified integral of the type that gives the arc length of an \emph{ellipse}, with a parameter $m\in[0,1]$:
+\[u=\int_0^{\varphi}\frac{\mathrm d\theta}{\sqrt{1-m\sin^2\theta}}\;\Longrightarrow\;\mathrm{sn}(u|m)=\sin\varphi,\;\;\mathrm{cn}(u|m)=\cos\varphi,\;\;\mathrm{dn}(u|m)=\sqrt{1-m\,\mathrm{sn}^2}.\]
+The integral is an incomplete elliptic integral of the first kind; $\varphi$ is the ``amplitude''; and $\mathrm{sn}^2+\mathrm{cn}^2=1$, $\mathrm{dn}^2+m\,\mathrm{sn}^2=1$.
+
+\textbf{Limits.} $m=0$: $\mathrm{sn}=\sin$, $\mathrm{cn}=\cos$, $\mathrm{dn}=1$. $m\to1$: $\mathrm{sn}\to\tanh u$, $\mathrm{cn},\mathrm{dn}\to\mathrm{sech}\,u$ (the period becomes infinite: solitary wave shape). In between they are periodic with real period $4K(m)$, where $K(m)=\int_0^{\pi/2}\mathrm d\theta/\sqrt{1-m\sin^2\theta}$ is the complete elliptic integral ($K(0)=\pi/2$, $K(0.5)=1.8541$, $K(0.99)=3.696$, computed) and a second, imaginary period $2\mathrm i K'(m)$ with $K'(m)=K(1-m)$: they are doubly periodic, which is the key difference from trigonometric functions.
+
+\textbf{Pendulum.} $\ddot\theta=-\sin\theta$ released from rest at $\theta_0$ has the exact solution $\sin(\theta/2)=k\,\mathrm{sn}(t+K|m)$, $k=\sin(\theta_0/2)$, $m=k^2$. I verified this against a numerical integration for $\theta_0=90^\circ$: maximum difference below $10^{-10}$ (set by the integrator tolerance). The period is $T=4K(m)/\omega_0$ with $\omega_0=1$ here, so for $90^\circ$ amplitude $T/T_0=2K(0.5)/\pi=1.180$, where $T_0=2\pi/\omega_0$ is the small-amplitude period, and $2.35$ for $m=0.99$ (amplitude $168.6^\circ$). Other uses: cnoidal waves (the periodic solution of the Korteweg--de Vries equation is a $\mathrm{cn}^2$), the free rigid body (Euler's equations are solved by $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$), and conformal maps of rectangles.
+
+\textbf{Remark on conventions.} Some books use the modulus $k$ with $m=k^2$; the numbers above use the parameter $m$, as in scipy.
+
+\textbf{What to remember.} $\mathrm{sn},\mathrm{cn},\mathrm{dn}$ are the inverse of an elliptic integral, reduce to trigonometric or hyperbolic functions at $m=0,1$, and solve the nonlinear oscillator exactly. Common mistake: mixing the parameter $m$ with the modulus $k=\sqrt m$.
+\end{qa}
+
+\begin{qa}[user Q9]{Can Jacobi elliptic functions be used to generate a hexahedral (brick-shaped cell) computational mesh? Is there an established method, and where would $\mathrm{sn}$, $\mathrm{cn}$, $\mathrm{dn}$ enter?}\label{ch38:uqa-9}
+\textbf{Honest answer.} I do not know of a standard hexahedral-meshing algorithm that is built on Jacobi elliptic functions; I would not state that one exists. What is true and checkable is the following mechanism through which they can enter, flagged from memory as a design idea.
+
+\textbf{Where they naturally appear: conformal maps.} In two dimensions a quadrilateral mesh of a domain is the image of a Cartesian grid under a map $z=g(w)$; if $g$ is analytic (conformal), the grid lines stay orthogonal and the cells are locally squares scaled by $|g'|$. The Schwarz--Christoffel map from the upper half plane to a polygon is built from integrals; for a \emph{rectangle} that integral is an elliptic integral, so the map from the rectangle to the half-plane is $w=\mathrm{sn}(z|m)$. I checked numerically ($m=0.5$): the rectangle $[-K,K]\times[0,K']$ is mapped by $\mathrm{sn}$ onto the upper half-plane, its bottom side to $[-1,1]$, the right side to $[1,1/k]$ (values $1\to1.414$, with $1/k=1.4142$), the top to $|x|>1/k$; interior points had positive imaginary part. So the rectangle-to-half-plane map, and its inverse, are elliptic.
+
+\textbf{From 2D to hexahedra.} A hexahedral mesh can be built by sweeping a 2D quadrilateral mesh along an axis (extrusion): quad mesh $\times$ layers. So an elliptic-function-based conformal quad mesh of a cross-section (rectangular or slot-like) extruded in the third direction gives a hex mesh. This only works for domains that are the product of a 2D shape and a line; general 3D domains have no conformal maps (Liouville's theorem: in 3D only M\"obius maps are conformal), so elliptic functions cannot do the general case.
+
+\textbf{Practical meshing.} General hex meshes use block-structured/multiblock decomposition, sweeping, or PDE-based smoothing (see the question on elliptic mesh smoothing). Elliptic functions are useful for analytic test grids and for periodic or rectangle-to-disk problems, not as a general generator.
+
+\textbf{What to remember.} Link: $\mathrm{sn}$ conformally maps a rectangle to the half-plane; limit: no 3D conformal maps. Treat any claim of a general Jacobi-function hex mesher with caution.
+\end{qa}
+
+\begin{qa}[user Q10]{The Jacobi functions $\mathrm{sn},\mathrm{cn},\mathrm{dn}$ generalise sine and cosine. Can they serve as basis functions in a Fourier-series-like expansion?}\label{ch38:uqa-10}
+\textbf{Short answer.} They can be expanded \emph{in} Fourier series, and they can be used as building blocks in special cases, but they are not a better general-purpose basis than $\sin$ and $\cos$.
+
+\textbf{Why not a basis.} A Fourier basis is a family $\{\sin nx,\cos nx\}$: eigenfunctions of $-\mathrm d^2/\mathrm dx^2$ that are orthogonal because the operator is self-adjoint. $\mathrm{sn}(u|m)$ is one function (for fixed $m$) that solves a \emph{nonlinear} equation, $y'^2=(1-y^2)(1-my^2)$; scaled copies $\mathrm{sn}(ju)$ are not orthogonal. For $m=0.5$ over a period (computed) the Gram matrix of $\mathrm{sn}(u),\mathrm{sn}(2u),\mathrm{sn}(3u)$ has diagonal $0.5431$ and off-diagonal $\langle\mathrm{sn}(u),\mathrm{sn}(3u)\rangle=0.0224$, so they are not orthogonal. Linear completeness is no problem (they are periodic and smooth), but you would need a Gram--Schmidt step and gain nothing.
+
+\textbf{What the Fourier series of sn looks like.} With $q=\mathrm e^{-\pi K'/K}$,
+\[\mathrm{sn}(u|m)=\frac{2\pi}{\sqrt m\,K}\sum_{n\ge0}\frac{q^{n+1/2}}{1-q^{2n+1}}\sin\frac{(2n+1)\pi u}{2K}.\]
+I confirmed the first four coefficients numerically ($1.04127$, $0.043056$, $0.001860$, $8.04\times10^{-5}$ for $m=0.5$, $q=0.0432$, agreement to $10^{-13}$). Only odd sine harmonics appear and they fall geometrically like $q^{n}$. So for $m=0.5$ three harmonics hold $99.99999\%$ of the energy; for $m=0.99$ one needs harmonics up to the $9$th for $99.99\%$ (computed) because the waveform sharpens into a $\tanh$ kink-like shape. Conversely, a function of that shape is represented much more compactly by a single $\mathrm{sn}$ with the right $m$ than by many sines: the useful role is as a \emph{nonlinear} one-parameter family fitted to waves of cnoidal form (e.g. periodic KdV waves, strongly nonlinear pendulum motion), not as an orthogonal basis.
+
+\textbf{Other expansions.} Orthogonal functions that generalise Fourier modes come from \emph{linear} eigenproblems: Mathieu and Lam\'e functions (the Lam\'e equation has Jacobi functions in its coefficient and its special solutions are built from $\mathrm{sn},\mathrm{cn},\mathrm{dn}$), Legendre, Chebyshev.
+
+\textbf{What to remember.} Fourier-expand sn, do not expect sn to be a basis. Common mistake: assuming that because a function generalises sine, its dilations form an orthogonal family.
+\end{qa}

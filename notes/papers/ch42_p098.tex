@@ -1,0 +1,16 @@
+\section{Feedback control for form-drag reduction on a bluff body with a blunt trailing edge, Dahan, Morgans and Lardeau (2012)}
+\begin{qa}[Dahan 2012]{How was feedback control used to reduce the form drag of a bluff body with a blunt trailing edge by Dahan, Morgans and Lardeau?}\label{ch42:p98-q1}
+(From memory of the paper.) A sensor in the wake (a pressure or velocity signal) measures the oscillation due to vortex shedding and the controller drives an actuator near the trailing edge so as to damp the shedding mode. The controller is designed from a low-order model identified from the simulation of the flow. Weakening the shedding lengthens the formation region, raises the base pressure and reduces the drag.
+
+Remember: controlling the unsteady shedding mode reduces the mean drag.
+\end{qa}
+\begin{qa}[Dahan 2012]{Why does form drag depend on vortex shedding for a blunt trailing edge?}\label{ch42:p98-q2}
+For a body with a blunt trailing edge, almost all the drag is form drag, that is the integral of pressure over the base, $D=\int p\,n_x\,dS$ with $n_x$ the streamwise component of the surface normal. The base pressure is low because the separated shear layers roll up into vortices close to the base, and the suction is stronger the shorter the formation length of the vortices. Weakening the alternate shedding moves the vortex formation downstream, raising the base pressure and reducing $D$. This is the argument of the paper and of the splitter-plate literature. (General physics; the paper's percentage reduction is from memory and not quoted.)
+
+Remember: weaker shedding means a longer formation length and a higher base pressure.
+\end{qa}
+\begin{qa}[Dahan 2012]{What is a reduced-order model for controller design, and why is it needed here?}\label{ch42:p98-q3}
+Direct control design on the Navier--Stokes equations is not feasible in real time, so one identifies a low-order linear model between actuator input $u$ and sensor output $y$, for instance by system identification of simulation data, with a transfer function $G(s)$ capturing the shedding frequency. A feedback law $u=-K y$ (e.g. a robust or loop-shaping design) is then computed to move the poles of the shedding mode into the stable half plane. The design must also tolerate the neglected dynamics and time delays between actuator and sensor. (Standard approach; the specific model orders and controller type in the paper are from memory and not quoted.)
+
+Remember: identify a small model of the shedding mode, then design a feedback law for it.
+\end{qa}

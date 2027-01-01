@@ -1,0 +1,19 @@
+\section{Detection and control of combustion instability based on the concept of dynamical system theory, Gotoda et al.\ (2014)}
+\begin{qa}[Gotoda 2014]{What approach does the paper take to combustion instability?}\label{ch45:p78-q1}
+(From memory of the paper.) Treat the pressure fluctuation in a combustor as the output of a nonlinear dynamical system, reconstruct the attractor from the time series by delay embedding and characterise it with nonlinear time-series tools (permutation entropy, recurrence analysis, Lyapunov exponent or correlation dimension). The aim is to detect the transition to instability and to design a control strategy. Remember: dynamical-systems view of combustion dynamics.
+\end{qa}
+\begin{qa}[Gotoda 2014]{What is permutation entropy and why is it useful here?}\label{ch45:p78-q2}
+For embedding dimension $m$ and delay $\tau$, each window of $m$ samples is mapped to one of $m!$ ordinal patterns; with $p_\pi$ the relative frequency of pattern $\pi$, the permutation entropy is $H=-\sum_\pi p_\pi\ln p_\pi$, often normalised by $\ln m!$ to the range $[0,1]$. Noise has $H\to1$, a periodic signal has small $H$. It is robust against noise and cheap. Example: $m=3$: a pure monotonic ramp has only 1 pattern ($H=0$); white noise has 6 equally likely patterns ($H=\ln6$, normalised 1). Remember: $H$ measures disorder of the ordinal structure.
+\end{qa}
+\begin{qa}[Gotoda 2014]{What dynamical transition did the authors observe as the control parameter was varied?}\label{ch45:p78-q3}
+(From memory.) In a swirl-stabilised combustor, the pressure dynamics change from stochastic (combustion noise) with high permutation entropy, through intermittency, to a low-dimensional limit-cycle (or chaotic) oscillation with low entropy, as the flow rate or equivalence ratio is changed; the paper shows the attractor and recurrence plots in each state. Details of the regimes (including chaotic ones) are not reliably recalled. Remember: entropy drops as order sets in.
+\end{qa}
+\begin{qa}[Gotoda 2014]{How is control of instability proposed or tested?}\label{ch45:p78-q4}
+(From memory.) Based on the characterisation, the authors apply a form of control (e.g. a secondary fuel injection or a periodic perturbation, or a feedback), and use the nonlinear measures to evaluate whether the dynamics goes from a limit cycle back to a low-amplitude irregular state. The details of the actuation are not recalled with confidence. Remember: measures serve as both detector and control assessment.
+\end{qa}
+\begin{qa}[Gotoda 2014]{What is the delay-embedding theorem that underlies the reconstruction?}\label{ch45:p78-q5}
+Takens' theorem states that for a $d$-dimensional attractor, the delay vectors $(x(t),x(t-\tau),\ldots,x(t-(m-1)\tau))$ with $m>2d$ form an embedding (diffeomorphic image) of the attractor for generic observables, so invariants such as dimension and Lyapunov exponents can be estimated from a scalar series. Remember: $m\ge2d+1$ suffices in theory.
+\end{qa}
+\begin{qa}[Gotoda 2014]{What are the limits of this approach for turbulent combustors?}\label{ch45:p78-q6}
+Turbulence is high-dimensional and noisy, so strictly low-dimensional chaos cannot be established, and dimension estimates are unreliable; the approach is used as a characterisation rather than as proof of chaos, and the complexity measures depend on the embedding parameters. Remember: use measures comparatively.
+\end{qa}

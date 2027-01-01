@@ -1,0 +1,16 @@
+\section{Modal and transient dynamics of jet flows, Garnaud et al. (2013)}
+\begin{qa}[Garnaud 2013b]{What is compared in this paper and what is the main conclusion?}\label{ch43:p50-q1}
+Garnaud, Lesshafft, Schmid and Huerre study the linear stability of incompressible and compressible isothermal jets from two viewpoints: the temporal eigenmodes of the linearized operator (modal analysis) and the optimal initial perturbations that give the maximum transient energy growth (non-modal analysis). The conclusion is that the transient-growth analysis is robust and allows a physical interpretation of the main instability mechanisms, whereas the modal representation is inadequate: neither the eigenvalue spectrum nor the shape of the eigenmodes characterizes the dynamics of the flow in these settings.
+\end{qa}
+\begin{qa}[Garnaud 2013b]{Why does the modal description fail for jets?}\label{ch43:p50-q2}
+The jet is convectively unstable and strongly non-normal: perturbations are amplified while advected downstream and then leave the computational domain. Its global eigenmodes are damped, are sensitive to the numerical domain and boundary treatment, and are non-orthogonal, so the eigenvalues do not tell the amplification of a given perturbation. The authors also use simple model problems to show that this is an inherent problem of the modal approach in a stable, convection-dominated configuration, and not just a numerical artefact.
+\end{qa}
+\begin{qa}[Garnaud 2013b]{What does the optimal initial perturbation look like and what is the growth mechanism?}\label{ch43:p50-q3}
+(From memory of the paper.) The optimal perturbation is tilted against the shear and develops, through the Orr mechanism, into a Kelvin--Helmholtz wave packet, with the energy grown over times of the order of the advective time over the potential-core length. The transient-growth computation also gives the associated physical mechanisms, which the abstract describes as interpretable, in contrast to the eigenmodes. I am not certain of the quantitative gains.
+\end{qa}
+\begin{qa}[Garnaud 2013b]{How does this paper connect to the forced-response (resolvent) description of the preferred mode?}\label{ch43:p50-q4}
+Both papers of the series are non-modal: this one shows that transient growth, started from optimal initial conditions, captures the dynamics, and the companion paper on the preferred mode shows that the optimal harmonic forcing, from the resolvent, predicts the preferred frequency. The resolvent describes the asymptotic response to persistent forcing, such as noise, and the transient growth describes the response to an initial perturbation; both are controlled by the non-normality of the operator. For jet noise and turbulence modelling, the forced response is more directly relevant.
+\end{qa}
+\begin{qa}[Garnaud 2013b]{What did the paper change in thinking about jets?}\label{ch43:p50-q5}
+It argued that, for jets, the usual global-mode paradigm, which was successful for oscillator flows like the cylinder wake, should be replaced by non-modal tools, because jets are noise amplifiers. This is the basis for the use of the resolvent and optimal forcing for turbulent jets, and for the later analysis of coherent structures in jets by spectral POD and resolvent models, as in the later papers of this chapter.
+\end{qa}

@@ -1,0 +1,27 @@
+# Corrections, chapter 07
+- [20250402#282] Singular K: notes said noise-free output coordinates (lambda_i=0) satisfy y_i=0 a.s. and can be discarded -> they are y_i=x_i, a noiseless channel (infinite capacity); discarding them loses the best channels.
+- [20250402#286] Whitening filter written as H^{-1} and H~=H/H_Z -> correct whitener is S_Z^{-1/2} (spectral factor of the noise PSD); dividing by H (zero forcing) leaves noise PSD S_Z/|H|^2, still coloured.
+- [20250402#284] Multipath called "an example of coloured-noise vector Gaussian channel" -> it is a linear channel with memory (filter on the signal); it maps to coloured noise only after equalisation (effective noise S_Z/|H|^2). Flat-fading condition clarified (tau_max << symbol period).
+- [20250402#291] Final capacity formula C=(1/2pi) int max(0, 1/2 log(P(w)/S_Z(w))) dw -> integrand must be 1/2 log(1+P(w)/S_Z(w)) with P=(nu-S_Z)^+, i.e. 1/2 log^+(nu/S_Z).
+- [20250402#289] Szego theorem attributed to "1955" and hypotheses (PSD for all n) mixed up -> Szego (1915/20), Kac-Murdock-Szego 1953 form; hypotheses: real symmetric absolutely summable r_k; K_n PSD for all n is equivalent to S>=0 and is not needed for the theorem; eigenvalues lie in [min S, max S].
+- [20250402#288] "Capacity per block via Szego" sketch lacked a correct converse; replaced by the n-letter formula C=lim C_m/m (information stable Gaussian channels), plus guard-interval achievability. Units (nats vs bits) clarified.
+- [20250402#283] "Noise concentrates along the semi-major axis" -> variance (energy) is largest along the major axis; samples are not confined there; high-dimensional mass is in a thin shell z^T K^-1 z ~ d; signal should be placed along minor axes.
+- [20250402#280] Perturbation argument: constant factor 1/2 and direction of inequality made explicit (equal marginal return log e /(2(sigma^2+P)) on all active channels); notation clash lambda (water level vs multiplier vs eigenvalue) resolved by using nu for the water level.
+- [20250402#274] Notes' E_b/N0 "P/2W over N0/2 -> 0" fragment clarified: E_b/N0 = gamma/eta = (2^eta-1)/eta at capacity; value at eta=10 is 20.1 dB (checked).
+- [20250402#273] Shape claim for C(W): proved monotonic increase via f(x)=ln(1+x)/x decreasing; half-capacity bandwidth x=2.51, 90% at x=0.230 (numerics).
+- [20250402#270] "Doubling W doubles C" holds only at fixed SNR; at fixed P C(W) saturates at (P/N0) log2 e.
+- [20250402#271] "SNR=2^n-1 gives n bits" -> n bit/s/Hz; one extra bit/s/Hz needs gamma'=2 gamma+1 (+3.01 dB at high SNR).
+- [20250402#276/277] Parallel channel power constraint written per channel (E X_k^2<=P_k) -> joint budget sum P_k<=P; vector channel power constraint is total over d coordinates.
+- [20250408#296] Closedness proof rewritten (slack bookkeeping eta/2, tau/2); region convex => R(D) convex (epigraph).
+- [20250408#297] Time-sharing proof: codes of different lengths must be matched to a common length (repetition) and rounding n1=lambda n handled; rate/distortion slack terms made explicit.
+- [20250409#301] "Infimum of a convex function over a convex set is convex" is false in general; correct argument: distortion is linear in the channel, mutual information is convex in the channel for fixed P_X (joint convexity of D), hence S(D) convex. Distortion under the mixture is equal (not just <=) to the mixture.
+- [20250408#299] Feasibility check for the test channel "p<1 => r<1" is insufficient: r=(p-D)/(1-2D)<1 iff p+D<1. Lower-bound step I>=H(p)-H(P(X!=Y)) >= H(p)-H(D) needs H monotone on [0,1/2] (omitted). Convention changed to p<=1/2 (D_max=p), equivalent to the notes' p>1/2 with 1-p.
+- [20250408#300] Converse: (i) H(Y^n)>=I(X^n;Y^n) is not "data processing", it is H(Y^n|X^n)>=0; (ii) "outputs Y_i are i.i.d." is false -- sum I(X_i;Y_i) <= I(X^n;Y^n) follows from independence of the sources X_i plus conditioning reduces entropy; (iii) convexity proof of S(D) circular/incorrect (see #301). Continuity of S at D needed to let tau->0.
+- [20250409#302] Achievability: (a) elementary inequality had wrong hypothesis (u<=v); correct (1-xy)^M <= 1-x+exp(-yM), x,y in [0,1] (proved via convexity); (b) rate condition written "R_n <= I+4tau" while M>=2^{n(I+4tau)} => R_n >= I+4tau; (c) distortion on the failure event (<= d_max) and de-randomisation of the codebook were missing; (d) the key estimate P_Y(y)>=P_{Y|X}(y|x)2^{-n(I+3tau)} for jointly typical pairs is derived explicitly.
+- [20250409#303] MAC high-SNR approximation "1/2 log(1+P1+P2) ~ 1/2 log P2 + log P1" is wrong -> ~ 1/2 log(P1+P2). Finite-blocklength bounds "(M_n-1)^{-n}" garbled -> replaced by Feinstein/Verdu-Han information-spectrum bounds and the normal approximation R*=C-sqrt(V/n)Q^{-1}(eps)+O(log n/n); polar-code notation (n used for both exponent and length) disentangled (N=2^m).
+- [20250408#295] "Achievable" definition: remarked that "exists some n" is equivalent to the usual definition because codes can be repeated.
+- [20250402#269] Duplicate of #268: kept as concise statement with units; noted that N0/2 is the two-sided PSD.
+
+- Verify pass: Laplace b=8 loading figure was truncated at k=7 so the optimum (k*=7.0) sat on the plot edge; extended the range to k=8 (script and figure). Text: Laplace loss versus Gaussian at b=8 is 5.4 dB (40.6-35.2), not 5.3.
+
+- [more5-bernrd] rounding: h_b(0.11)-h_b(0.0573)=0.18328, quoted 0.1832 -> 0.1833. All other more5 numbers (R-D tables, elasticities, AR(1) water-filling) recomputed and confirmed.

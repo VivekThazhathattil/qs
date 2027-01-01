@@ -1,0 +1,22 @@
+\section{Power and centrality: a family of measures, Bonacich (1987)}
+\begin{qa}[Bonacich 1987]{Define the Bonacich centrality $c_i(\alpha,\beta)$ and explain the roles of $\alpha$ and $\beta$.}\label{ch45:p23-q1}
+(From memory of the paper.) With adjacency matrix $A$, $c(\alpha,\beta)=\alpha\,(I-\beta A)^{-1}A\mathbf 1=\alpha\sum_{k\ge0}\beta^kA^{k+1}\mathbf 1$, where $\mathbf 1$ is the vector of ones. $\alpha$ is only a scaling constant; $\beta$ sets how much distant connections count: $\beta=0$ gives degree centrality ($c=\alpha A\mathbf 1$), small $\beta$ weights short walks heavily, and $\beta\to1/\lambda_1$ ($\lambda_1$ the largest eigenvalue of $A$) tends to eigenvector centrality. Remember: $\beta$ interpolates between degree and eigenvector centrality.
+\end{qa}
+\begin{qa}[Bonacich 1987]{Why can $\beta$ be negative, and what does that represent?}\label{ch45:p23-q2}
+In bargaining networks being connected to well-connected others can be a disadvantage: a partner with many alternatives has little need of you, so connections to powerful nodes reduce your power. A negative $\beta$ alternates the signs of the contributions of walks of successive lengths, so a tie to a well-connected partner is penalised while a tie to weakly connected partners is rewarded. Remember: positive $\beta$ for cooperation (status), negative for exchange (bargaining).
+\end{qa}
+\begin{qa}[Bonacich 1987]{What is the condition for convergence of the series?}\label{ch45:p23-q3}
+The Neumann series converges if $|\beta|<1/|\lambda_{\max}|$ with $\lambda_{\max}$ the eigenvalue of largest magnitude of $A$; then $(I-\beta A)^{-1}=\sum_k\beta^kA^k$. Example: the 3-node path has eigenvalues $\pm\sqrt2,0$; $\beta$ must satisfy $|\beta|<0.707$. Remember: $\beta$ must be below the inverse spectral radius.
+\end{qa}
+\begin{qa}[Bonacich 1987]{Compute the centrality for the path $1-2-3$ with $\beta=0.5$, $\alpha=1$.}\label{ch45:p23-q4}
+Solve $(I-\beta A)\mathbf c=A\mathbf 1$ with $A\mathbf 1=(1,2,1)^T$: $c_1-0.5c_2=1$, $c_2-0.5(c_1+c_3)=2$, $c_3-0.5c_2=1$. By symmetry $c_1=c_3=1+0.5c_2$, so $c_2-0.5(2+c_2)=2$, i.e. $0.5c_2=3$, $c_2=6$, $c_1=c_3=4$. Check $c_2-0.5(8)=2$ (yes). The middle node scores 6 versus 4. Remember: the centre benefits from being near a hub.
+\end{qa}
+\begin{qa}[Bonacich 1987]{How is it related to Katz centrality and to PageRank?}\label{ch45:p23-q5}
+Katz centrality (1953) is $\mathbf x=\sum_{k\ge1}\beta^k(A^T)^k\mathbf 1$, the same family with an attenuation factor, up to a shift by one power. PageRank adds normalisation by out-degree and teleportation. Remember: all count walks with geometric attenuation.
+\end{qa}
+\begin{qa}[Bonacich 1987]{What puzzle motivated the paper, and what is its answer?}\label{ch45:p23-q6}
+Network analysts had generally assumed that centrality produces power, so that the better connected an actor is, the more bargaining power it has. The abstract (read on a bibliographic record) says that recent research on exchange networks (Cook and co-workers) showed this is not the case there. The paper answers by proposing a one-parameter generalisation of centrality that accounts both for the usual positive relationship between power and centrality (communication networks, $\beta>0$) and for the exceptional exchange-network results ($\beta<0$, where being tied to well-connected partners lowers power). The paper itself, with its data analysis, was not accessible, so the data sets used are not described here (from memory of the paper: the discussion rests on experimental bargaining networks such as the ones studied by Cook et al.).
+\end{qa}
+\begin{qa}[Bonacich 1987]{How sensitive are the scores to $\beta$, and what drives the differences?}\label{ch45:p23-q7}
+(From a later exchange, Rodan 2011 and Bonacich's reply, as summarised by a search record; the original paper was not read.) The choice of $\beta$ is the practical difficulty of the method. Bonacich's reply states that the 1987 paper found the centrality scores of high-density networks to be rather insensitive to the value of $\beta$, and that pendants (vertices with a single connection) drive the differences in centrality scores. A heuristic consistent with the formula: for $|\beta|\to1/|\lambda_{\max}|$ the scores approach eigenvector centrality (rankings governed by the dominant eigenvector), while for $\beta\to0$ they approach degree. Intermediate values interpolate, so rankings change least where degrees are nearly equal, as in dense networks.
+\end{qa}

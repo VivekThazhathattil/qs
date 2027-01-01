@@ -1,0 +1,15 @@
+\section{Effect of three-dimensionality on the lift and drag of nominally two-dimensional cylinders, Mittal and Balachandar (1995)}
+\begin{qa}[Mittal Balachandar 1995b]{Why do two-dimensional simulations of the cylinder at $Re$ of a few hundred overpredict the drag and the lift fluctuations, according to Mittal and Balachandar?}\label{ch42:p68-q1}
+(From memory of the paper.) A purely two-dimensional simulation produces strong spanwise vortices with a perfect spanwise correlation, so the periodic lift fluctuation and the mean drag are large. The three-dimensional simulation allows the streamwise vortices and spanwise variation, which reduces the strength of the spanwise vortices and lengthens the formation region, so the fluctuating lift and the mean drag are lower and the Strouhal number differs. The paper recommends full three-dimensional simulations for $Re$ above the 2D-3D transition, and warns that the span length of the domain must be adequate.
+
+Remember: 2D simulations of an inherently 3D flow overpredict the forces.
+\end{qa}
+\begin{qa}[Mittal Balachandar 1995b]{How large is the 2D-3D difference in the force coefficients, as far as I can say it?}\label{ch42:p68-q2}
+(From memory of the paper; numbers of order only.) At $Re\approx525$ the 2D computation gives a mean drag coefficient $C_D=F_x/(\tfrac12\rho U^2D)$ clearly above the experimental value of about 1.1 to 1.2, by a few tens of percent, and an fluctuating lift coefficient several times larger than in experiments. A 3D computation with an adequate span gives values much closer to experiments. The conclusion is that 2D simulations of a cylinder at $Re$ above the 3D onset cannot be quantitatively used for forces.
+\end{qa}
+\begin{qa}[Mittal Balachandar 1995b]{Why does the spanwise domain size change the computed mean drag?}\label{ch42:p68-q3}
+(From memory of the paper.) A short periodic span ($L_z$ of the order of $D$ or below) allows only streamwise-vortex wavelengths that fit in the span. The vortices remain nearly two-dimensional and strongly correlated along the span, and the force is closer to the 2D value, so the drag stays high. With a longer span the spanwise correlation length of the shedding, which is a physical length scale of several diameters, can be represented, and the drag and the lift fluctuation are lower. The paper concludes that $L_z$ should be larger than the spanwise correlation length for the force statistics to be converged.
+\end{qa}
+\begin{qa}[Mittal Balachandar 1995b]{How does the base pressure and formation length explain the difference of drag?}\label{ch42:p68-q4}
+In a bluff-body wake the pressure drag is dominated by the base suction $-C_{pb}$ ($C_{pb}=(p_b-p_\infty)/(\tfrac12\rho U^2)$). A shorter formation region implies stronger and closer vortices and lower base pressure, so greater drag; this is the case of the 2D simulation. The 3D simulation has a longer formation region as the three-dimensional motions weaken the vortex formation, so the base pressure recovers and the drag decreases. (From memory of the paper.)
+\end{qa}

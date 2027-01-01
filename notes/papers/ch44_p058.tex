@@ -1,0 +1,26 @@
+\section{The synchronisation of intense vorticity in isotropic turbulence, Vela-Mart\'in (2021)}
+\begin{qa}[Vela-Martin 2021]{What is synchronisation of two chaotic systems, and how is it applied to turbulence in this paper?}\label{ch44:p58-q1}
+Two copies of a chaotic system, started from different initial conditions, normally diverge. If one copy (the slave) is coupled to the other (the master) through some of the variables, for example by forcing its large scales to equal those of the master, the slave may converge to the master: this is synchronisation, and it happens only if the coupling carries enough information. In the paper, the large scales of two isotropic turbulent flows are slaved and the question is whether the small scales, and in particular the intense vorticity structures, synchronise. (From memory of the paper.)
+\end{qa}
+\begin{qa}[Vela-Martin 2021]{What is learned about the information needed to determine the small scales from the large scales?}\label{ch44:p58-q2}
+The synchronisation of the slave flow with the master when only the modes below a cut-off wavenumber $k_c$ are coupled gives the minimal $k_c$ above which the smaller scales are enslaved, and thus the number of degrees of freedom that need to be specified to determine the flow. The result is that the cut-off is of order the inverse of the Kolmogorov scale (a few times the Taylor microscale for the intense vorticity), I recall. (From memory of the paper; no quantitative claim.)
+\end{qa}
+\begin{qa}[Vela-Martin 2021]{Why is the synchronisation of intense vorticity structures of interest for large-eddy simulation and data assimilation?}\label{ch44:p58-q3}
+It indicates which part of the flow (the resolved scales) contains the information necessary to reconstruct the intermittent small-scale structures, which sets the resolution required in a data assimilation (nudging) or the information to be supplied by the LES to a sub-grid model. If the intense vorticity regions synchronise with a modest cut-off, an LES retaining those scales could in principle recover them. (From memory of the motivation.)
+\end{qa}
+
+\begin{qa}[Vela-Martin 2021]{How is the synchronisation experiment set up?}\label{ch44:p58-q4}
+Two direct numerical simulations of isotropic turbulence start from different small-scale initial conditions. The scales larger than a cut-off wavenumber $k_c$ are imposed from one flow (the master) to the other (the slave), for example by nudging the slave's large scales towards the master's. If the slave's small scales converge to those of the master, the large scales contain all the information needed to determine the small ones. The abstract states that imposing similar dynamics above the dissipative range makes the same intense-vorticity structures appear in two independent flows.
+\end{qa}
+
+\begin{qa}[Vela-Martin 2021]{Which parts of the vorticity field synchronise and which do not?}\label{ch44:p58-q5}
+According to the abstract, synchronisation occurs despite the chaos of turbulence and mainly affects intense vorticity, whereas the weak-vorticity background stays comparatively asynchronous. Thus the information transferred from the large scales determines the strong events but not the weak background, which is closer to a random field.
+\end{qa}
+
+\begin{qa}[Vela-Martin 2021]{What is the mechanism responsible for synchronisation of intense vorticity?}\label{ch44:p58-q6}
+The paper identifies the stretching of the vorticity vector $\boldsymbol\omega$ by the large-scale rate-of-strain tensor $S_{ij}$, as in $D\omega_i/Dt=S_{ij}\omega_j+\nu\nabla^2\omega_i$, as the driver of the synchronisation. Because this stretching is determined by the resolved strain, where $\omega$ is strong it is slaved to the large scales.
+\end{qa}
+
+\begin{qa}[Vela-Martin 2021]{What does the result say about the origin of intense vorticity?}\label{ch44:p58-q7}
+It discards the view that intense vorticity emerges mainly from small-scale dynamics and links its evolution to scales at the end of the inertial range (abstract). The consequence is that models of intermittency should be based on the interaction with these larger scales, as the follow-up study on the energy cascade and intense events (Vela-Mart\'in 2022) does.
+\end{qa}
