@@ -4,3 +4,4 @@ Sources of the study site, built and deployed by GitHub Actions (`.github/workfl
 - `figures/`: figure PDFs; `notes/`: corrections and paper-fragment sources and coverage maps.
 - `web/`: converter (`convert/build_model.py`), renderer (`render.py`), templates and static assets.
 Local build: `cd web && npm ci`, then `python scripts/assemble_papers.py && python web/convert/build_model.py && python web/render.py`; output in `site/`.
+
