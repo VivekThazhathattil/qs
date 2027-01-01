@@ -388,3 +388,4 @@ body{background:var(--bg)}
 .btn.pri:hover{background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 90%,#000),color-mix(in srgb,var(--acc) 62%,var(--c2)))}
 [data-theme=dark] .btn.pri:hover{background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 90%,#fff),color-mix(in srgb,var(--acc) 62%,var(--c2)))}
 .hero .btns{margin-top:2.2rem}.hero .resume{margin-top:1.8rem}
+.hero .btns{margin-top:3.4rem}.hero h1.wmh{margin-bottom:.6rem}
